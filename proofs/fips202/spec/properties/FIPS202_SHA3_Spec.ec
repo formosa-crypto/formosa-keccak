@@ -9,9 +9,9 @@
 ******************************************************************************)
 require import AllCore List Int IntDiv.
 
-require import FIPS202_SHA3.
+from CryptoSpecs require import FIPS202_SHA3.
 
-require import Keccakf1600_Spec.
+from CryptoSpecs require import Keccakf1600_Spec.
 
 import EclibExtra JWordList.
 

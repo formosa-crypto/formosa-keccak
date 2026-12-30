@@ -19,17 +19,17 @@ from Jasmin require import JModel_x86.
 from CryptoSpecs require import FIPS202_SHA3 FIPS202_Keccakf1600.
 from CryptoSpecs require import Keccakf1600_Spec.
 
-require import Keccakf1600_ref.
-require import Keccak1600_ref.
-require import Keccak1600_avx2x4.
-require import Keccakf1600_avx2x4_ref.
+from Keccak require import Keccakf1600_ref.
+from Keccak require import Keccak1600_ref.
+from Keccak require import Keccak1600_avx2x4.
+from Keccak require import Keccakf1600_avx2x4_ref.
 
 require import Keccak_bindings.
 
 from JazzEC require import Keccak1600_Jazz.
 from JazzEC require import Array1 Array100 WArray200 WArray800.
 
-require import Avx2_extra.
+from Keccak require import Avx2_extra.
 
 from JazzEC require import Array5 Array24 Array25.
 

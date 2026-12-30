@@ -21,7 +21,7 @@ import BitEncoding.BitChunking.
 
 from Jasmin require import JModel_x86.
 
-from CryptoSpecs require import JWordList.
+require import JWordList.
 from CryptoSpecs require import FIPS202_Keccakf1600.
 from CryptoSpecs require import FIPS202_SHA3_Spec Keccakf1600_Spec Keccak1600_Spec.
 
@@ -359,28 +359,65 @@ op finish_updstate_spec (st : W64.t Array26.t) : W64.t Array26.t =
  let stk2 = xor_byte_at_st25 stk1 (r8 - 1) (W8.of_int 128) in
  Array26.init (fun i => if i < 25 then stk2.[i] else clear_at_trailb st.[25]).
 
-lemma finish_spec_absorbing r8 tb l st:
- absorbing_spec r8 tb l st =>
- squeezing_spec r8 (ABSORB1600 tb r8 l) 0 (finish_updstate_spec st).
+(* finish on the lanes: XOR the trail byte at the cursor and 0x80 at r8-1 *)
+lemma finish_lanes_absorbing r8 tb l stk:
+ pabsorb_spec r8 l stk =>
+ xor_byte_at_st25 (xor_byte_at_st25 stk (size l %% r8) tb) (r8 - 1) (W8.of_int 128) = ABSORB1600 tb r8 l.
 proof.
-move=> Habs; have [_ [Hr8 [Hat Hat2]]] := absorbing_spec_r8 _ _ _ _ Habs.
-move: Habs; rewrite /absorbing_spec /status_spec => [#] [_ Est] Er8 Etb _.
-rewrite /squeezing_spec /= (: (-1) %/ r8 + 1 = 0) 1:/# /st_i iter0 //.
-rewrite /finish_updstate_spec ststatus_data_specE /= clear_at_trailb_r8 clear_at_trailb_at Er8 Etb Hat /=.
-split; first smt().
+move=> [Hr Est].
 pose I := stateabsorb_iblocks (BitEncoding.BitChunking.chunk r8 l) st0; pose CR := chunkremains r8 l.
 pose at := size l %% r8.
+have Hat2 : 0 <= at < r8 by smt(modz_ge0 ltz_pmod).
 have Hsz : size CR = at by rewrite /CR size_chunkremains.
-have E : xor_byte_at_st25 (xor_byte_at_st25 (ust_state st) at tb) (r8 - 1) (W8.of_int 128) = ABSORB1600 tb r8 l; last first.
-+ by apply Array25.tP => i Hi; rewrite Array25.initiE // Array26.initiE 1:/# /= ifT 1:/# E.
 rewrite xor_byte_at_st25E 1:/# xor_byte_at_st25E 1:/# stwordsK /ABSORB1600 /stateabsorb_last /addratebit /addratebit8 /stateabsorb.
-have K : (stbytes (ust_state st)).[at <- (stbytes (ust_state st)).[at] `^` tb] = stbytes (addstate I (bytes2state (rcons CR tb))); last by rewrite K.
+have K : (stbytes stk).[at <- (stbytes stk).[at] `^` tb] = stbytes (addstate I (bytes2state (rcons CR tb))); last by rewrite K.
 rewrite Est; apply WArray200.tP => i Hi; rewrite WArray200.get_setE 1:/# !stbytes_addstate /addstbytes !WArray200.map2iE //.
 + smt().
 rewrite -(bytes2stbytesP (chunkremains r8 l)) -(bytes2stbytesP (rcons CR tb)) !stwordsK.
 rewrite !WArray200.get_of_list 1..3:/# nth_rcons -/CR -/I Hsz; case: (i = at) => C.
 + by rewrite C /= (nth_out _ CR) 1:/# W8.xorw0.
 by case: (i < at) => C2 //; rewrite (nth_out _ CR) 1:/#.
+qed.
+
+lemma finish_spec_absorbing r8 tb l st:
+ absorbing_spec r8 tb l st =>
+ squeezing_spec r8 (ABSORB1600 tb r8 l) 0 (finish_updstate_spec st).
+proof.
+move=> Habs; have [_ [Hr8 [Hat Hat2]]] := absorbing_spec_r8 _ _ _ _ Habs.
+move: Habs; rewrite /absorbing_spec /status_spec => [#] Hpab Er8 Etb _.
+rewrite /squeezing_spec /= (: (-1) %/ r8 + 1 = 0) 1:/# /st_i iter0 //.
+rewrite /finish_updstate_spec ststatus_data_specE /= clear_at_trailb_r8 clear_at_trailb_at Er8 Etb Hat /=.
+split; first smt().
+have E := finish_lanes_absorbing r8 tb l (ust_state st) Hpab.
+by apply Array25.tP => i Hi; rewrite Array25.initiE // Array26.initiE 1:/# /= ifT 1:/# E.
+qed.
+
+(* The trail byte is nonzero while absorbing (with a nonzero trail byte) and
+   zero once finished; finish clears it and the squeezes keep it. *)
+lemma clear_at_trailb_tb s:
+ ststatus_trailb (clear_at_trailb s) = W8.zero.
+proof.
+rewrite /ststatus_trailb /truncateu8 -W8.of_int_mod /= (: 256 = 2^8) 1:// -(W64.to_uint_and_mod 8) //.
+have -> : (clear_at_trailb s `>>` W8.of_int 16) `&` W64.of_int (2^8 - 1) = W64.zero; last by rewrite W64.to_uint0.
+apply W64.wordP => k Hk; rewrite /clear_at_trailb !shr_shrw // !W64.andwE !W64.shrwE W64.of_int_powm1 //=.
+case: (k < 8) => C //=; have : k \in iota_ 0 8 by rewrite mem_iota /#.
+move: k Hk C; rewrite -iotaredE /= => k _ _; rewrite W64.of_intwE /int_bit.
+by do 7! (case => [-> //= |]); move=> -> //=.
+qed.
+
+lemma finish_spec_trailb st:
+ ststatus_trailb (finish_updstate_spec st).[25] = W8.zero.
+proof.
+rewrite /finish_updstate_spec; case: (ststatus_data_spec st.[25]) => tb r8 at /=.
+exact clear_at_trailb_tb.
+qed.
+
+lemma st26_store_trailb stk st at:
+ ststatus_trailb (st26_store stk st at).[25] = ststatus_trailb st.[25].
+proof.
+have [_ [_ ->]] // := ststatus_byte0 (st26_store stk st at).[25] st.[25] (truncateu8 (W64.of_int at)) _.
+move=> j Hj; rewrite /st26_store Array26.initiE // st26_set8_bits8 //.
+by case: (j = 0) => C; [rewrite ifT 1:/# | rewrite ifF 1:/# Array26.initiE].
 qed.
 
 

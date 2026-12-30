@@ -1,18 +1,19 @@
 require import AllCore IntDiv List.
 
-from Jasmin require import JModel.
+from Jasmin require import JModel_x86.
 
 
 from CryptoSpecs require import FIPS202_SHA3 FIPS202_Keccakf1600 Keccak1600_arrays.
 
 require import Keccak_bindings.
 
-time require import  Keccak1600_avx2.
+from Keccak require import Keccak1600_avx2.
 
 from JazzEC require import Keccak1600_Jazz.
 from JazzEC require import Array4 Array5 Array7 Array24 Array25.
 
-require import Avx2_extra.
+from Keccak require import Avx2_extra.
+require import XArray25.
 
 lemma stavx2_from_st25_iota st rc:
  (stavx2_from_st25 st).[0 <- (stavx2_from_st25 st).[0] `^` VPBROADCAST_4u64 rc]
@@ -164,7 +165,7 @@ case (8%| offset) => /= *; last by smt(W256.get_bits2w).
 rewrite /get256_direct pack32E initiE 1:/# /= initiE 1:/# /= initiE 1:/# /=.
 rewrite nth_take 1,2:/# nth_drop 1,2:/#.
 rewrite (BitEncoding.BitChunking.nth_flatten false 64 _). 
-+ rewrite allP => x /=; rewrite mapP => He; elim He;smt(W64.size_w2bits).
++ rewrite allP => x /=; rewrite mapP => He; elim He;smt(W64.size_w2bits').
 rewrite (nth_map W64.zero []); 1: smt(Array25.size_to_list).
 by rewrite nth_mkseq 1:/# /= bits8E /= initiE /# /=.
 qed.
@@ -227,7 +228,7 @@ move => arr offset bv H /= k kb; rewrite /sliceset25_64_256 /=.
 case (8 %| offset) => /= *; last first.
 + rewrite of_listK.
    rewrite size_map size_chunk 1:// !size_cat size_take. smt().
-    rewrite size_flatten_W64_w2bits size_to_list size_w2bits /= ifT 1:/#.
+    rewrite size_flatten_W64_w2bits size_to_list size_w2bits' /= ifT 1:/#.
     by rewrite size_drop 1:/# size_flatten_W64_w2bits size_to_list /#.
   rewrite -(map_comp W64.w2bits W64.bits2w) /(\o). 
   have := eq_in_map ((fun (x : bool list) => w2bits ((bits2w x))%W64)) idfun (chunk 64
@@ -235,17 +236,17 @@ case (8 %| offset) => /= *; last first.
          drop (offset + 256) (flatten (map W64.w2bits (to_list arr))))).
   rewrite iffE => [#] -> * /=; 1: by smt(in_chunk_size W64.bits2wK).
   rewrite map_id /= chunkK 1://;1: by rewrite !size_cat size_take;
-    by smt(size_take size_drop  W64.size_w2bits size_cat Array25.size_to_list size_flatten_W64_w2bits size_ge0). 
+    by smt(size_take size_drop  W64.size_w2bits' size_cat Array25.size_to_list size_flatten_W64_w2bits size_ge0). 
   by rewrite !nth_cat !size_cat /=;
-     smt(nth_take nth_drop size_take size_drop  W64.size_w2bits size_cat Array25.size_to_list size_flatten_W64_w2bits size_ge0). 
-rewrite (nth_flatten _ 64); 1: by rewrite allP => i;rewrite mapP => He; elim He;smt(W64.size_w2bits).
+     smt(nth_take nth_drop size_take size_drop  W64.size_w2bits' size_cat Array25.size_to_list size_flatten_W64_w2bits size_ge0). 
+rewrite (nth_flatten _ 64); 1: by rewrite allP => i;rewrite mapP => He; elim He;smt(W64.size_w2bits').
 rewrite (nth_map W64.zero []); 1: smt(Array25.size_to_list).
 rewrite nth_mkseq 1:/# /= initiE 1:/# /= get64E pack8E initiE 1:/# /= initiE 1:/# /= /set256_direct.
 rewrite initiE 1:/# /=.
 case (offset <= k && k < offset + 256) => *; 1: by 
   rewrite ifT 1:/#  get_bits8 /= 1,2:/# initiE // initiE //.
 rewrite ifF 1:/# initiE 1:/# /=.
-rewrite (nth_flatten _ 64); 1: by rewrite allP => i;rewrite mapP => He; elim He;smt(W64.size_w2bits).
+rewrite (nth_flatten _ 64); 1: by rewrite allP => i;rewrite mapP => He; elim He;smt(W64.size_w2bits').
 rewrite (nth_map W64.zero []); 1: smt(Array25.size_to_list).
 rewrite nth_mkseq 1:/# /= bits8E /= initiE /# /=.
 qed.
@@ -255,15 +256,25 @@ hoare stavx2_unpack_h _st:
  : state=_st ==> res = stavx2_to_st25 _st.
 proof.
 proc.
+proc change 1: { st <- BSWAS_25u64_128.sliceset st (0*8*8) (truncateu128 state.[0]); };
+ 1: by auto => /> &hr; have /= h := BSWAS_25u64_128_slicesetE st{hr} (0*8); rewrite h.
+proc change 2: { st <- sliceset25_64_256 st (3*8*8) state.[2]; };
+ 1: by auto => /#.
 proc change 3: { st <- sliceset25_64_256 st (1*8*8) state.[1]; };
  1: by auto => /#.
-proc change 11: { st <- sliceset25_64_256 st (6*8*8) t256_4; };
+proc change 9: { st <- sliceset25_64_256 st (6*8*8) t256_4; };
  1: by auto => /#.
-proc change 15: { st <- sliceset25_64_256 st (11*8*8) t256_4; };
+proc change 10: { st <- BSWAS_25u64_128.sliceset st (10*8*8) (truncateu128 state.[2]); };
+ 1: by auto => /> &hr; have /= h := BSWAS_25u64_128_slicesetE st{hr} (10*8); rewrite h.
+proc change 11: { st <- sliceset25_64_256 st (12*8*8) state.[2]; };
  1: by auto => /#.
-proc change 18: { st <- sliceset25_64_256 st (16*8*8) t256_4; };
+proc change 13: { st <- sliceset25_64_256 st (11*8*8) t256_4; };
  1: by auto => /#.
-proc change 21: { st <- sliceset25_64_256 st (21*8*8) t256_4; };
+proc change 14: { st <- BSWAS_25u64_128.sliceset st (19*8*8) (truncateu128 state.[2]); };
+ 1: by auto => /> &hr; have /= h := BSWAS_25u64_128_slicesetE st{hr} (19*8); rewrite h.
+proc change 16: { st <- sliceset25_64_256 st (16*8*8) t256_4; };
+ 1: by auto => /#.
+proc change 18: { st <- sliceset25_64_256 st (21*8*8) t256_4; };
  1: by auto => /#.
 by circuit.
 qed.

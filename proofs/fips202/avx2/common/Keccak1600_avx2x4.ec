@@ -15,7 +15,7 @@ from CryptoSpecs require export FIPS202_SHA3 FIPS202_Keccakf1600.
 from CryptoSpecs require import Keccakf1600_Spec Keccak1600_Spec FIPS202_SHA3_Spec.
 
 require import Keccak_bindings.
-require import Avx2_extra.
+from Keccak require import Avx2_extra.
 
 from JazzEC require import Keccak1600_Jazz.
 

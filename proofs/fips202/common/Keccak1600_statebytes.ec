@@ -21,7 +21,7 @@ import BitEncoding.BitChunking.
 
 from Jasmin require import JModel_x86.
 
-from CryptoSpecs require import JWordList.
+require import JWordList.
 from CryptoSpecs require import FIPS202_Keccakf1600.
 from CryptoSpecs require import FIPS202_SHA3_Spec Keccakf1600_Spec Keccak1600_Spec.
 

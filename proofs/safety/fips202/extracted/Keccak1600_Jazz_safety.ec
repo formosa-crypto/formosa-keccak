@@ -3143,20 +3143,25 @@ module M = {
   proc __stavx2_unpack (st:BArray200.t, b_st:BArray200.t, state:BArray224.t,
                         b_state:BArray224.t) : BArray200.t * BArray200.t *
                                                trace = {
-    var t128_0:W128.t;
     var t256_0:W256.t;
     var t256_1:W256.t;
     var t256_2:W256.t;
     var t256_3:W256.t;
-    var t128_1:W128.t;
     var t256_4:W256.t;
     var trace___stavx2_unpack:trace;
     trace___stavx2_unpack <- [];
     trace___stavx2_unpack <-
     (trace___stavx2_unpack ++ [(Assert, (BArray224.is_init b_state 0 224))]);
-    t128_0 <- (truncateu128 (BArray224.get256 state 0));
-    b_st <- (BArray200.set64d b_st 0 (W64.of_int 18446744073709551615));
-    st <- (BArray200.set64 st 0 (VMOVLPD t128_0));
+    b_st <-
+    (BArray200.set128d b_st 0
+    (W128.of_int 340282366920938463463374607431768211455));
+    st <- (BArray200.set128d st 0 (truncateu128 (BArray224.get256 state 0)));
+    b_st <-
+    (BArray200.set256d b_st 24
+    (W256.of_int
+    115792089237316195423570985008687907853269984665640564039457584007913129639935
+    ));
+    st <- (BArray200.set256d st 24 (BArray224.get256 state 2));
     b_st <-
     (BArray200.set256d b_st 8
     (W256.of_int
@@ -3175,9 +3180,6 @@ module M = {
     t256_3 <-
     (VPBLEND_8u32 (BArray224.get256 state 6) (BArray224.get256 state 5)
     (W8.of_int 240));
-    t128_1 <- (VEXTRACTI128 (BArray224.get256 state 2) (W8.of_int 1));
-    b_st <- (BArray200.set64d b_st 40 (W64.of_int 18446744073709551615));
-    st <- (BArray200.set64 st 5 (VMOVLPD t128_1));
     t256_4 <- (VPBLEND_8u32 t256_0 t256_3 (W8.of_int 195));
     b_st <-
     (BArray200.set256d b_st 48
@@ -3185,9 +3187,17 @@ module M = {
     115792089237316195423570985008687907853269984665640564039457584007913129639935
     ));
     st <- (BArray200.set256d st 48 t256_4);
-    t128_0 <- (truncateu128 (BArray224.get256 state 2));
-    b_st <- (BArray200.set64d b_st 80 (W64.of_int 18446744073709551615));
-    st <- (BArray200.set64 st 10 (VMOVLPD t128_0));
+    b_st <-
+    (BArray200.set128d b_st 80
+    (W128.of_int 340282366920938463463374607431768211455));
+    st <-
+    (BArray200.set128d st 80 (truncateu128 (BArray224.get256 state 2)));
+    b_st <-
+    (BArray200.set256d b_st 96
+    (W256.of_int
+    115792089237316195423570985008687907853269984665640564039457584007913129639935
+    ));
+    st <- (BArray200.set256d st 96 (BArray224.get256 state 2));
     t256_4 <- (VPBLEND_8u32 t256_3 t256_1 (W8.of_int 195));
     b_st <-
     (BArray200.set256d b_st 88
@@ -3195,8 +3205,11 @@ module M = {
     115792089237316195423570985008687907853269984665640564039457584007913129639935
     ));
     st <- (BArray200.set256d st 88 t256_4);
-    b_st <- (BArray200.set64d b_st 120 (W64.of_int 18446744073709551615));
-    st <- (BArray200.set64 st 15 (VMOVHPD t128_1));
+    b_st <-
+    (BArray200.set128d b_st 152
+    (W128.of_int 340282366920938463463374607431768211455));
+    st <-
+    (BArray200.set128d st 152 (truncateu128 (BArray224.get256 state 2)));
     t256_4 <- (VPBLEND_8u32 t256_2 t256_0 (W8.of_int 195));
     b_st <-
     (BArray200.set256d b_st 128
@@ -3204,8 +3217,6 @@ module M = {
     115792089237316195423570985008687907853269984665640564039457584007913129639935
     ));
     st <- (BArray200.set256d st 128 t256_4);
-    b_st <- (BArray200.set64d b_st 160 (W64.of_int 18446744073709551615));
-    st <- (BArray200.set64 st 20 (VMOVHPD t128_0));
     t256_4 <- (VPBLEND_8u32 t256_1 t256_2 (W8.of_int 195));
     b_st <-
     (BArray200.set256d b_st 168
@@ -4564,18 +4575,17 @@ module M = {
           trace___m_ilen_write_upto16 <-
           (trace___m_ilen_write_upto16 ++
           [(Assert, (is_valid ptr_modulus Glob.mem_v buf 8))]);
-          Glob.mem <- (storeW64 Glob.mem buf (MOVV_64 (truncateu64 w)));
+          Glob.mem <- (storeW64 Glob.mem buf (VPEXTR_64 w (W8.of_int 0)));
           trace___m_ilen_write_upto16 <-
           (trace___m_ilen_write_upto16 ++
           [(Assert,
            ((0 <= (buf + 8)) /\ ((buf + 8) <= 18446744073709551615)))]);
           buf <- (buf + 8);
           lEN <- (lEN - 8);
-          w <- (VPUNPCKH_2u64 w w);
+          t64 <- (VPEXTR_64 w (W8.of_int 1));
         } else {
-          
+          t64 <- (VPEXTR_64 w (W8.of_int 0));
         }
-        t64 <- (MOVV_64 (truncateu64 w));
         param_1 <- buf;
         param_0 <- lEN;
         param <- t64;
@@ -5873,11 +5883,14 @@ module M = {
     var result:int;
     var result_0:int;
     var result_1:W8.t;
+    var  _0:W64.t;
     var trace__finish_updstate:trace;
     trace__finish_updstate <- [];
     trace__finish_updstate <-
     (trace__finish_updstate ++ [(Assert, (BArray208.is_init b_st 0 208))]);
     ststatus <- (BArray208.get64 st 25);
+    (* Erased call to declassify *)
+     _0 <- (init_msf);
     param <- ststatus;
     (result_1, result_0, result, tmp__trace) <@ _ststatus_data (param);
     trace__finish_updstate <- (trace__finish_updstate ++ tmp__trace);
@@ -5921,118 +5934,6 @@ module M = {
     ((BArray208.get32d st 200) `&` (W32.of_int 4278255360)));
     b_st <- (BArray208.init_arr (W8.of_int 255));
     return (st, b_st, trace__finish_updstate);
-  }
-  proc ststatus_updstate (status:BArray3.t, b_status:BArray3.t,
-                          st:BArray208.t, b_st:BArray208.t) : BArray3.t *
-                                                              BArray3.t *
-                                                              trace = {
-    var ststatus:W64.t;
-    var r8:int;
-    var at:int;
-    var param:W64.t;
-    var result:int;
-    var result_0:int;
-    var result_1:W8.t;
-    var trace_ststatus_updstate:trace;
-    trace_ststatus_updstate <- [];
-    trace_ststatus_updstate <-
-    (trace_ststatus_updstate ++ [(Assert, (BArray208.is_init b_st 0 208))]);
-    ststatus <- (BArray208.get64 st 25);
-    param <- ststatus;
-    (result_1, result_0, result, tmp__trace) <@ _ststatus_data (param);
-    trace_ststatus_updstate <- (trace_ststatus_updstate ++ tmp__trace);
-    trace_ststatus_updstate <-
-    (trace_ststatus_updstate ++
-    [(Assert,
-     (((((0 < result_0) /\ (result_0 <= 200)) /\ ((result_0 %% 8) = 0)) /\
-      (0 <= result)) /\
-     (result < result_0)))]);
-    trace_ststatus_updstate <-
-    (trace_ststatus_updstate ++
-    [(Assert, ((0 <= result_0) /\ (result_0 <= 18446744073709551615)))]);
-    trace_ststatus_updstate <-
-    (trace_ststatus_updstate ++
-    [(Assert, ((0 <= result) /\ (result <= 18446744073709551615)))]);
-    r8 <- result_0;
-    at <- result;
-    trace_ststatus_updstate <-
-    (trace_ststatus_updstate ++
-    [(Assert, ((0 <= r8) /\ (r8 <= 18446744073709551615)))]);
-    b_status <- (BArray3.set8d b_status 0 (W8.of_int 255));
-    status <- (BArray3.set8 status 0 (truncateu8 (W64.of_int r8)));
-    trace_ststatus_updstate <-
-    (trace_ststatus_updstate ++
-    [(Assert, ((0 <= at) /\ (at <= 18446744073709551615)))]);
-    b_status <- (BArray3.set8d b_status 1 (W8.of_int 255));
-    status <- (BArray3.set8 status 1 (truncateu8 (W64.of_int at)));
-    b_status <- (BArray3.set8d b_status 2 (W8.of_int 255));
-    status <- (BArray3.set8 status 2 (BArray208.get8d st 202));
-    return (status, b_status, trace_ststatus_updstate);
-  }
-  proc init_updstate (st:BArray208.t, b_st:BArray208.t, r64:int, trailb:W8.t) : 
-  BArray208.t * BArray208.t * trace = {
-    var aux:BArray208.t;
-    var aux_0:BArray208.t;
-    var param:W8.t;
-    var param_0:int;
-    var param_1:BArray208.t;
-    var result:BArray208.t;
-    var b_result:BArray208.t;
-    var b_param:BArray208.t;
-    var trace_init_updstate:trace;
-    b_param <- witness;
-    b_result <- witness;
-    param_1 <- witness;
-    result <- witness;
-    trace_init_updstate <- [];
-    trace_init_updstate <-
-    (trace_init_updstate ++ [(Assert, ((0 <= r64) /\ (r64 <= 255)))]);
-    b_st <- b_st;
-    st <- st;
-    r64 <- r64;
-    trailb <- trailb;
-    b_param <- b_st;
-    param_1 <- st;
-    param_0 <- r64;
-    param <- trailb;
-    (aux, aux_0, tmp__trace) <@ _init_updstate (param_1, b_param, param_0,
-    param);
-    result <- aux;
-    b_result <- aux_0;
-    trace_init_updstate <- (trace_init_updstate ++ tmp__trace);
-    trace_init_updstate <-
-    (trace_init_updstate ++ [(Assert, (BArray208.is_init b_result 0 208))]);
-    st <- result;
-    b_st <- (BArray208.init_arr (W8.of_int 255));
-    return (st, b_st, trace_init_updstate);
-  }
-  proc finish_updstate (st:BArray208.t, b_st:BArray208.t) : BArray208.t *
-                                                            BArray208.t *
-                                                            trace = {
-    var aux:BArray208.t;
-    var aux_0:BArray208.t;
-    var param:BArray208.t;
-    var result:BArray208.t;
-    var b_result:BArray208.t;
-    var trace_finish_updstate:trace;
-    b_result <- witness;
-    param <- witness;
-    result <- witness;
-    trace_finish_updstate <- [];
-    trace_finish_updstate <-
-    (trace_finish_updstate ++ [(Assert, (BArray208.is_init b_st 0 208))]);
-    st <- st;
-    param <- st;
-    (aux, aux_0, tmp__trace) <@ _finish_updstate (param,
-    (BArray208.init_arr (W8.of_int 255)));
-    result <- aux;
-    b_result <- aux_0;
-    trace_finish_updstate <- (trace_finish_updstate ++ tmp__trace);
-    trace_finish_updstate <-
-    (trace_finish_updstate ++ [(Assert, (BArray208.is_init b_result 0 208))]);
-    st <- result;
-    b_st <- (BArray208.init_arr (W8.of_int 255));
-    return (st, b_st, trace_finish_updstate);
   }
   proc _add_m_updstate (st:BArray200.t, b_st:BArray200.t, at:int, buf:int,
                         upto:int) : BArray200.t * BArray200.t * int * int *
@@ -6324,49 +6225,60 @@ module M = {
     var aux_0:BArray200.t;
     var aux_1:int;
     var aux_2:int;
+    var kECCAK_F:int;
+    var sPILL:bool;
     var ststatus:W64.t;
     var stk:BArray200.t;
     var r8:int;
     var at:int;
-    var param:W64.t;
+    var param:int;
     var result:int;
+    var param_0:W64.t;
     var result_0:int;
-    var result_1:W8.t;
-    var param_0:int;
+    var result_1:int;
+    var result_2:W8.t;
     var param_1:int;
     var param_2:int;
-    var param_3:BArray200.t;
-    var result_2:int;
-    var result_3:int;
-    var result_4:BArray200.t;
+    var param_3:int;
     var param_4:BArray200.t;
+    var result_3:int;
+    var result_4:int;
     var result_5:BArray200.t;
-    var param_5:int;
-    var param_6:int;
+    var param_5:BArray200.t;
+    var result_6:BArray200.t;
+    var param_6:BArray200.t;
+    var result_7:BArray200.t;
     var param_7:int;
-    var param_8:BArray200.t;
-    var result_6:int;
-    var result_7:int;
-    var result_8:BArray200.t;
+    var param_8:int;
+    var param_9:int;
+    var param_10:BArray200.t;
+    var result_8:int;
+    var result_9:int;
+    var result_10:BArray200.t;
     var b_stk:BArray200.t;
     var b_result:BArray200.t;
     var b_param:BArray200.t;
     var b_result_0:BArray200.t;
     var b_result_1:BArray200.t;
+    var b_result_2:BArray200.t;
     var b_param_0:BArray200.t;
+    var  _0:W64.t;
     var trace__absorb_m_updstate:trace;
     b_param <- witness;
     b_param_0 <- witness;
     b_result <- witness;
     b_result_0 <- witness;
     b_result_1 <- witness;
+    b_result_2 <- witness;
     b_stk <- witness;
-    param_3 <- witness;
     param_4 <- witness;
-    param_8 <- witness;
-    result_4 <- witness;
+    param_5 <- witness;
+    param_6 <- witness;
+    param_10 <- witness;
     result_5 <- witness;
-    result_8 <- witness;
+    result_6 <- witness;
+    result_7 <- witness;
+    result_10 <- witness;
     stk <- witness;
     trace__absorb_m_updstate <- [];
     trace__absorb_m_updstate <-
@@ -6382,24 +6294,31 @@ module M = {
     trace__absorb_m_updstate <-
     (trace__absorb_m_updstate ++
     [(Assert, ((0 <= len) /\ (len <= 18446744073709551615)))]);
+    param <- 514;
+    (result, tmp__trace) <@ __KECCAK_F (param);
+    trace__absorb_m_updstate <- (trace__absorb_m_updstate ++ tmp__trace);
+    kECCAK_F <- result;
+    sPILL <- (kECCAK_F <> 3);
     ststatus <- (BArray208.get64 st 25);
-    param <- ststatus;
-    (result_1, result_0, result, tmp__trace) <@ _ststatus_data (param);
+    (* Erased call to declassify *)
+     _0 <- (init_msf);
+    param_0 <- ststatus;
+    (result_2, result_1, result_0, tmp__trace) <@ _ststatus_data (param_0);
     trace__absorb_m_updstate <- (trace__absorb_m_updstate ++ tmp__trace);
     trace__absorb_m_updstate <-
     (trace__absorb_m_updstate ++
     [(Assert,
-     (((((0 < result_0) /\ (result_0 <= 200)) /\ ((result_0 %% 8) = 0)) /\
-      (0 <= result)) /\
-     (result < result_0)))]);
+     (((((0 < result_1) /\ (result_1 <= 200)) /\ ((result_1 %% 8) = 0)) /\
+      (0 <= result_0)) /\
+     (result_0 < result_1)))]);
+    trace__absorb_m_updstate <-
+    (trace__absorb_m_updstate ++
+    [(Assert, ((0 <= result_1) /\ (result_1 <= 18446744073709551615)))]);
     trace__absorb_m_updstate <-
     (trace__absorb_m_updstate ++
     [(Assert, ((0 <= result_0) /\ (result_0 <= 18446744073709551615)))]);
-    trace__absorb_m_updstate <-
-    (trace__absorb_m_updstate ++
-    [(Assert, ((0 <= result) /\ (result <= 18446744073709551615)))]);
-    r8 <- result_0;
-    at <- result;
+    r8 <- result_1;
+    at <- result_0;
     b_stk <- (SBArray208_200.get_sub64 b_st 0);
     stk <- (SBArray208_200.get_sub64 st 0);
     (* Erased call to spill *)
@@ -6409,48 +6328,62 @@ module M = {
     len <- (len + at);
     while ((r8 <= len)) {
       b_param_0 <- b_stk;
-      param_3 <- stk;
-      param_2 <- at;
-      param_1 <- buf;
-      param_0 <- r8;
-      (aux, aux_0, aux_1, aux_2, tmp__trace) <@ _add_m_updstate (param_3,
-      b_param_0, param_2, param_1, param_0);
-      result_4 <- aux;
-      b_result_1 <- aux_0;
-      result_3 <- aux_1;
-      result_2 <- aux_2;
+      param_4 <- stk;
+      param_3 <- at;
+      param_2 <- buf;
+      param_1 <- r8;
+      (aux, aux_0, aux_1, aux_2, tmp__trace) <@ _add_m_updstate (param_4,
+      b_param_0, param_3, param_2, param_1);
+      result_5 <- aux;
+      b_result_2 <- aux_0;
+      result_4 <- aux_1;
+      result_3 <- aux_2;
       trace__absorb_m_updstate <- (trace__absorb_m_updstate ++ tmp__trace);
       trace__absorb_m_updstate <-
       (trace__absorb_m_updstate ++
       [(Assert,
-       (((0 <= (param_0 - param_2)) /\
-        ((param_0 - param_2) <= 18446744073709551615)) /\
-       (((0 <= (param_1 + (param_0 - param_2))) /\
-        ((param_1 + (param_0 - param_2)) <= 18446744073709551615)) /\
-       (((BArray200.is_init b_result_1 0 200) /\ (result_3 = param_0)) /\
-       (result_2 = (param_1 + (param_0 - param_2)))))))]);
+       (((0 <= (param_1 - param_3)) /\
+        ((param_1 - param_3) <= 18446744073709551615)) /\
+       (((0 <= (param_2 + (param_1 - param_3))) /\
+        ((param_2 + (param_1 - param_3)) <= 18446744073709551615)) /\
+       (((BArray200.is_init b_result_2 0 200) /\ (result_4 = param_1)) /\
+       (result_3 = (param_2 + (param_1 - param_3)))))))]);
+      trace__absorb_m_updstate <-
+      (trace__absorb_m_updstate ++
+      [(Assert, ((0 <= result_4) /\ (result_4 <= 18446744073709551615)))]);
       trace__absorb_m_updstate <-
       (trace__absorb_m_updstate ++
       [(Assert, ((0 <= result_3) /\ (result_3 <= 18446744073709551615)))]);
-      trace__absorb_m_updstate <-
-      (trace__absorb_m_updstate ++
-      [(Assert, ((0 <= result_2) /\ (result_2 <= 18446744073709551615)))]);
-      stk <- result_4;
-      at <- result_3;
-      buf <- result_2;
-      (* Erased call to spill *)
-      param_4 <- stk;
-      (aux, aux_0, tmp__trace) <@ _keccakf1600 (param_4,
-      (BArray200.init_arr (W8.of_int 255)));
-      result_5 <- aux;
-      b_result_0 <- aux_0;
-      trace__absorb_m_updstate <- (trace__absorb_m_updstate ++ tmp__trace);
-      trace__absorb_m_updstate <-
-      (trace__absorb_m_updstate ++
-      [(Assert, (BArray200.is_init b_result_0 0 200))]);
-      b_stk <- (BArray200.init_arr (W8.of_int 255));
       stk <- result_5;
-      (* Erased call to unspill *)
+      at <- result_4;
+      buf <- result_3;
+      if (sPILL) {
+        (* Erased call to spill *)
+        param_5 <- stk;
+        (aux, aux_0, tmp__trace) <@ _keccakf1600 (param_5,
+        (BArray200.init_arr (W8.of_int 255)));
+        result_6 <- aux;
+        b_result_0 <- aux_0;
+        trace__absorb_m_updstate <- (trace__absorb_m_updstate ++ tmp__trace);
+        trace__absorb_m_updstate <-
+        (trace__absorb_m_updstate ++
+        [(Assert, (BArray200.is_init b_result_0 0 200))]);
+        b_stk <- (BArray200.init_arr (W8.of_int 255));
+        stk <- result_6;
+        (* Erased call to unspill *)
+      } else {
+        param_6 <- stk;
+        (aux, aux_0, tmp__trace) <@ _keccakf1600 (param_6,
+        (BArray200.init_arr (W8.of_int 255)));
+        result_7 <- aux;
+        b_result_1 <- aux_0;
+        trace__absorb_m_updstate <- (trace__absorb_m_updstate ++ tmp__trace);
+        trace__absorb_m_updstate <-
+        (trace__absorb_m_updstate ++
+        [(Assert, (BArray200.is_init b_result_1 0 200))]);
+        b_stk <- (BArray200.init_arr (W8.of_int 255));
+        stk <- result_7;
+      }
       trace__absorb_m_updstate <-
       (trace__absorb_m_updstate ++
       [(Assert, ((0 <= (len - r8)) /\ ((len - r8) <= 18446744073709551615)))]);
@@ -6460,34 +6393,34 @@ module M = {
     len <- len;
     (* Erased call to unspill *)
     b_param <- b_stk;
-    param_8 <- stk;
-    param_7 <- at;
-    param_6 <- buf;
-    param_5 <- len;
-    (aux, aux_0, aux_1, aux_2, tmp__trace) <@ _add_m_updstate (param_8,
-    b_param, param_7, param_6, param_5);
-    result_8 <- aux;
+    param_10 <- stk;
+    param_9 <- at;
+    param_8 <- buf;
+    param_7 <- len;
+    (aux, aux_0, aux_1, aux_2, tmp__trace) <@ _add_m_updstate (param_10,
+    b_param, param_9, param_8, param_7);
+    result_10 <- aux;
     b_result <- aux_0;
-    result_7 <- aux_1;
-    result_6 <- aux_2;
+    result_9 <- aux_1;
+    result_8 <- aux_2;
     trace__absorb_m_updstate <- (trace__absorb_m_updstate ++ tmp__trace);
     trace__absorb_m_updstate <-
     (trace__absorb_m_updstate ++
     [(Assert,
-     (((0 <= (param_5 - param_7)) /\
-      ((param_5 - param_7) <= 18446744073709551615)) /\
-     (((0 <= (param_6 + (param_5 - param_7))) /\
-      ((param_6 + (param_5 - param_7)) <= 18446744073709551615)) /\
-     (((BArray200.is_init b_result 0 200) /\ (result_7 = param_5)) /\
-     (result_6 = (param_6 + (param_5 - param_7)))))))]);
+     (((0 <= (param_7 - param_9)) /\
+      ((param_7 - param_9) <= 18446744073709551615)) /\
+     (((0 <= (param_8 + (param_7 - param_9))) /\
+      ((param_8 + (param_7 - param_9)) <= 18446744073709551615)) /\
+     (((BArray200.is_init b_result 0 200) /\ (result_9 = param_7)) /\
+     (result_8 = (param_8 + (param_7 - param_9)))))))]);
     trace__absorb_m_updstate <-
     (trace__absorb_m_updstate ++
-    [(Assert, ((0 <= result_7) /\ (result_7 <= 18446744073709551615)))]);
+    [(Assert, ((0 <= result_9) /\ (result_9 <= 18446744073709551615)))]);
     trace__absorb_m_updstate <-
     (trace__absorb_m_updstate ++
-    [(Assert, ((0 <= result_6) /\ (result_6 <= 18446744073709551615)))]);
-    stk <- result_8;
-    at <- result_7;
+    [(Assert, ((0 <= result_8) /\ (result_8 <= 18446744073709551615)))]);
+    stk <- result_10;
+    at <- result_9;
     b_st <-
     (SBArray208_200.set_sub64 b_st 0 (BArray200.init_arr (W8.of_int 255)));
     st <- (SBArray208_200.set_sub64 st 0 stk);
@@ -6792,51 +6725,72 @@ module M = {
                             len:int) : BArray208.t * BArray208.t * trace = {
     var aux:BArray200.t;
     var aux_0:BArray200.t;
+    var kECCAK_F:int;
+    var sPILL:bool;
     var ststatus:W64.t;
     var stk:BArray200.t;
     var r8:int;
     var at:int;
-    var param:W64.t;
+    var param:int;
     var result:int;
+    var param_0:W64.t;
     var result_0:int;
-    var result_1:W8.t;
-    var param_0:BArray200.t;
-    var result_2:BArray200.t;
-    var param_1:int;
-    var param_2:int;
-    var param_3:BArray200.t;
+    var result_1:int;
+    var result_2:W8.t;
+    var param_1:BArray200.t;
+    var result_3:BArray200.t;
+    var param_2:BArray200.t;
+    var result_4:BArray200.t;
+    var param_3:int;
     var param_4:int;
-    var result_3:int;
-    var result_4:int;
     var param_5:BArray200.t;
-    var result_5:BArray200.t;
     var param_6:int;
-    var param_7:int;
-    var param_8:BArray200.t;
-    var param_9:int;
+    var result_5:int;
     var result_6:int;
-    var result_7:int;
+    var param_7:BArray200.t;
+    var result_7:BArray200.t;
+    var param_8:BArray200.t;
+    var result_8:BArray200.t;
+    var param_9:int;
+    var param_10:int;
+    var param_11:BArray200.t;
+    var param_12:int;
+    var result_9:int;
+    var result_10:int;
     var b_stk:BArray200.t;
     var b_param:BArray200.t;
     var b_result:BArray200.t;
     var b_param_0:BArray200.t;
-    var b_param_1:BArray200.t;
     var b_result_0:BArray200.t;
+    var b_param_1:BArray200.t;
     var b_param_2:BArray200.t;
+    var b_result_1:BArray200.t;
+    var b_param_3:BArray200.t;
+    var b_result_2:BArray200.t;
+    var b_param_4:BArray200.t;
+    var  _0:W64.t;
     var trace__squeeze_m_updstate:trace;
     b_param <- witness;
     b_param_0 <- witness;
     b_param_1 <- witness;
     b_param_2 <- witness;
+    b_param_3 <- witness;
+    b_param_4 <- witness;
     b_result <- witness;
     b_result_0 <- witness;
+    b_result_1 <- witness;
+    b_result_2 <- witness;
     b_stk <- witness;
-    param_0 <- witness;
-    param_3 <- witness;
+    param_1 <- witness;
+    param_2 <- witness;
     param_5 <- witness;
+    param_7 <- witness;
     param_8 <- witness;
-    result_2 <- witness;
-    result_5 <- witness;
+    param_11 <- witness;
+    result_3 <- witness;
+    result_4 <- witness;
+    result_7 <- witness;
+    result_8 <- witness;
     stk <- witness;
     trace__squeeze_m_updstate <- [];
     trace__squeeze_m_updstate <-
@@ -6852,41 +6806,64 @@ module M = {
     trace__squeeze_m_updstate <-
     (trace__squeeze_m_updstate ++
     [(Assert, ((0 <= len) /\ (len <= 18446744073709551615)))]);
+    param <- 514;
+    (result, tmp__trace) <@ __KECCAK_F (param);
+    trace__squeeze_m_updstate <- (trace__squeeze_m_updstate ++ tmp__trace);
+    kECCAK_F <- result;
+    sPILL <- (kECCAK_F <> 3);
     ststatus <- (BArray208.get64 st 25);
-    param <- ststatus;
-    (result_1, result_0, result, tmp__trace) <@ _ststatus_data (param);
+    (* Erased call to declassify *)
+     _0 <- (init_msf);
+    param_0 <- ststatus;
+    (result_2, result_1, result_0, tmp__trace) <@ _ststatus_data (param_0);
     trace__squeeze_m_updstate <- (trace__squeeze_m_updstate ++ tmp__trace);
     trace__squeeze_m_updstate <-
     (trace__squeeze_m_updstate ++
     [(Assert,
-     (((((0 < result_0) /\ (result_0 <= 200)) /\ ((result_0 %% 8) = 0)) /\
-      (0 <= result)) /\
-     (result < result_0)))]);
+     (((((0 < result_1) /\ (result_1 <= 200)) /\ ((result_1 %% 8) = 0)) /\
+      (0 <= result_0)) /\
+     (result_0 < result_1)))]);
+    trace__squeeze_m_updstate <-
+    (trace__squeeze_m_updstate ++
+    [(Assert, ((0 <= result_1) /\ (result_1 <= 18446744073709551615)))]);
     trace__squeeze_m_updstate <-
     (trace__squeeze_m_updstate ++
     [(Assert, ((0 <= result_0) /\ (result_0 <= 18446744073709551615)))]);
-    trace__squeeze_m_updstate <-
-    (trace__squeeze_m_updstate ++
-    [(Assert, ((0 <= result) /\ (result <= 18446744073709551615)))]);
-    r8 <- result_0;
-    at <- result;
+    r8 <- result_1;
+    at <- result_0;
     b_stk <- (SBArray208_200.get_sub64 b_st 0);
     stk <- (SBArray208_200.get_sub64 st 0);
     (* Erased call to spill *)
     if ((at = 0)) {
-      (* Erased call to spill *)
-      b_param_2 <- b_stk;
-      param_0 <- stk;
-      (aux, aux_0, tmp__trace) <@ _keccakf1600 (param_0, b_param_2);
-      result_2 <- aux;
-      b_result_0 <- aux_0;
-      trace__squeeze_m_updstate <- (trace__squeeze_m_updstate ++ tmp__trace);
-      trace__squeeze_m_updstate <-
-      (trace__squeeze_m_updstate ++
-      [(Assert, (BArray200.is_init b_result_0 0 200))]);
-      b_stk <- (BArray200.init_arr (W8.of_int 255));
-      stk <- result_2;
-      (* Erased call to unspill *)
+      if (sPILL) {
+        (* Erased call to spill *)
+        b_param_3 <- b_stk;
+        param_1 <- stk;
+        (aux, aux_0, tmp__trace) <@ _keccakf1600 (param_1, b_param_3);
+        result_3 <- aux;
+        b_result_1 <- aux_0;
+        trace__squeeze_m_updstate <-
+        (trace__squeeze_m_updstate ++ tmp__trace);
+        trace__squeeze_m_updstate <-
+        (trace__squeeze_m_updstate ++
+        [(Assert, (BArray200.is_init b_result_1 0 200))]);
+        b_stk <- (BArray200.init_arr (W8.of_int 255));
+        stk <- result_3;
+        (* Erased call to unspill *)
+      } else {
+        b_param_4 <- b_stk;
+        param_2 <- stk;
+        (aux, aux_0, tmp__trace) <@ _keccakf1600 (param_2, b_param_4);
+        result_4 <- aux;
+        b_result_2 <- aux_0;
+        trace__squeeze_m_updstate <-
+        (trace__squeeze_m_updstate ++ tmp__trace);
+        trace__squeeze_m_updstate <-
+        (trace__squeeze_m_updstate ++
+        [(Assert, (BArray200.is_init b_result_2 0 200))]);
+        b_stk <- (BArray200.init_arr (W8.of_int 255));
+        stk <- result_4;
+      }
       at <- 0;
     } else {
       
@@ -6896,43 +6873,59 @@ module M = {
     [(Assert, ((0 <= (len + at)) /\ ((len + at) <= 18446744073709551615)))]);
     len <- (len + at);
     while ((r8 < len)) {
-      param_4 <- buf;
-      b_param_1 <- b_stk;
-      param_3 <- stk;
-      param_2 <- at;
-      param_1 <- r8;
-      (result_4, result_3, tmp__trace) <@ _dump_m_updstate (param_4, 
-      param_3, b_param_1, param_2, param_1);
+      param_6 <- buf;
+      b_param_2 <- b_stk;
+      param_5 <- stk;
+      param_4 <- at;
+      param_3 <- r8;
+      (result_6, result_5, tmp__trace) <@ _dump_m_updstate (param_6, 
+      param_5, b_param_2, param_4, param_3);
       trace__squeeze_m_updstate <- (trace__squeeze_m_updstate ++ tmp__trace);
       trace__squeeze_m_updstate <-
       (trace__squeeze_m_updstate ++
       [(Assert,
-       (((0 <= (param_1 - param_2)) /\
-        ((param_1 - param_2) <= 18446744073709551615)) /\
-       (((0 <= (param_4 + (param_1 - param_2))) /\
-        ((param_4 + (param_1 - param_2)) <= 18446744073709551615)) /\
-       ((result_4 = (param_4 + (param_1 - param_2))) /\ (result_3 = param_1)))))]);
+       (((0 <= (param_3 - param_4)) /\
+        ((param_3 - param_4) <= 18446744073709551615)) /\
+       (((0 <= (param_6 + (param_3 - param_4))) /\
+        ((param_6 + (param_3 - param_4)) <= 18446744073709551615)) /\
+       ((result_6 = (param_6 + (param_3 - param_4))) /\ (result_5 = param_3)))))]);
       trace__squeeze_m_updstate <-
       (trace__squeeze_m_updstate ++
-      [(Assert, ((0 <= result_4) /\ (result_4 <= 18446744073709551615)))]);
+      [(Assert, ((0 <= result_6) /\ (result_6 <= 18446744073709551615)))]);
       trace__squeeze_m_updstate <-
       (trace__squeeze_m_updstate ++
-      [(Assert, ((0 <= result_3) /\ (result_3 <= 18446744073709551615)))]);
-      buf <- result_4;
-      at <- result_3;
-      (* Erased call to spill *)
-      b_param_0 <- b_stk;
-      param_5 <- stk;
-      (aux, aux_0, tmp__trace) <@ _keccakf1600 (param_5, b_param_0);
-      result_5 <- aux;
-      b_result <- aux_0;
-      trace__squeeze_m_updstate <- (trace__squeeze_m_updstate ++ tmp__trace);
-      trace__squeeze_m_updstate <-
-      (trace__squeeze_m_updstate ++
-      [(Assert, (BArray200.is_init b_result 0 200))]);
-      b_stk <- (BArray200.init_arr (W8.of_int 255));
-      stk <- result_5;
-      (* Erased call to unspill *)
+      [(Assert, ((0 <= result_5) /\ (result_5 <= 18446744073709551615)))]);
+      buf <- result_6;
+      at <- result_5;
+      if (sPILL) {
+        (* Erased call to spill *)
+        b_param_0 <- b_stk;
+        param_7 <- stk;
+        (aux, aux_0, tmp__trace) <@ _keccakf1600 (param_7, b_param_0);
+        result_7 <- aux;
+        b_result <- aux_0;
+        trace__squeeze_m_updstate <-
+        (trace__squeeze_m_updstate ++ tmp__trace);
+        trace__squeeze_m_updstate <-
+        (trace__squeeze_m_updstate ++
+        [(Assert, (BArray200.is_init b_result 0 200))]);
+        b_stk <- (BArray200.init_arr (W8.of_int 255));
+        stk <- result_7;
+        (* Erased call to unspill *)
+      } else {
+        b_param_1 <- b_stk;
+        param_8 <- stk;
+        (aux, aux_0, tmp__trace) <@ _keccakf1600 (param_8, b_param_1);
+        result_8 <- aux;
+        b_result_0 <- aux_0;
+        trace__squeeze_m_updstate <-
+        (trace__squeeze_m_updstate ++ tmp__trace);
+        trace__squeeze_m_updstate <-
+        (trace__squeeze_m_updstate ++
+        [(Assert, (BArray200.is_init b_result_0 0 200))]);
+        b_stk <- (BArray200.init_arr (W8.of_int 255));
+        stk <- result_8;
+      }
       trace__squeeze_m_updstate <-
       (trace__squeeze_m_updstate ++
       [(Assert, ((0 <= (len - r8)) /\ ((len - r8) <= 18446744073709551615)))]);
@@ -6940,29 +6933,30 @@ module M = {
       at <- 0;
     }
     len <- len;
-    param_9 <- buf;
+    param_12 <- buf;
     b_param <- b_stk;
-    param_8 <- stk;
-    param_7 <- at;
-    param_6 <- len;
-    (result_7, result_6, tmp__trace) <@ _dump_m_updstate (param_9, param_8,
-    b_param, param_7, param_6);
+    param_11 <- stk;
+    param_10 <- at;
+    param_9 <- len;
+    (result_10, result_9, tmp__trace) <@ _dump_m_updstate (param_12,
+    param_11, b_param, param_10, param_9);
     trace__squeeze_m_updstate <- (trace__squeeze_m_updstate ++ tmp__trace);
     trace__squeeze_m_updstate <-
     (trace__squeeze_m_updstate ++
     [(Assert,
-     (((0 <= (param_6 - param_7)) /\
-      ((param_6 - param_7) <= 18446744073709551615)) /\
-     (((0 <= (param_9 + (param_6 - param_7))) /\
-      ((param_9 + (param_6 - param_7)) <= 18446744073709551615)) /\
-     ((result_7 = (param_9 + (param_6 - param_7))) /\ (result_6 = param_6)))))]);
+     (((0 <= (param_9 - param_10)) /\
+      ((param_9 - param_10) <= 18446744073709551615)) /\
+     (((0 <= (param_12 + (param_9 - param_10))) /\
+      ((param_12 + (param_9 - param_10)) <= 18446744073709551615)) /\
+     ((result_10 = (param_12 + (param_9 - param_10))) /\
+     (result_9 = param_9)))))]);
     trace__squeeze_m_updstate <-
     (trace__squeeze_m_updstate ++
-    [(Assert, ((0 <= result_7) /\ (result_7 <= 18446744073709551615)))]);
+    [(Assert, ((0 <= result_10) /\ (result_10 <= 18446744073709551615)))]);
     trace__squeeze_m_updstate <-
     (trace__squeeze_m_updstate ++
-    [(Assert, ((0 <= result_6) /\ (result_6 <= 18446744073709551615)))]);
-    at <- result_6;
+    [(Assert, ((0 <= result_9) /\ (result_9 <= 18446744073709551615)))]);
+    at <- result_9;
     (* Erased call to unspill *)
     b_st <- (SBArray208_200.set_sub64 b_st 0 b_stk);
     st <- (SBArray208_200.set_sub64 st 0 stk);
@@ -6972,6 +6966,327 @@ module M = {
     b_st <- (BArray208.set8d b_st 200 (W8.of_int 255));
     st <- (BArray208.set8d st 200 (truncateu8 (W64.of_int at)));
     return (st, b_st, trace__squeeze_m_updstate);
+  }
+  proc _absorb_m_state (st:BArray200.t, b_st:BArray200.t, r8:int, at:int,
+                        buf:int, len:int) : BArray200.t * BArray200.t * int *
+                                            trace = {
+    var aux:BArray200.t;
+    var aux_0:BArray200.t;
+    var aux_1:int;
+    var aux_2:int;
+    var kECCAK_F:int;
+    var sPILL:bool;
+    var param:int;
+    var result:int;
+    var param_0:int;
+    var param_1:int;
+    var param_2:int;
+    var param_3:BArray200.t;
+    var result_0:int;
+    var result_1:int;
+    var result_2:BArray200.t;
+    var param_4:BArray200.t;
+    var result_3:BArray200.t;
+    var param_5:BArray200.t;
+    var result_4:BArray200.t;
+    var param_6:int;
+    var param_7:int;
+    var param_8:int;
+    var param_9:BArray200.t;
+    var result_5:int;
+    var result_6:int;
+    var result_7:BArray200.t;
+    var b_result:BArray200.t;
+    var b_result_0:BArray200.t;
+    var b_result_1:BArray200.t;
+    var b_result_2:BArray200.t;
+    var trace__absorb_m_state:trace;
+    b_result <- witness;
+    b_result_0 <- witness;
+    b_result_1 <- witness;
+    b_result_2 <- witness;
+    param_3 <- witness;
+    param_4 <- witness;
+    param_5 <- witness;
+    param_9 <- witness;
+    result_2 <- witness;
+    result_3 <- witness;
+    result_4 <- witness;
+    result_7 <- witness;
+    trace__absorb_m_state <- [];
+    trace__absorb_m_state <-
+    (trace__absorb_m_state ++
+    [(Assert,
+     (((0 <= buf) /\ (buf <= 18446744073709551615)) /\
+     (((((((BArray200.is_init b_st 0 200) /\ (0 < r8)) /\ (r8 <= 200)) /\
+        (0 <= at)) /\
+       (at < r8)) /\
+      (is_valid ptr_modulus Glob.mem_v buf len)) /\
+     (len <= 18446744073709551360))))]);
+    trace__absorb_m_state <-
+    (trace__absorb_m_state ++
+    [(Assert, ((0 <= r8) /\ (r8 <= 18446744073709551615)))]);
+    trace__absorb_m_state <-
+    (trace__absorb_m_state ++
+    [(Assert, ((0 <= at) /\ (at <= 18446744073709551615)))]);
+    trace__absorb_m_state <-
+    (trace__absorb_m_state ++
+    [(Assert, ((0 <= buf) /\ (buf <= 18446744073709551615)))]);
+    trace__absorb_m_state <-
+    (trace__absorb_m_state ++
+    [(Assert, ((0 <= len) /\ (len <= 18446744073709551615)))]);
+    param <- 514;
+    (result, tmp__trace) <@ __KECCAK_F (param);
+    trace__absorb_m_state <- (trace__absorb_m_state ++ tmp__trace);
+    kECCAK_F <- result;
+    sPILL <- (kECCAK_F <> 3);
+    trace__absorb_m_state <-
+    (trace__absorb_m_state ++
+    [(Assert, ((0 <= (len + at)) /\ ((len + at) <= 18446744073709551615)))]);
+    len <- (len + at);
+    while ((r8 <= len)) {
+      param_3 <- st;
+      param_2 <- at;
+      param_1 <- buf;
+      param_0 <- r8;
+      (aux, aux_0, aux_1, aux_2, tmp__trace) <@ _add_m_updstate (param_3,
+      (BArray200.init_arr (W8.of_int 255)), param_2, param_1, param_0);
+      result_2 <- aux;
+      b_result_2 <- aux_0;
+      result_1 <- aux_1;
+      result_0 <- aux_2;
+      trace__absorb_m_state <- (trace__absorb_m_state ++ tmp__trace);
+      trace__absorb_m_state <-
+      (trace__absorb_m_state ++
+      [(Assert,
+       (((0 <= (param_0 - param_2)) /\
+        ((param_0 - param_2) <= 18446744073709551615)) /\
+       (((0 <= (param_1 + (param_0 - param_2))) /\
+        ((param_1 + (param_0 - param_2)) <= 18446744073709551615)) /\
+       (((BArray200.is_init b_result_2 0 200) /\ (result_1 = param_0)) /\
+       (result_0 = (param_1 + (param_0 - param_2)))))))]);
+      trace__absorb_m_state <-
+      (trace__absorb_m_state ++
+      [(Assert, ((0 <= result_1) /\ (result_1 <= 18446744073709551615)))]);
+      trace__absorb_m_state <-
+      (trace__absorb_m_state ++
+      [(Assert, ((0 <= result_0) /\ (result_0 <= 18446744073709551615)))]);
+      st <- result_2;
+      at <- result_1;
+      buf <- result_0;
+      if (sPILL) {
+        (* Erased call to spill *)
+        param_4 <- st;
+        (aux, aux_0, tmp__trace) <@ _keccakf1600 (param_4,
+        (BArray200.init_arr (W8.of_int 255)));
+        result_3 <- aux;
+        b_result_0 <- aux_0;
+        trace__absorb_m_state <- (trace__absorb_m_state ++ tmp__trace);
+        trace__absorb_m_state <-
+        (trace__absorb_m_state ++
+        [(Assert, (BArray200.is_init b_result_0 0 200))]);
+        st <- result_3;
+        (* Erased call to unspill *)
+      } else {
+        param_5 <- st;
+        (aux, aux_0, tmp__trace) <@ _keccakf1600 (param_5,
+        (BArray200.init_arr (W8.of_int 255)));
+        result_4 <- aux;
+        b_result_1 <- aux_0;
+        trace__absorb_m_state <- (trace__absorb_m_state ++ tmp__trace);
+        trace__absorb_m_state <-
+        (trace__absorb_m_state ++
+        [(Assert, (BArray200.is_init b_result_1 0 200))]);
+        st <- result_4;
+      }
+      trace__absorb_m_state <-
+      (trace__absorb_m_state ++
+      [(Assert, ((0 <= (len - r8)) /\ ((len - r8) <= 18446744073709551615)))]);
+      len <- (len - r8);
+      at <- 0;
+    }
+    len <- len;
+    param_9 <- st;
+    param_8 <- at;
+    param_7 <- buf;
+    param_6 <- len;
+    (aux, aux_0, aux_1, aux_2, tmp__trace) <@ _add_m_updstate (param_9,
+    (BArray200.init_arr (W8.of_int 255)), param_8, param_7, param_6);
+    result_7 <- aux;
+    b_result <- aux_0;
+    result_6 <- aux_1;
+    result_5 <- aux_2;
+    trace__absorb_m_state <- (trace__absorb_m_state ++ tmp__trace);
+    trace__absorb_m_state <-
+    (trace__absorb_m_state ++
+    [(Assert,
+     (((0 <= (param_6 - param_8)) /\
+      ((param_6 - param_8) <= 18446744073709551615)) /\
+     (((0 <= (param_7 + (param_6 - param_8))) /\
+      ((param_7 + (param_6 - param_8)) <= 18446744073709551615)) /\
+     (((BArray200.is_init b_result 0 200) /\ (result_6 = param_6)) /\
+     (result_5 = (param_7 + (param_6 - param_8)))))))]);
+    trace__absorb_m_state <-
+    (trace__absorb_m_state ++
+    [(Assert, ((0 <= result_6) /\ (result_6 <= 18446744073709551615)))]);
+    trace__absorb_m_state <-
+    (trace__absorb_m_state ++
+    [(Assert, ((0 <= result_5) /\ (result_5 <= 18446744073709551615)))]);
+    st <- result_7;
+    at <- result_6;
+    b_st <- (BArray200.init_arr (W8.of_int 255));
+    return (st, b_st, at, trace__absorb_m_state);
+  }
+  proc _finish_state (st:BArray200.t, b_st:BArray200.t, r8:int, at:int,
+                      trailb:W8.t) : BArray200.t * BArray200.t * trace = {
+    var trace__finish_state:trace;
+    trace__finish_state <- [];
+    trace__finish_state <-
+    (trace__finish_state ++
+    [(Assert,
+     (((((BArray200.is_init b_st 0 200) /\ (0 < r8)) /\ (r8 <= 200)) /\
+      (0 <= at)) /\
+     (at < 200)))]);
+    trace__finish_state <-
+    (trace__finish_state ++
+    [(Assert, ((0 <= r8) /\ (r8 <= 18446744073709551615)))]);
+    trace__finish_state <-
+    (trace__finish_state ++
+    [(Assert, ((0 <= at) /\ (at <= 18446744073709551615)))]);
+    trace__finish_state <-
+    (trace__finish_state ++ [(Assert, ((0 <= at) /\ ((at + 1) <= 200)))]);
+    trace__finish_state <-
+    (trace__finish_state ++ [(Assert, ((0 <= at) /\ ((at + 1) <= 200)))]);
+    st <- (BArray200.set8d st at ((BArray200.get8d st at) `^` trailb));
+    trace__finish_state <-
+    (trace__finish_state ++
+    [(Assert, ((0 <= (r8 - 1)) /\ ((r8 - 1) <= 18446744073709551615)))]);
+    trace__finish_state <-
+    (trace__finish_state ++
+    [(Assert, ((0 <= (r8 - 1)) /\ ((r8 - 1) <= 18446744073709551615)))]);
+    trace__finish_state <-
+    (trace__finish_state ++
+    [(Assert, ((0 <= (r8 - 1)) /\ (((r8 - 1) + 1) <= 200)))]);
+    trace__finish_state <-
+    (trace__finish_state ++
+    [(Assert, ((0 <= (r8 - 1)) /\ (((r8 - 1) + 1) <= 200)))]);
+    st <-
+    (BArray200.set8d st (r8 - 1)
+    ((BArray200.get8d st (r8 - 1)) `^` (W8.of_int 128)));
+    b_st <- (BArray200.init_arr (W8.of_int 255));
+    return (st, b_st, trace__finish_state);
+  }
+  proc ststatus_updstate (status:BArray3.t, b_status:BArray3.t,
+                          st:BArray208.t, b_st:BArray208.t) : BArray3.t *
+                                                              BArray3.t *
+                                                              trace = {
+    var ststatus:W64.t;
+    var r8:int;
+    var at:int;
+    var param:W64.t;
+    var result:int;
+    var result_0:int;
+    var result_1:W8.t;
+    var trace_ststatus_updstate:trace;
+    trace_ststatus_updstate <- [];
+    trace_ststatus_updstate <-
+    (trace_ststatus_updstate ++ [(Assert, (BArray208.is_init b_st 0 208))]);
+    ststatus <- (BArray208.get64 st 25);
+    param <- ststatus;
+    (result_1, result_0, result, tmp__trace) <@ _ststatus_data (param);
+    trace_ststatus_updstate <- (trace_ststatus_updstate ++ tmp__trace);
+    trace_ststatus_updstate <-
+    (trace_ststatus_updstate ++
+    [(Assert,
+     (((((0 < result_0) /\ (result_0 <= 200)) /\ ((result_0 %% 8) = 0)) /\
+      (0 <= result)) /\
+     (result < result_0)))]);
+    trace_ststatus_updstate <-
+    (trace_ststatus_updstate ++
+    [(Assert, ((0 <= result_0) /\ (result_0 <= 18446744073709551615)))]);
+    trace_ststatus_updstate <-
+    (trace_ststatus_updstate ++
+    [(Assert, ((0 <= result) /\ (result <= 18446744073709551615)))]);
+    r8 <- result_0;
+    at <- result;
+    trace_ststatus_updstate <-
+    (trace_ststatus_updstate ++
+    [(Assert, ((0 <= r8) /\ (r8 <= 18446744073709551615)))]);
+    b_status <- (BArray3.set8d b_status 0 (W8.of_int 255));
+    status <- (BArray3.set8 status 0 (truncateu8 (W64.of_int r8)));
+    trace_ststatus_updstate <-
+    (trace_ststatus_updstate ++
+    [(Assert, ((0 <= at) /\ (at <= 18446744073709551615)))]);
+    b_status <- (BArray3.set8d b_status 1 (W8.of_int 255));
+    status <- (BArray3.set8 status 1 (truncateu8 (W64.of_int at)));
+    b_status <- (BArray3.set8d b_status 2 (W8.of_int 255));
+    status <- (BArray3.set8 status 2 (BArray208.get8d st 202));
+    return (status, b_status, trace_ststatus_updstate);
+  }
+  proc init_updstate (st:BArray208.t, b_st:BArray208.t, r64:int, trailb:W8.t) : 
+  BArray208.t * BArray208.t * trace = {
+    var aux:BArray208.t;
+    var aux_0:BArray208.t;
+    var param:W8.t;
+    var param_0:int;
+    var param_1:BArray208.t;
+    var result:BArray208.t;
+    var b_result:BArray208.t;
+    var b_param:BArray208.t;
+    var trace_init_updstate:trace;
+    b_param <- witness;
+    b_result <- witness;
+    param_1 <- witness;
+    result <- witness;
+    trace_init_updstate <- [];
+    trace_init_updstate <-
+    (trace_init_updstate ++ [(Assert, ((0 <= r64) /\ (r64 <= 255)))]);
+    b_st <- b_st;
+    st <- st;
+    r64 <- r64;
+    trailb <- trailb;
+    b_param <- b_st;
+    param_1 <- st;
+    param_0 <- r64;
+    param <- trailb;
+    (aux, aux_0, tmp__trace) <@ _init_updstate (param_1, b_param, param_0,
+    param);
+    result <- aux;
+    b_result <- aux_0;
+    trace_init_updstate <- (trace_init_updstate ++ tmp__trace);
+    trace_init_updstate <-
+    (trace_init_updstate ++ [(Assert, (BArray208.is_init b_result 0 208))]);
+    st <- result;
+    b_st <- (BArray208.init_arr (W8.of_int 255));
+    return (st, b_st, trace_init_updstate);
+  }
+  proc finish_updstate (st:BArray208.t, b_st:BArray208.t) : BArray208.t *
+                                                            BArray208.t *
+                                                            trace = {
+    var aux:BArray208.t;
+    var aux_0:BArray208.t;
+    var param:BArray208.t;
+    var result:BArray208.t;
+    var b_result:BArray208.t;
+    var trace_finish_updstate:trace;
+    b_result <- witness;
+    param <- witness;
+    result <- witness;
+    trace_finish_updstate <- [];
+    trace_finish_updstate <-
+    (trace_finish_updstate ++ [(Assert, (BArray208.is_init b_st 0 208))]);
+    st <- st;
+    param <- st;
+    (aux, aux_0, tmp__trace) <@ _finish_updstate (param,
+    (BArray208.init_arr (W8.of_int 255)));
+    result <- aux;
+    b_result <- aux_0;
+    trace_finish_updstate <- (trace_finish_updstate ++ tmp__trace);
+    trace_finish_updstate <-
+    (trace_finish_updstate ++ [(Assert, (BArray208.is_init b_result 0 208))]);
+    st <- result;
+    b_st <- (BArray208.init_arr (W8.of_int 255));
+    return (st, b_st, trace_finish_updstate);
   }
   proc absorb_m_updstate (st:BArray208.t, b_st:BArray208.t, buf:int, len:int) : 
   BArray208.t * BArray208.t * trace = {
@@ -8648,7 +8963,7 @@ module M = {
     if ((0 < _LEN)) {
       t128_1 <- (VEXTRACTI128 (BArray224.get256 st 2) (W8.of_int 1));
       t128_0 <- (truncateu128 (BArray224.get256 st 2));
-      t <- (MOVV_64 (truncateu64 t128_1));
+      t <- (VPEXTR_64 t128_1 (W8.of_int 0));
       param_10 <- buf;
       param_9 <- _LEN;
       param_8 <- t;
@@ -8683,7 +8998,6 @@ module M = {
       [(Assert, ((0 <= result_6) /\ (result_6 <= 18446744073709551615)))]);
       buf <- result_6;
       _LEN <- result_5;
-      t128_1 <- (VPUNPCKH_2u64 t128_1 t128_1);
       if ((0 < _LEN)) {
         t256_0 <-
         (VPBLEND_8u32 (BArray224.get256 st 3) (BArray224.get256 st 4)
@@ -8735,7 +9049,7 @@ module M = {
         buf <- result_8;
         _LEN <- result_7;
         if ((0 < _LEN)) {
-          t <- (MOVV_64 (truncateu64 t128_0));
+          t <- (VPEXTR_64 t128_0 (W8.of_int 0));
           param_16 <- buf;
           param_15 <- _LEN;
           param_14 <- t;
@@ -8774,7 +9088,6 @@ module M = {
            ((0 <= result_10) /\ (result_10 <= 18446744073709551615)))]);
           buf <- result_10;
           _LEN <- result_9;
-          t128_0 <- (VPUNPCKH_2u64 t128_0 t128_0);
         } else {
           
         }
@@ -8822,7 +9135,7 @@ module M = {
           
         }
         if ((0 < _LEN)) {
-          t <- (MOVV_64 (truncateu64 t128_1));
+          t <- (VPEXTR_64 t128_1 (W8.of_int 1));
           param_22 <- buf;
           param_21 <- _LEN;
           param_20 <- t;
@@ -8908,7 +9221,7 @@ module M = {
           
         }
         if ((0 < _LEN)) {
-          t <- (MOVV_64 (truncateu64 t128_0));
+          t <- (VPEXTR_64 t128_0 (W8.of_int 1));
           param_28 <- buf;
           param_27 <- _LEN;
           param_26 <- t;
@@ -19736,12 +20049,15 @@ module M = {
     var result:int;
     var result_0:int;
     var result_1:W64.t;
+    var  _0:W64.t;
     var trace__finish_updstate_avx2x4:trace;
     trace__finish_updstate_avx2x4 <- [];
     trace__finish_updstate_avx2x4 <-
     (trace__finish_updstate_avx2x4 ++
     [(Assert, (BArray808.is_init b_st 0 808))]);
     ststatus <- (BArray808.get64 st 100);
+    (* Erased call to declassify *)
+     _0 <- (init_msf);
     param <- ststatus;
     (result_1, result_0, result, tmp__trace) <@ _ststatus_data_avx2x4 (
     param);
@@ -19810,124 +20126,6 @@ module M = {
     ((BArray808.get32d st 800) `&` (W32.of_int 4278255360)));
     b_st <- (BArray808.init_arr (W8.of_int 255));
     return (st, b_st, trace__finish_updstate_avx2x4);
-  }
-  proc ststatus_updstate_avx2x4 (status:BArray3.t, b_status:BArray3.t,
-                                 st:BArray808.t, b_st:BArray808.t) : 
-  BArray3.t * BArray3.t * trace = {
-    var ststatus:W64.t;
-    var r8:int;
-    var at:int;
-    var param:W64.t;
-    var result:int;
-    var result_0:int;
-    var result_1:W64.t;
-    var trace_ststatus_updstate_avx2x4:trace;
-    trace_ststatus_updstate_avx2x4 <- [];
-    trace_ststatus_updstate_avx2x4 <-
-    (trace_ststatus_updstate_avx2x4 ++
-    [(Assert, (BArray808.is_init b_st 0 808))]);
-    ststatus <- (BArray808.get64 st 100);
-    param <- ststatus;
-    (result_1, result_0, result, tmp__trace) <@ _ststatus_data_avx2x4 (
-    param);
-    trace_ststatus_updstate_avx2x4 <-
-    (trace_ststatus_updstate_avx2x4 ++ tmp__trace);
-    trace_ststatus_updstate_avx2x4 <-
-    (trace_ststatus_updstate_avx2x4 ++
-    [(Assert,
-     (((((0 < result_0) /\ (result_0 <= 200)) /\ ((result_0 %% 8) = 0)) /\
-      (0 <= result)) /\
-     (result < result_0)))]);
-    trace_ststatus_updstate_avx2x4 <-
-    (trace_ststatus_updstate_avx2x4 ++
-    [(Assert, ((0 <= result_0) /\ (result_0 <= 18446744073709551615)))]);
-    trace_ststatus_updstate_avx2x4 <-
-    (trace_ststatus_updstate_avx2x4 ++
-    [(Assert, ((0 <= result) /\ (result <= 18446744073709551615)))]);
-    r8 <- result_0;
-    at <- result;
-    trace_ststatus_updstate_avx2x4 <-
-    (trace_ststatus_updstate_avx2x4 ++
-    [(Assert, ((0 <= r8) /\ (r8 <= 18446744073709551615)))]);
-    b_status <- (BArray3.set8d b_status 0 (W8.of_int 255));
-    status <- (BArray3.set8 status 0 (truncateu8 (W64.of_int r8)));
-    trace_ststatus_updstate_avx2x4 <-
-    (trace_ststatus_updstate_avx2x4 ++
-    [(Assert, ((0 <= at) /\ (at <= 18446744073709551615)))]);
-    b_status <- (BArray3.set8d b_status 1 (W8.of_int 255));
-    status <- (BArray3.set8 status 1 (truncateu8 (W64.of_int at)));
-    b_status <- (BArray3.set8d b_status 2 (W8.of_int 255));
-    status <- (BArray3.set8 status 2 (BArray808.get8d st 802));
-    return (status, b_status, trace_ststatus_updstate_avx2x4);
-  }
-  proc init_updstate_avx2x4 (st:BArray808.t, b_st:BArray808.t, r64:int,
-                             trailb:W8.t) : BArray808.t * BArray808.t * trace = {
-    var aux:BArray808.t;
-    var aux_0:BArray808.t;
-    var param:W8.t;
-    var param_0:int;
-    var param_1:BArray808.t;
-    var result:BArray808.t;
-    var b_result:BArray808.t;
-    var b_param:BArray808.t;
-    var trace_init_updstate_avx2x4:trace;
-    b_param <- witness;
-    b_result <- witness;
-    param_1 <- witness;
-    result <- witness;
-    trace_init_updstate_avx2x4 <- [];
-    trace_init_updstate_avx2x4 <-
-    (trace_init_updstate_avx2x4 ++ [(Assert, ((0 <= r64) /\ (r64 <= 255)))]);
-    b_st <- b_st;
-    st <- st;
-    r64 <- r64;
-    trailb <- trailb;
-    b_param <- b_st;
-    param_1 <- st;
-    param_0 <- r64;
-    param <- trailb;
-    (aux, aux_0, tmp__trace) <@ _init_updstate_avx2x4 (param_1, b_param,
-    param_0, param);
-    result <- aux;
-    b_result <- aux_0;
-    trace_init_updstate_avx2x4 <- (trace_init_updstate_avx2x4 ++ tmp__trace);
-    trace_init_updstate_avx2x4 <-
-    (trace_init_updstate_avx2x4 ++
-    [(Assert, (BArray808.is_init b_result 0 808))]);
-    st <- result;
-    b_st <- (BArray808.init_arr (W8.of_int 255));
-    return (st, b_st, trace_init_updstate_avx2x4);
-  }
-  proc finish_updstate_avx2x4 (st:BArray808.t, b_st:BArray808.t) : BArray808.t *
-                                                                   BArray808.t *
-                                                                   trace = {
-    var aux:BArray808.t;
-    var aux_0:BArray808.t;
-    var param:BArray808.t;
-    var result:BArray808.t;
-    var b_result:BArray808.t;
-    var trace_finish_updstate_avx2x4:trace;
-    b_result <- witness;
-    param <- witness;
-    result <- witness;
-    trace_finish_updstate_avx2x4 <- [];
-    trace_finish_updstate_avx2x4 <-
-    (trace_finish_updstate_avx2x4 ++
-    [(Assert, (BArray808.is_init b_st 0 808))]);
-    st <- st;
-    param <- st;
-    (aux, aux_0, tmp__trace) <@ _finish_updstate_avx2x4 (param,
-    (BArray808.init_arr (W8.of_int 255)));
-    result <- aux;
-    b_result <- aux_0;
-    trace_finish_updstate_avx2x4 <-
-    (trace_finish_updstate_avx2x4 ++ tmp__trace);
-    trace_finish_updstate_avx2x4 <-
-    (trace_finish_updstate_avx2x4 ++
-    [(Assert, (BArray808.is_init b_result 0 808))]);
-    st <- result;
-    b_st <- (BArray808.init_arr (W8.of_int 255));
-    return (st, b_st, trace_finish_updstate_avx2x4);
   }
   proc _add_m_bcast_updstate_avx2x4 (st:BArray800.t, b_st:BArray800.t,
                                      at:int, buf:int, upto:int) : BArray800.t *
@@ -20184,6 +20382,7 @@ module M = {
     var b_result_0:BArray800.t;
     var b_result_1:BArray800.t;
     var b_param_0:BArray800.t;
+    var  _0:W64.t;
     var trace__absorb_m_bcast_updstate_avx2x4:trace;
     b_param <- witness;
     b_param_0 <- witness;
@@ -20213,6 +20412,8 @@ module M = {
     (trace__absorb_m_bcast_updstate_avx2x4 ++
     [(Assert, ((0 <= len) /\ (len <= 18446744073709551615)))]);
     ststatus <- (BArray808.get64 st 100);
+    (* Erased call to declassify *)
+     _0 <- (init_msf);
     param <- ststatus;
     (result_1, result_0, result, tmp__trace) <@ _ststatus_data_avx2x4 (
     param);
@@ -21018,6 +21219,7 @@ module M = {
     var b_result_0:BArray800.t;
     var b_result_1:BArray800.t;
     var b_param_0:BArray800.t;
+    var  _0:W64.t;
     var trace__absorb_m_updstate_avx2x4:trace;
     b_param <- witness;
     b_param_0 <- witness;
@@ -21061,6 +21263,8 @@ module M = {
     (trace__absorb_m_updstate_avx2x4 ++
     [(Assert, ((0 <= len) /\ (len <= 18446744073709551615)))]);
     ststatus <- (BArray808.get64 st 100);
+    (* Erased call to declassify *)
+     _0 <- (init_msf);
     param <- ststatus;
     (result_1, result_0, result, tmp__trace) <@ _ststatus_data_avx2x4 (
     param);
@@ -21881,6 +22085,7 @@ module M = {
     var b_param_1:BArray800.t;
     var b_result_0:BArray800.t;
     var b_param_2:BArray800.t;
+    var  _0:W64.t;
     var trace__squeeze_m_updstate_avx2x4:trace;
     b_param <- witness;
     b_param_0 <- witness;
@@ -21925,6 +22130,8 @@ module M = {
     (trace__squeeze_m_updstate_avx2x4 ++
     [(Assert, ((0 <= len) /\ (len <= 18446744073709551615)))]);
     ststatus <- (BArray808.get64 st 100);
+    (* Erased call to declassify *)
+     _0 <- (init_msf);
     param <- ststatus;
     (result_1, result_0, result, tmp__trace) <@ _ststatus_data_avx2x4 (
     param);
@@ -22104,6 +22311,131 @@ module M = {
     st <- (BArray808.set8d st 800 (truncateu8 (W64.of_int at)));
     return (st, b_st, trace__squeeze_m_updstate_avx2x4);
   }
+  proc ststatus_updstate_avx2x4 (status:BArray3.t, b_status:BArray3.t,
+                                 st:BArray808.t, b_st:BArray808.t) : 
+  BArray3.t * BArray3.t * trace = {
+    var ststatus:W64.t;
+    var r8:int;
+    var at:int;
+    var param:W64.t;
+    var result:int;
+    var result_0:int;
+    var result_1:W64.t;
+    var  _0:W64.t;
+    var trace_ststatus_updstate_avx2x4:trace;
+    trace_ststatus_updstate_avx2x4 <- [];
+    trace_ststatus_updstate_avx2x4 <-
+    (trace_ststatus_updstate_avx2x4 ++
+    [(Assert, (BArray808.is_init b_st 0 808))]);
+     _0 <- (init_msf);
+    ststatus <- (BArray808.get64 st 100);
+    (* Erased call to declassify *)
+    param <- ststatus;
+    (result_1, result_0, result, tmp__trace) <@ _ststatus_data_avx2x4 (
+    param);
+    trace_ststatus_updstate_avx2x4 <-
+    (trace_ststatus_updstate_avx2x4 ++ tmp__trace);
+    trace_ststatus_updstate_avx2x4 <-
+    (trace_ststatus_updstate_avx2x4 ++
+    [(Assert,
+     (((((0 < result_0) /\ (result_0 <= 200)) /\ ((result_0 %% 8) = 0)) /\
+      (0 <= result)) /\
+     (result < result_0)))]);
+    trace_ststatus_updstate_avx2x4 <-
+    (trace_ststatus_updstate_avx2x4 ++
+    [(Assert, ((0 <= result_0) /\ (result_0 <= 18446744073709551615)))]);
+    trace_ststatus_updstate_avx2x4 <-
+    (trace_ststatus_updstate_avx2x4 ++
+    [(Assert, ((0 <= result) /\ (result <= 18446744073709551615)))]);
+    r8 <- result_0;
+    at <- result;
+    trace_ststatus_updstate_avx2x4 <-
+    (trace_ststatus_updstate_avx2x4 ++
+    [(Assert, ((0 <= r8) /\ (r8 <= 18446744073709551615)))]);
+    b_status <- (BArray3.set8d b_status 0 (W8.of_int 255));
+    status <- (BArray3.set8 status 0 (truncateu8 (W64.of_int r8)));
+    trace_ststatus_updstate_avx2x4 <-
+    (trace_ststatus_updstate_avx2x4 ++
+    [(Assert, ((0 <= at) /\ (at <= 18446744073709551615)))]);
+    b_status <- (BArray3.set8d b_status 1 (W8.of_int 255));
+    status <- (BArray3.set8 status 1 (truncateu8 (W64.of_int at)));
+    b_status <- (BArray3.set8d b_status 2 (W8.of_int 255));
+    status <- (BArray3.set8 status 2 (BArray808.get8d st 802));
+    return (status, b_status, trace_ststatus_updstate_avx2x4);
+  }
+  proc init_updstate_avx2x4 (st:BArray808.t, b_st:BArray808.t, r64:int,
+                             trailb:W8.t) : BArray808.t * BArray808.t * trace = {
+    var aux:BArray808.t;
+    var aux_0:BArray808.t;
+    var param:W8.t;
+    var param_0:int;
+    var param_1:BArray808.t;
+    var result:BArray808.t;
+    var b_result:BArray808.t;
+    var b_param:BArray808.t;
+    var  _0:W64.t;
+    var trace_init_updstate_avx2x4:trace;
+    b_param <- witness;
+    b_result <- witness;
+    param_1 <- witness;
+    result <- witness;
+    trace_init_updstate_avx2x4 <- [];
+    trace_init_updstate_avx2x4 <-
+    (trace_init_updstate_avx2x4 ++ [(Assert, ((0 <= r64) /\ (r64 <= 255)))]);
+     _0 <- (init_msf);
+    b_st <- b_st;
+    st <- st;
+    r64 <- r64;
+    trailb <- trailb;
+    b_param <- b_st;
+    param_1 <- st;
+    param_0 <- r64;
+    param <- trailb;
+    (aux, aux_0, tmp__trace) <@ _init_updstate_avx2x4 (param_1, b_param,
+    param_0, param);
+    result <- aux;
+    b_result <- aux_0;
+    trace_init_updstate_avx2x4 <- (trace_init_updstate_avx2x4 ++ tmp__trace);
+    trace_init_updstate_avx2x4 <-
+    (trace_init_updstate_avx2x4 ++
+    [(Assert, (BArray808.is_init b_result 0 808))]);
+    st <- result;
+    b_st <- (BArray808.init_arr (W8.of_int 255));
+    return (st, b_st, trace_init_updstate_avx2x4);
+  }
+  proc finish_updstate_avx2x4 (st:BArray808.t, b_st:BArray808.t) : BArray808.t *
+                                                                   BArray808.t *
+                                                                   trace = {
+    var aux:BArray808.t;
+    var aux_0:BArray808.t;
+    var param:BArray808.t;
+    var result:BArray808.t;
+    var b_result:BArray808.t;
+    var  _0:W64.t;
+    var trace_finish_updstate_avx2x4:trace;
+    b_result <- witness;
+    param <- witness;
+    result <- witness;
+    trace_finish_updstate_avx2x4 <- [];
+    trace_finish_updstate_avx2x4 <-
+    (trace_finish_updstate_avx2x4 ++
+    [(Assert, (BArray808.is_init b_st 0 808))]);
+     _0 <- (init_msf);
+    st <- st;
+    param <- st;
+    (aux, aux_0, tmp__trace) <@ _finish_updstate_avx2x4 (param,
+    (BArray808.init_arr (W8.of_int 255)));
+    result <- aux;
+    b_result <- aux_0;
+    trace_finish_updstate_avx2x4 <-
+    (trace_finish_updstate_avx2x4 ++ tmp__trace);
+    trace_finish_updstate_avx2x4 <-
+    (trace_finish_updstate_avx2x4 ++
+    [(Assert, (BArray808.is_init b_result 0 808))]);
+    st <- result;
+    b_st <- (BArray808.init_arr (W8.of_int 255));
+    return (st, b_st, trace_finish_updstate_avx2x4);
+  }
   proc absorb_m_bcast_updstate_avx2x4 (st:BArray808.t, b_st:BArray808.t,
                                        buf:int, len:int) : BArray808.t *
                                                            BArray808.t *
@@ -22115,6 +22447,7 @@ module M = {
     var param_1:BArray808.t;
     var result:BArray808.t;
     var b_result:BArray808.t;
+    var  _0:W64.t;
     var trace_absorb_m_bcast_updstate_avx2x4:trace;
     b_result <- witness;
     param_1 <- witness;
@@ -22133,6 +22466,7 @@ module M = {
     trace_absorb_m_bcast_updstate_avx2x4 <-
     (trace_absorb_m_bcast_updstate_avx2x4 ++
     [(Assert, ((0 <= len) /\ (len <= 18446744073709551615)))]);
+     _0 <- (init_msf);
     st <- st;
     buf <- buf;
     len <- len;
@@ -22165,6 +22499,7 @@ module M = {
     var param_4:BArray808.t;
     var result:BArray808.t;
     var b_result:BArray808.t;
+    var  _0:W64.t;
     var trace_absorb_m_updstate_avx2x4:trace;
     b_result <- witness;
     param_4 <- witness;
@@ -22197,6 +22532,7 @@ module M = {
     trace_absorb_m_updstate_avx2x4 <-
     (trace_absorb_m_updstate_avx2x4 ++
     [(Assert, ((0 <= len) /\ (len <= 18446744073709551615)))]);
+     _0 <- (init_msf);
     st <- st;
     buf0 <- buf0;
     buf1 <- buf1;
@@ -22236,6 +22572,7 @@ module M = {
     var param_4:BArray808.t;
     var result:BArray808.t;
     var b_result:BArray808.t;
+    var  _0:W64.t;
     var trace_squeeze_m_updstate_avx2x4:trace;
     b_result <- witness;
     param_4 <- witness;
@@ -22268,6 +22605,7 @@ module M = {
     trace_squeeze_m_updstate_avx2x4 <-
     (trace_squeeze_m_updstate_avx2x4 ++
     [(Assert, ((0 <= len) /\ (len <= 18446744073709551615)))]);
+     _0 <- (init_msf);
     st <- st;
     buf0 <- buf0;
     buf1 <- buf1;
@@ -22293,6 +22631,1088 @@ module M = {
     st <- result;
     b_st <- (BArray808.init_arr (W8.of_int 255));
     return (st, b_st, trace_squeeze_m_updstate_avx2x4);
+  }
+  proc __sha3 (out:int, inp:int, inlen:int, _RATE64:int, _OUTLEN:int) : trace = {
+    var aux:BArray208.t;
+    var aux_0:BArray208.t;
+    var _st:BArray208.t;
+    var st:BArray208.t;
+    var trailb:W8.t;
+    var r64:int;
+    var olen:int;
+    var param:W8.t;
+    var param_0:int;
+    var param_1:BArray208.t;
+    var result:BArray208.t;
+    var param_2:int;
+    var param_3:int;
+    var param_4:BArray208.t;
+    var result_0:BArray208.t;
+    var param_5:BArray208.t;
+    var result_1:BArray208.t;
+    var param_6:int;
+    var param_7:int;
+    var param_8:BArray208.t;
+    var result_2:BArray208.t;
+    var b_st:BArray208.t;
+    var b_result:BArray208.t;
+    var b_result_0:BArray208.t;
+    var b_result_1:BArray208.t;
+    var b_result_2:BArray208.t;
+    var b_param:BArray208.t;
+    var b__st:BArray208.t;
+    var trace___sha3:trace;
+    _st <- witness;
+    b__st <- witness;
+    b_param <- witness;
+    b_result <- witness;
+    b_result_0 <- witness;
+    b_result_1 <- witness;
+    b_result_2 <- witness;
+    b_st <- witness;
+    param_1 <- witness;
+    param_4 <- witness;
+    param_5 <- witness;
+    param_8 <- witness;
+    result <- witness;
+    result_0 <- witness;
+    result_1 <- witness;
+    result_2 <- witness;
+    st <- witness;
+    trace___sha3 <- [];
+    b__st <- (BArray208.init_arr (W8.of_int 0));
+    b_st <- b__st;
+    st <- _st;
+    trace___sha3 <-
+    (trace___sha3 ++ [(Assert, ((0 <= _RATE64) /\ (_RATE64 <= 255)))]);
+    r64 <- _RATE64;
+    trailb <- (W8.of_int 6);
+    b_param <- b_st;
+    param_1 <- st;
+    param_0 <- r64;
+    param <- trailb;
+    (aux, aux_0, tmp__trace) <@ _init_updstate (param_1, b_param, param_0,
+    param);
+    result <- aux;
+    b_result_2 <- aux_0;
+    trace___sha3 <- (trace___sha3 ++ tmp__trace);
+    trace___sha3 <-
+    (trace___sha3 ++ [(Assert, (BArray208.is_init b_result_2 0 208))]);
+    st <- result;
+    (* Erased call to spill *)
+    param_4 <- st;
+    param_3 <- inp;
+    param_2 <- inlen;
+    (aux, aux_0, tmp__trace) <@ _absorb_m_updstate (param_4,
+    (BArray208.init_arr (W8.of_int 255)), param_3, param_2);
+    result_0 <- aux;
+    b_result_1 <- aux_0;
+    trace___sha3 <- (trace___sha3 ++ tmp__trace);
+    trace___sha3 <-
+    (trace___sha3 ++ [(Assert, (BArray208.is_init b_result_1 0 208))]);
+    st <- result_0;
+    param_5 <- st;
+    (aux, aux_0, tmp__trace) <@ _finish_updstate (param_5,
+    (BArray208.init_arr (W8.of_int 255)));
+    result_1 <- aux;
+    b_result_0 <- aux_0;
+    trace___sha3 <- (trace___sha3 ++ tmp__trace);
+    trace___sha3 <-
+    (trace___sha3 ++ [(Assert, (BArray208.is_init b_result_0 0 208))]);
+    st <- result_1;
+    (* Erased call to unspill *)
+    trace___sha3 <-
+    (trace___sha3 ++
+    [(Assert, ((0 <= _OUTLEN) /\ (_OUTLEN <= 18446744073709551615)))]);
+    olen <- _OUTLEN;
+    param_8 <- st;
+    param_7 <- out;
+    param_6 <- olen;
+    (aux, aux_0, tmp__trace) <@ _squeeze_m_updstate (param_8,
+    (BArray208.init_arr (W8.of_int 255)), param_7, param_6);
+    result_2 <- aux;
+    b_result <- aux_0;
+    trace___sha3 <- (trace___sha3 ++ tmp__trace);
+    trace___sha3 <-
+    (trace___sha3 ++ [(Assert, (BArray208.is_init b_result 0 208))]);
+    return (trace___sha3);
+  }
+  proc jkcp_sha3_224 (out:int, inp:int, inlen:int) : trace = {
+    var param:int;
+    var param_0:int;
+    var param_1:int;
+    var param_2:int;
+    var param_3:int;
+    var trace_jkcp_sha3_224:trace;
+    trace_jkcp_sha3_224 <- [];
+    param_3 <- out;
+    param_2 <- inp;
+    param_1 <- inlen;
+    param_0 <- 18;
+    param <- 28;
+    tmp__trace <@ __sha3 (param_3, param_2, param_1, param_0, param);
+    trace_jkcp_sha3_224 <- (trace_jkcp_sha3_224 ++ tmp__trace);
+    return (trace_jkcp_sha3_224);
+  }
+  proc jkcp_sha3_256 (out:int, inp:int, inlen:int) : trace = {
+    var param:int;
+    var param_0:int;
+    var param_1:int;
+    var param_2:int;
+    var param_3:int;
+    var trace_jkcp_sha3_256:trace;
+    trace_jkcp_sha3_256 <- [];
+    param_3 <- out;
+    param_2 <- inp;
+    param_1 <- inlen;
+    param_0 <- 17;
+    param <- 32;
+    tmp__trace <@ __sha3 (param_3, param_2, param_1, param_0, param);
+    trace_jkcp_sha3_256 <- (trace_jkcp_sha3_256 ++ tmp__trace);
+    return (trace_jkcp_sha3_256);
+  }
+  proc jkcp_sha3_384 (out:int, inp:int, inlen:int) : trace = {
+    var param:int;
+    var param_0:int;
+    var param_1:int;
+    var param_2:int;
+    var param_3:int;
+    var trace_jkcp_sha3_384:trace;
+    trace_jkcp_sha3_384 <- [];
+    param_3 <- out;
+    param_2 <- inp;
+    param_1 <- inlen;
+    param_0 <- 13;
+    param <- 48;
+    tmp__trace <@ __sha3 (param_3, param_2, param_1, param_0, param);
+    trace_jkcp_sha3_384 <- (trace_jkcp_sha3_384 ++ tmp__trace);
+    return (trace_jkcp_sha3_384);
+  }
+  proc jkcp_sha3_512 (out:int, inp:int, inlen:int) : trace = {
+    var param:int;
+    var param_0:int;
+    var param_1:int;
+    var param_2:int;
+    var param_3:int;
+    var trace_jkcp_sha3_512:trace;
+    trace_jkcp_sha3_512 <- [];
+    param_3 <- out;
+    param_2 <- inp;
+    param_1 <- inlen;
+    param_0 <- 9;
+    param <- 64;
+    tmp__trace <@ __sha3 (param_3, param_2, param_1, param_0, param);
+    trace_jkcp_sha3_512 <- (trace_jkcp_sha3_512 ++ tmp__trace);
+    return (trace_jkcp_sha3_512);
+  }
+  proc __shake (out:int, outlen:int, inp:int, inlen:int, _RATE64:int) : trace = {
+    var aux:BArray208.t;
+    var aux_0:BArray208.t;
+    var _st:BArray208.t;
+    var st:BArray208.t;
+    var trailb:W8.t;
+    var r64:int;
+    var param:W8.t;
+    var param_0:int;
+    var param_1:BArray208.t;
+    var result:BArray208.t;
+    var param_2:int;
+    var param_3:int;
+    var param_4:BArray208.t;
+    var result_0:BArray208.t;
+    var param_5:BArray208.t;
+    var result_1:BArray208.t;
+    var param_6:int;
+    var param_7:int;
+    var param_8:BArray208.t;
+    var result_2:BArray208.t;
+    var b_st:BArray208.t;
+    var b_result:BArray208.t;
+    var b_result_0:BArray208.t;
+    var b_result_1:BArray208.t;
+    var b_result_2:BArray208.t;
+    var b_param:BArray208.t;
+    var b__st:BArray208.t;
+    var trace___shake:trace;
+    _st <- witness;
+    b__st <- witness;
+    b_param <- witness;
+    b_result <- witness;
+    b_result_0 <- witness;
+    b_result_1 <- witness;
+    b_result_2 <- witness;
+    b_st <- witness;
+    param_1 <- witness;
+    param_4 <- witness;
+    param_5 <- witness;
+    param_8 <- witness;
+    result <- witness;
+    result_0 <- witness;
+    result_1 <- witness;
+    result_2 <- witness;
+    st <- witness;
+    trace___shake <- [];
+    b__st <- (BArray208.init_arr (W8.of_int 0));
+    b_st <- b__st;
+    st <- _st;
+    trace___shake <-
+    (trace___shake ++ [(Assert, ((0 <= _RATE64) /\ (_RATE64 <= 255)))]);
+    r64 <- _RATE64;
+    trailb <- (W8.of_int 31);
+    b_param <- b_st;
+    param_1 <- st;
+    param_0 <- r64;
+    param <- trailb;
+    (aux, aux_0, tmp__trace) <@ _init_updstate (param_1, b_param, param_0,
+    param);
+    result <- aux;
+    b_result_2 <- aux_0;
+    trace___shake <- (trace___shake ++ tmp__trace);
+    trace___shake <-
+    (trace___shake ++ [(Assert, (BArray208.is_init b_result_2 0 208))]);
+    st <- result;
+    (* Erased call to spill *)
+    param_4 <- st;
+    param_3 <- inp;
+    param_2 <- inlen;
+    (aux, aux_0, tmp__trace) <@ _absorb_m_updstate (param_4,
+    (BArray208.init_arr (W8.of_int 255)), param_3, param_2);
+    result_0 <- aux;
+    b_result_1 <- aux_0;
+    trace___shake <- (trace___shake ++ tmp__trace);
+    trace___shake <-
+    (trace___shake ++ [(Assert, (BArray208.is_init b_result_1 0 208))]);
+    st <- result_0;
+    param_5 <- st;
+    (aux, aux_0, tmp__trace) <@ _finish_updstate (param_5,
+    (BArray208.init_arr (W8.of_int 255)));
+    result_1 <- aux;
+    b_result_0 <- aux_0;
+    trace___shake <- (trace___shake ++ tmp__trace);
+    trace___shake <-
+    (trace___shake ++ [(Assert, (BArray208.is_init b_result_0 0 208))]);
+    st <- result_1;
+    (* Erased call to unspill *)
+    param_8 <- st;
+    param_7 <- out;
+    param_6 <- outlen;
+    (aux, aux_0, tmp__trace) <@ _squeeze_m_updstate (param_8,
+    (BArray208.init_arr (W8.of_int 255)), param_7, param_6);
+    result_2 <- aux;
+    b_result <- aux_0;
+    trace___shake <- (trace___shake ++ tmp__trace);
+    trace___shake <-
+    (trace___shake ++ [(Assert, (BArray208.is_init b_result 0 208))]);
+    return (trace___shake);
+  }
+  proc jkcp_shake128 (out:int, outlen:int, inp:int, inlen:int) : trace = {
+    var param:int;
+    var param_0:int;
+    var param_1:int;
+    var param_2:int;
+    var param_3:int;
+    var trace_jkcp_shake128:trace;
+    trace_jkcp_shake128 <- [];
+    param_3 <- out;
+    param_2 <- outlen;
+    param_1 <- inp;
+    param_0 <- inlen;
+    param <- 21;
+    tmp__trace <@ __shake (param_3, param_2, param_1, param_0, param);
+    trace_jkcp_shake128 <- (trace_jkcp_shake128 ++ tmp__trace);
+    return (trace_jkcp_shake128);
+  }
+  proc jkcp_shake256 (out:int, outlen:int, inp:int, inlen:int) : trace = {
+    var param:int;
+    var param_0:int;
+    var param_1:int;
+    var param_2:int;
+    var param_3:int;
+    var trace_jkcp_shake256:trace;
+    trace_jkcp_shake256 <- [];
+    param_3 <- out;
+    param_2 <- outlen;
+    param_1 <- inp;
+    param_0 <- inlen;
+    param <- 17;
+    tmp__trace <@ __shake (param_3, param_2, param_1, param_0, param);
+    trace_jkcp_shake256 <- (trace_jkcp_shake256 ++ tmp__trace);
+    return (trace_jkcp_shake256);
+  }
+  proc __keccak_init (st:BArray208.t, b_st:BArray208.t, _RATE64:int,
+                      _TRAILB:int) : BArray208.t * BArray208.t * trace = {
+    var aux:BArray208.t;
+    var aux_0:BArray208.t;
+    var trailb:W8.t;
+    var r64:int;
+    var param:W8.t;
+    var param_0:int;
+    var param_1:BArray208.t;
+    var result:BArray208.t;
+    var b_result:BArray208.t;
+    var trace___keccak_init:trace;
+    b_result <- witness;
+    param_1 <- witness;
+    result <- witness;
+    trace___keccak_init <- [];
+    trace___keccak_init <-
+    (trace___keccak_init ++ [(Assert, (BArray208.is_init b_st 0 208))]);
+    trace___keccak_init <-
+    (trace___keccak_init ++ [(Assert, ((0 <= _RATE64) /\ (_RATE64 <= 255)))]);
+    r64 <- _RATE64;
+    trailb <- (W8.of_int _TRAILB);
+    param_1 <- st;
+    param_0 <- r64;
+    param <- trailb;
+    (aux, aux_0, tmp__trace) <@ _init_updstate (param_1,
+    (BArray208.init_arr (W8.of_int 255)), param_0, param);
+    result <- aux;
+    b_result <- aux_0;
+    trace___keccak_init <- (trace___keccak_init ++ tmp__trace);
+    trace___keccak_init <-
+    (trace___keccak_init ++ [(Assert, (BArray208.is_init b_result 0 208))]);
+    st <- result;
+    b_st <- (BArray208.init_arr (W8.of_int 255));
+    return (st, b_st, trace___keccak_init);
+  }
+  proc jkcp_sha3_224_init (st:BArray208.t, b_st:BArray208.t) : BArray208.t *
+                                                               BArray208.t *
+                                                               trace = {
+    var aux:BArray208.t;
+    var aux_0:BArray208.t;
+    var param:int;
+    var param_0:int;
+    var param_1:BArray208.t;
+    var result:BArray208.t;
+    var b_result:BArray208.t;
+    var  _0:W64.t;
+    var trace_jkcp_sha3_224_init:trace;
+    b_result <- witness;
+    param_1 <- witness;
+    result <- witness;
+    trace_jkcp_sha3_224_init <- [];
+    trace_jkcp_sha3_224_init <-
+    (trace_jkcp_sha3_224_init ++ [(Assert, (BArray208.is_init b_st 0 208))]);
+     _0 <- (init_msf);
+    st <- st;
+    param_1 <- st;
+    param_0 <- 18;
+    param <- 6;
+    (aux, aux_0, tmp__trace) <@ __keccak_init (param_1,
+    (BArray208.init_arr (W8.of_int 255)), param_0, param);
+    result <- aux;
+    b_result <- aux_0;
+    trace_jkcp_sha3_224_init <- (trace_jkcp_sha3_224_init ++ tmp__trace);
+    trace_jkcp_sha3_224_init <-
+    (trace_jkcp_sha3_224_init ++
+    [(Assert, (BArray208.is_init b_result 0 208))]);
+    st <- result;
+    b_st <- (BArray208.init_arr (W8.of_int 255));
+    return (st, b_st, trace_jkcp_sha3_224_init);
+  }
+  proc jkcp_sha3_256_init (st:BArray208.t, b_st:BArray208.t) : BArray208.t *
+                                                               BArray208.t *
+                                                               trace = {
+    var aux:BArray208.t;
+    var aux_0:BArray208.t;
+    var param:int;
+    var param_0:int;
+    var param_1:BArray208.t;
+    var result:BArray208.t;
+    var b_result:BArray208.t;
+    var  _0:W64.t;
+    var trace_jkcp_sha3_256_init:trace;
+    b_result <- witness;
+    param_1 <- witness;
+    result <- witness;
+    trace_jkcp_sha3_256_init <- [];
+    trace_jkcp_sha3_256_init <-
+    (trace_jkcp_sha3_256_init ++ [(Assert, (BArray208.is_init b_st 0 208))]);
+     _0 <- (init_msf);
+    st <- st;
+    param_1 <- st;
+    param_0 <- 17;
+    param <- 6;
+    (aux, aux_0, tmp__trace) <@ __keccak_init (param_1,
+    (BArray208.init_arr (W8.of_int 255)), param_0, param);
+    result <- aux;
+    b_result <- aux_0;
+    trace_jkcp_sha3_256_init <- (trace_jkcp_sha3_256_init ++ tmp__trace);
+    trace_jkcp_sha3_256_init <-
+    (trace_jkcp_sha3_256_init ++
+    [(Assert, (BArray208.is_init b_result 0 208))]);
+    st <- result;
+    b_st <- (BArray208.init_arr (W8.of_int 255));
+    return (st, b_st, trace_jkcp_sha3_256_init);
+  }
+  proc jkcp_sha3_384_init (st:BArray208.t, b_st:BArray208.t) : BArray208.t *
+                                                               BArray208.t *
+                                                               trace = {
+    var aux:BArray208.t;
+    var aux_0:BArray208.t;
+    var param:int;
+    var param_0:int;
+    var param_1:BArray208.t;
+    var result:BArray208.t;
+    var b_result:BArray208.t;
+    var  _0:W64.t;
+    var trace_jkcp_sha3_384_init:trace;
+    b_result <- witness;
+    param_1 <- witness;
+    result <- witness;
+    trace_jkcp_sha3_384_init <- [];
+    trace_jkcp_sha3_384_init <-
+    (trace_jkcp_sha3_384_init ++ [(Assert, (BArray208.is_init b_st 0 208))]);
+     _0 <- (init_msf);
+    st <- st;
+    param_1 <- st;
+    param_0 <- 13;
+    param <- 6;
+    (aux, aux_0, tmp__trace) <@ __keccak_init (param_1,
+    (BArray208.init_arr (W8.of_int 255)), param_0, param);
+    result <- aux;
+    b_result <- aux_0;
+    trace_jkcp_sha3_384_init <- (trace_jkcp_sha3_384_init ++ tmp__trace);
+    trace_jkcp_sha3_384_init <-
+    (trace_jkcp_sha3_384_init ++
+    [(Assert, (BArray208.is_init b_result 0 208))]);
+    st <- result;
+    b_st <- (BArray208.init_arr (W8.of_int 255));
+    return (st, b_st, trace_jkcp_sha3_384_init);
+  }
+  proc jkcp_sha3_512_init (st:BArray208.t, b_st:BArray208.t) : BArray208.t *
+                                                               BArray208.t *
+                                                               trace = {
+    var aux:BArray208.t;
+    var aux_0:BArray208.t;
+    var param:int;
+    var param_0:int;
+    var param_1:BArray208.t;
+    var result:BArray208.t;
+    var b_result:BArray208.t;
+    var  _0:W64.t;
+    var trace_jkcp_sha3_512_init:trace;
+    b_result <- witness;
+    param_1 <- witness;
+    result <- witness;
+    trace_jkcp_sha3_512_init <- [];
+    trace_jkcp_sha3_512_init <-
+    (trace_jkcp_sha3_512_init ++ [(Assert, (BArray208.is_init b_st 0 208))]);
+     _0 <- (init_msf);
+    st <- st;
+    param_1 <- st;
+    param_0 <- 9;
+    param <- 6;
+    (aux, aux_0, tmp__trace) <@ __keccak_init (param_1,
+    (BArray208.init_arr (W8.of_int 255)), param_0, param);
+    result <- aux;
+    b_result <- aux_0;
+    trace_jkcp_sha3_512_init <- (trace_jkcp_sha3_512_init ++ tmp__trace);
+    trace_jkcp_sha3_512_init <-
+    (trace_jkcp_sha3_512_init ++
+    [(Assert, (BArray208.is_init b_result 0 208))]);
+    st <- result;
+    b_st <- (BArray208.init_arr (W8.of_int 255));
+    return (st, b_st, trace_jkcp_sha3_512_init);
+  }
+  proc jkcp_shake128_init (st:BArray208.t, b_st:BArray208.t) : BArray208.t *
+                                                               BArray208.t *
+                                                               trace = {
+    var aux:BArray208.t;
+    var aux_0:BArray208.t;
+    var param:int;
+    var param_0:int;
+    var param_1:BArray208.t;
+    var result:BArray208.t;
+    var b_result:BArray208.t;
+    var  _0:W64.t;
+    var trace_jkcp_shake128_init:trace;
+    b_result <- witness;
+    param_1 <- witness;
+    result <- witness;
+    trace_jkcp_shake128_init <- [];
+    trace_jkcp_shake128_init <-
+    (trace_jkcp_shake128_init ++ [(Assert, (BArray208.is_init b_st 0 208))]);
+     _0 <- (init_msf);
+    st <- st;
+    param_1 <- st;
+    param_0 <- 21;
+    param <- 31;
+    (aux, aux_0, tmp__trace) <@ __keccak_init (param_1,
+    (BArray208.init_arr (W8.of_int 255)), param_0, param);
+    result <- aux;
+    b_result <- aux_0;
+    trace_jkcp_shake128_init <- (trace_jkcp_shake128_init ++ tmp__trace);
+    trace_jkcp_shake128_init <-
+    (trace_jkcp_shake128_init ++
+    [(Assert, (BArray208.is_init b_result 0 208))]);
+    st <- result;
+    b_st <- (BArray208.init_arr (W8.of_int 255));
+    return (st, b_st, trace_jkcp_shake128_init);
+  }
+  proc jkcp_shake256_init (st:BArray208.t, b_st:BArray208.t) : BArray208.t *
+                                                               BArray208.t *
+                                                               trace = {
+    var aux:BArray208.t;
+    var aux_0:BArray208.t;
+    var param:int;
+    var param_0:int;
+    var param_1:BArray208.t;
+    var result:BArray208.t;
+    var b_result:BArray208.t;
+    var  _0:W64.t;
+    var trace_jkcp_shake256_init:trace;
+    b_result <- witness;
+    param_1 <- witness;
+    result <- witness;
+    trace_jkcp_shake256_init <- [];
+    trace_jkcp_shake256_init <-
+    (trace_jkcp_shake256_init ++ [(Assert, (BArray208.is_init b_st 0 208))]);
+     _0 <- (init_msf);
+    st <- st;
+    param_1 <- st;
+    param_0 <- 17;
+    param <- 31;
+    (aux, aux_0, tmp__trace) <@ __keccak_init (param_1,
+    (BArray208.init_arr (W8.of_int 255)), param_0, param);
+    result <- aux;
+    b_result <- aux_0;
+    trace_jkcp_shake256_init <- (trace_jkcp_shake256_init ++ tmp__trace);
+    trace_jkcp_shake256_init <-
+    (trace_jkcp_shake256_init ++
+    [(Assert, (BArray208.is_init b_result 0 208))]);
+    st <- result;
+    b_st <- (BArray208.init_arr (W8.of_int 255));
+    return (st, b_st, trace_jkcp_shake256_init);
+  }
+  proc jkcp_keccak_absorb (st:BArray208.t, b_st:BArray208.t, buf:int, len:int) : 
+  BArray208.t * BArray208.t * trace = {
+    var aux:BArray208.t;
+    var aux_0:BArray208.t;
+    var param:int;
+    var param_0:int;
+    var param_1:BArray208.t;
+    var result:BArray208.t;
+    var b_result:BArray208.t;
+    var  _0:W64.t;
+    var trace_jkcp_keccak_absorb:trace;
+    b_result <- witness;
+    param_1 <- witness;
+    result <- witness;
+    trace_jkcp_keccak_absorb <- [];
+    trace_jkcp_keccak_absorb <-
+    (trace_jkcp_keccak_absorb ++ [(Assert, (BArray208.is_init b_st 0 208))]);
+     _0 <- (init_msf);
+    st <- st;
+    buf <- buf;
+    param_1 <- st;
+    param_0 <- buf;
+    param <- len;
+    (aux, aux_0, tmp__trace) <@ _absorb_m_updstate (param_1,
+    (BArray208.init_arr (W8.of_int 255)), param_0, param);
+    result <- aux;
+    b_result <- aux_0;
+    trace_jkcp_keccak_absorb <- (trace_jkcp_keccak_absorb ++ tmp__trace);
+    trace_jkcp_keccak_absorb <-
+    (trace_jkcp_keccak_absorb ++
+    [(Assert, (BArray208.is_init b_result 0 208))]);
+    st <- result;
+    b_st <- (BArray208.init_arr (W8.of_int 255));
+    return (st, b_st, trace_jkcp_keccak_absorb);
+  }
+  proc jkcp_keccak_squeeze (st:BArray208.t, b_st:BArray208.t, buf:int,
+                            len:int) : BArray208.t * BArray208.t * trace = {
+    var aux:BArray208.t;
+    var aux_0:BArray208.t;
+    var ms:W64.t;
+    var nonempty:bool;
+    var ststatus:W64.t;
+    var trailb:W8.t;
+    var param:BArray208.t;
+    var result:BArray208.t;
+    var param_0:int;
+    var param_1:int;
+    var param_2:BArray208.t;
+    var result_0:BArray208.t;
+    var b_result:BArray208.t;
+    var b_result_0:BArray208.t;
+    var trace_jkcp_keccak_squeeze:trace;
+    b_result <- witness;
+    b_result_0 <- witness;
+    param <- witness;
+    param_2 <- witness;
+    result <- witness;
+    result_0 <- witness;
+    trace_jkcp_keccak_squeeze <- [];
+    trace_jkcp_keccak_squeeze <-
+    (trace_jkcp_keccak_squeeze ++ [(Assert, (BArray208.is_init b_st 0 208))]);
+    ms <- (init_msf);
+    st <- st;
+    buf <- buf;
+    nonempty <- (0 < len);
+    if (nonempty) {
+      ms <- (update_msf nonempty ms);
+      ststatus <- (BArray208.get64 st 25);
+      (* Erased call to declassify *)
+      ststatus <- (protect_64 ststatus ms);
+      ststatus <- (ststatus `>>` (W8.of_int 16));
+      trailb <- (truncateu8 ststatus);
+      if ((trailb <> (W8.of_int 0))) {
+        param <- st;
+        (aux, aux_0, tmp__trace) <@ _finish_updstate (param,
+        (BArray208.init_arr (W8.of_int 255)));
+        result <- aux;
+        b_result_0 <- aux_0;
+        trace_jkcp_keccak_squeeze <-
+        (trace_jkcp_keccak_squeeze ++ tmp__trace);
+        trace_jkcp_keccak_squeeze <-
+        (trace_jkcp_keccak_squeeze ++
+        [(Assert, (BArray208.is_init b_result_0 0 208))]);
+        st <- result;
+      } else {
+        
+      }
+      param_2 <- st;
+      param_1 <- buf;
+      param_0 <- len;
+      (aux, aux_0, tmp__trace) <@ _squeeze_m_updstate (param_2,
+      (BArray208.init_arr (W8.of_int 255)), param_1, param_0);
+      result_0 <- aux;
+      b_result <- aux_0;
+      trace_jkcp_keccak_squeeze <- (trace_jkcp_keccak_squeeze ++ tmp__trace);
+      trace_jkcp_keccak_squeeze <-
+      (trace_jkcp_keccak_squeeze ++
+      [(Assert, (BArray208.is_init b_result 0 208))]);
+      st <- result_0;
+    } else {
+      
+    }
+    b_st <- (BArray208.init_arr (W8.of_int 255));
+    return (st, b_st, trace_jkcp_keccak_squeeze);
+  }
+  proc __keccakx4_init (st:BArray808.t, b_st:BArray808.t, _RATE64:int,
+                        _TRAILB:int) : BArray808.t * BArray808.t * trace = {
+    var aux:BArray808.t;
+    var aux_0:BArray808.t;
+    var trailb:W8.t;
+    var r64:int;
+    var param:W8.t;
+    var param_0:int;
+    var param_1:BArray808.t;
+    var result:BArray808.t;
+    var b_result:BArray808.t;
+    var trace___keccakx4_init:trace;
+    b_result <- witness;
+    param_1 <- witness;
+    result <- witness;
+    trace___keccakx4_init <- [];
+    trace___keccakx4_init <-
+    (trace___keccakx4_init ++ [(Assert, (BArray808.is_init b_st 0 808))]);
+    trace___keccakx4_init <-
+    (trace___keccakx4_init ++
+    [(Assert, ((0 <= _RATE64) /\ (_RATE64 <= 255)))]);
+    r64 <- _RATE64;
+    trailb <- (W8.of_int _TRAILB);
+    param_1 <- st;
+    param_0 <- r64;
+    param <- trailb;
+    (aux, aux_0, tmp__trace) <@ _init_updstate_avx2x4 (param_1,
+    (BArray808.init_arr (W8.of_int 255)), param_0, param);
+    result <- aux;
+    b_result <- aux_0;
+    trace___keccakx4_init <- (trace___keccakx4_init ++ tmp__trace);
+    trace___keccakx4_init <-
+    (trace___keccakx4_init ++ [(Assert, (BArray808.is_init b_result 0 808))]);
+    st <- result;
+    b_st <- (BArray808.init_arr (W8.of_int 255));
+    return (st, b_st, trace___keccakx4_init);
+  }
+  proc jkcp_sha3_224x4_init (st:BArray808.t, b_st:BArray808.t) : BArray808.t *
+                                                                 BArray808.t *
+                                                                 trace = {
+    var aux:BArray808.t;
+    var aux_0:BArray808.t;
+    var param:int;
+    var param_0:int;
+    var param_1:BArray808.t;
+    var result:BArray808.t;
+    var b_result:BArray808.t;
+    var  _0:W64.t;
+    var trace_jkcp_sha3_224x4_init:trace;
+    b_result <- witness;
+    param_1 <- witness;
+    result <- witness;
+    trace_jkcp_sha3_224x4_init <- [];
+    trace_jkcp_sha3_224x4_init <-
+    (trace_jkcp_sha3_224x4_init ++
+    [(Assert, (BArray808.is_init b_st 0 808))]);
+     _0 <- (init_msf);
+    st <- st;
+    param_1 <- st;
+    param_0 <- 18;
+    param <- 6;
+    (aux, aux_0, tmp__trace) <@ __keccakx4_init (param_1,
+    (BArray808.init_arr (W8.of_int 255)), param_0, param);
+    result <- aux;
+    b_result <- aux_0;
+    trace_jkcp_sha3_224x4_init <- (trace_jkcp_sha3_224x4_init ++ tmp__trace);
+    trace_jkcp_sha3_224x4_init <-
+    (trace_jkcp_sha3_224x4_init ++
+    [(Assert, (BArray808.is_init b_result 0 808))]);
+    st <- result;
+    b_st <- (BArray808.init_arr (W8.of_int 255));
+    return (st, b_st, trace_jkcp_sha3_224x4_init);
+  }
+  proc jkcp_sha3_256x4_init (st:BArray808.t, b_st:BArray808.t) : BArray808.t *
+                                                                 BArray808.t *
+                                                                 trace = {
+    var aux:BArray808.t;
+    var aux_0:BArray808.t;
+    var param:int;
+    var param_0:int;
+    var param_1:BArray808.t;
+    var result:BArray808.t;
+    var b_result:BArray808.t;
+    var  _0:W64.t;
+    var trace_jkcp_sha3_256x4_init:trace;
+    b_result <- witness;
+    param_1 <- witness;
+    result <- witness;
+    trace_jkcp_sha3_256x4_init <- [];
+    trace_jkcp_sha3_256x4_init <-
+    (trace_jkcp_sha3_256x4_init ++
+    [(Assert, (BArray808.is_init b_st 0 808))]);
+     _0 <- (init_msf);
+    st <- st;
+    param_1 <- st;
+    param_0 <- 17;
+    param <- 6;
+    (aux, aux_0, tmp__trace) <@ __keccakx4_init (param_1,
+    (BArray808.init_arr (W8.of_int 255)), param_0, param);
+    result <- aux;
+    b_result <- aux_0;
+    trace_jkcp_sha3_256x4_init <- (trace_jkcp_sha3_256x4_init ++ tmp__trace);
+    trace_jkcp_sha3_256x4_init <-
+    (trace_jkcp_sha3_256x4_init ++
+    [(Assert, (BArray808.is_init b_result 0 808))]);
+    st <- result;
+    b_st <- (BArray808.init_arr (W8.of_int 255));
+    return (st, b_st, trace_jkcp_sha3_256x4_init);
+  }
+  proc jkcp_sha3_384x4_init (st:BArray808.t, b_st:BArray808.t) : BArray808.t *
+                                                                 BArray808.t *
+                                                                 trace = {
+    var aux:BArray808.t;
+    var aux_0:BArray808.t;
+    var param:int;
+    var param_0:int;
+    var param_1:BArray808.t;
+    var result:BArray808.t;
+    var b_result:BArray808.t;
+    var  _0:W64.t;
+    var trace_jkcp_sha3_384x4_init:trace;
+    b_result <- witness;
+    param_1 <- witness;
+    result <- witness;
+    trace_jkcp_sha3_384x4_init <- [];
+    trace_jkcp_sha3_384x4_init <-
+    (trace_jkcp_sha3_384x4_init ++
+    [(Assert, (BArray808.is_init b_st 0 808))]);
+     _0 <- (init_msf);
+    st <- st;
+    param_1 <- st;
+    param_0 <- 13;
+    param <- 6;
+    (aux, aux_0, tmp__trace) <@ __keccakx4_init (param_1,
+    (BArray808.init_arr (W8.of_int 255)), param_0, param);
+    result <- aux;
+    b_result <- aux_0;
+    trace_jkcp_sha3_384x4_init <- (trace_jkcp_sha3_384x4_init ++ tmp__trace);
+    trace_jkcp_sha3_384x4_init <-
+    (trace_jkcp_sha3_384x4_init ++
+    [(Assert, (BArray808.is_init b_result 0 808))]);
+    st <- result;
+    b_st <- (BArray808.init_arr (W8.of_int 255));
+    return (st, b_st, trace_jkcp_sha3_384x4_init);
+  }
+  proc jkcp_sha3_512x4_init (st:BArray808.t, b_st:BArray808.t) : BArray808.t *
+                                                                 BArray808.t *
+                                                                 trace = {
+    var aux:BArray808.t;
+    var aux_0:BArray808.t;
+    var param:int;
+    var param_0:int;
+    var param_1:BArray808.t;
+    var result:BArray808.t;
+    var b_result:BArray808.t;
+    var  _0:W64.t;
+    var trace_jkcp_sha3_512x4_init:trace;
+    b_result <- witness;
+    param_1 <- witness;
+    result <- witness;
+    trace_jkcp_sha3_512x4_init <- [];
+    trace_jkcp_sha3_512x4_init <-
+    (trace_jkcp_sha3_512x4_init ++
+    [(Assert, (BArray808.is_init b_st 0 808))]);
+     _0 <- (init_msf);
+    st <- st;
+    param_1 <- st;
+    param_0 <- 9;
+    param <- 6;
+    (aux, aux_0, tmp__trace) <@ __keccakx4_init (param_1,
+    (BArray808.init_arr (W8.of_int 255)), param_0, param);
+    result <- aux;
+    b_result <- aux_0;
+    trace_jkcp_sha3_512x4_init <- (trace_jkcp_sha3_512x4_init ++ tmp__trace);
+    trace_jkcp_sha3_512x4_init <-
+    (trace_jkcp_sha3_512x4_init ++
+    [(Assert, (BArray808.is_init b_result 0 808))]);
+    st <- result;
+    b_st <- (BArray808.init_arr (W8.of_int 255));
+    return (st, b_st, trace_jkcp_sha3_512x4_init);
+  }
+  proc jkcp_shake128x4_init (st:BArray808.t, b_st:BArray808.t) : BArray808.t *
+                                                                 BArray808.t *
+                                                                 trace = {
+    var aux:BArray808.t;
+    var aux_0:BArray808.t;
+    var param:int;
+    var param_0:int;
+    var param_1:BArray808.t;
+    var result:BArray808.t;
+    var b_result:BArray808.t;
+    var  _0:W64.t;
+    var trace_jkcp_shake128x4_init:trace;
+    b_result <- witness;
+    param_1 <- witness;
+    result <- witness;
+    trace_jkcp_shake128x4_init <- [];
+    trace_jkcp_shake128x4_init <-
+    (trace_jkcp_shake128x4_init ++
+    [(Assert, (BArray808.is_init b_st 0 808))]);
+     _0 <- (init_msf);
+    st <- st;
+    param_1 <- st;
+    param_0 <- 21;
+    param <- 31;
+    (aux, aux_0, tmp__trace) <@ __keccakx4_init (param_1,
+    (BArray808.init_arr (W8.of_int 255)), param_0, param);
+    result <- aux;
+    b_result <- aux_0;
+    trace_jkcp_shake128x4_init <- (trace_jkcp_shake128x4_init ++ tmp__trace);
+    trace_jkcp_shake128x4_init <-
+    (trace_jkcp_shake128x4_init ++
+    [(Assert, (BArray808.is_init b_result 0 808))]);
+    st <- result;
+    b_st <- (BArray808.init_arr (W8.of_int 255));
+    return (st, b_st, trace_jkcp_shake128x4_init);
+  }
+  proc jkcp_shake256x4_init (st:BArray808.t, b_st:BArray808.t) : BArray808.t *
+                                                                 BArray808.t *
+                                                                 trace = {
+    var aux:BArray808.t;
+    var aux_0:BArray808.t;
+    var param:int;
+    var param_0:int;
+    var param_1:BArray808.t;
+    var result:BArray808.t;
+    var b_result:BArray808.t;
+    var  _0:W64.t;
+    var trace_jkcp_shake256x4_init:trace;
+    b_result <- witness;
+    param_1 <- witness;
+    result <- witness;
+    trace_jkcp_shake256x4_init <- [];
+    trace_jkcp_shake256x4_init <-
+    (trace_jkcp_shake256x4_init ++
+    [(Assert, (BArray808.is_init b_st 0 808))]);
+     _0 <- (init_msf);
+    st <- st;
+    param_1 <- st;
+    param_0 <- 17;
+    param <- 31;
+    (aux, aux_0, tmp__trace) <@ __keccakx4_init (param_1,
+    (BArray808.init_arr (W8.of_int 255)), param_0, param);
+    result <- aux;
+    b_result <- aux_0;
+    trace_jkcp_shake256x4_init <- (trace_jkcp_shake256x4_init ++ tmp__trace);
+    trace_jkcp_shake256x4_init <-
+    (trace_jkcp_shake256x4_init ++
+    [(Assert, (BArray808.is_init b_result 0 808))]);
+    st <- result;
+    b_st <- (BArray808.init_arr (W8.of_int 255));
+    return (st, b_st, trace_jkcp_shake256x4_init);
+  }
+  proc jkcp_keccakx4_absorb_bcast (st:BArray808.t, b_st:BArray808.t, buf:int,
+                                   len:int) : BArray808.t * BArray808.t *
+                                              trace = {
+    var aux:BArray808.t;
+    var aux_0:BArray808.t;
+    var param:int;
+    var param_0:int;
+    var param_1:BArray808.t;
+    var result:BArray808.t;
+    var b_result:BArray808.t;
+    var  _0:W64.t;
+    var trace_jkcp_keccakx4_absorb_bcast:trace;
+    b_result <- witness;
+    param_1 <- witness;
+    result <- witness;
+    trace_jkcp_keccakx4_absorb_bcast <- [];
+    trace_jkcp_keccakx4_absorb_bcast <-
+    (trace_jkcp_keccakx4_absorb_bcast ++
+    [(Assert, (BArray808.is_init b_st 0 808))]);
+     _0 <- (init_msf);
+    st <- st;
+    buf <- buf;
+    len <- len;
+    param_1 <- st;
+    param_0 <- buf;
+    param <- len;
+    (aux, aux_0, tmp__trace) <@ _absorb_m_bcast_updstate_avx2x4 (param_1,
+    (BArray808.init_arr (W8.of_int 255)), param_0, param);
+    result <- aux;
+    b_result <- aux_0;
+    trace_jkcp_keccakx4_absorb_bcast <-
+    (trace_jkcp_keccakx4_absorb_bcast ++ tmp__trace);
+    trace_jkcp_keccakx4_absorb_bcast <-
+    (trace_jkcp_keccakx4_absorb_bcast ++
+    [(Assert, (BArray808.is_init b_result 0 808))]);
+    st <- result;
+    b_st <- (BArray808.init_arr (W8.of_int 255));
+    return (st, b_st, trace_jkcp_keccakx4_absorb_bcast);
+  }
+  proc jkcp_keccakx4_absorb (st:BArray808.t, b_st:BArray808.t, buf0:int,
+                             buf1:int, buf2:int, buf3:int, len:int) : 
+  BArray808.t * BArray808.t * trace = {
+    var aux:BArray808.t;
+    var aux_0:BArray808.t;
+    var param:int;
+    var param_0:int;
+    var param_1:int;
+    var param_2:int;
+    var param_3:int;
+    var param_4:BArray808.t;
+    var result:BArray808.t;
+    var b_result:BArray808.t;
+    var  _0:W64.t;
+    var trace_jkcp_keccakx4_absorb:trace;
+    b_result <- witness;
+    param_4 <- witness;
+    result <- witness;
+    trace_jkcp_keccakx4_absorb <- [];
+    trace_jkcp_keccakx4_absorb <-
+    (trace_jkcp_keccakx4_absorb ++
+    [(Assert, (BArray808.is_init b_st 0 808))]);
+     _0 <- (init_msf);
+    st <- st;
+    buf0 <- buf0;
+    buf1 <- buf1;
+    buf2 <- buf2;
+    buf3 <- buf3;
+    len <- len;
+    param_4 <- st;
+    param_3 <- buf0;
+    param_2 <- buf1;
+    param_1 <- buf2;
+    param_0 <- buf3;
+    param <- len;
+    (aux, aux_0, tmp__trace) <@ _absorb_m_updstate_avx2x4 (param_4,
+    (BArray808.init_arr (W8.of_int 255)), param_3, param_2, param_1, 
+    param_0, param);
+    result <- aux;
+    b_result <- aux_0;
+    trace_jkcp_keccakx4_absorb <- (trace_jkcp_keccakx4_absorb ++ tmp__trace);
+    trace_jkcp_keccakx4_absorb <-
+    (trace_jkcp_keccakx4_absorb ++
+    [(Assert, (BArray808.is_init b_result 0 808))]);
+    st <- result;
+    b_st <- (BArray808.init_arr (W8.of_int 255));
+    return (st, b_st, trace_jkcp_keccakx4_absorb);
+  }
+  proc jkcp_keccakx4_squeeze (st:BArray808.t, b_st:BArray808.t, buf0:int,
+                              buf1:int, buf2:int, buf3:int, len:int) : 
+  BArray808.t * BArray808.t * trace = {
+    var aux:BArray808.t;
+    var aux_0:BArray808.t;
+    var ms:W64.t;
+    var nonempty:bool;
+    var ststatus:W64.t;
+    var trailb:W8.t;
+    var param:BArray808.t;
+    var result:BArray808.t;
+    var param_0:int;
+    var param_1:int;
+    var param_2:int;
+    var param_3:int;
+    var param_4:int;
+    var param_5:BArray808.t;
+    var result_0:BArray808.t;
+    var b_result:BArray808.t;
+    var b_result_0:BArray808.t;
+    var trace_jkcp_keccakx4_squeeze:trace;
+    b_result <- witness;
+    b_result_0 <- witness;
+    param <- witness;
+    param_5 <- witness;
+    result <- witness;
+    result_0 <- witness;
+    trace_jkcp_keccakx4_squeeze <- [];
+    trace_jkcp_keccakx4_squeeze <-
+    (trace_jkcp_keccakx4_squeeze ++
+    [(Assert, (BArray808.is_init b_st 0 808))]);
+    ms <- (init_msf);
+    st <- st;
+    buf0 <- buf0;
+    buf1 <- buf1;
+    buf2 <- buf2;
+    buf3 <- buf3;
+    len <- len;
+    nonempty <- (0 < len);
+    if (nonempty) {
+      ms <- (update_msf nonempty ms);
+      ststatus <- (BArray808.get64 st 100);
+      (* Erased call to declassify *)
+      ststatus <- (protect_64 ststatus ms);
+      ststatus <- (ststatus `>>` (W8.of_int 16));
+      trailb <- (truncateu8 ststatus);
+      if ((trailb <> (W8.of_int 0))) {
+        param <- st;
+        (aux, aux_0, tmp__trace) <@ _finish_updstate_avx2x4 (param,
+        (BArray808.init_arr (W8.of_int 255)));
+        result <- aux;
+        b_result_0 <- aux_0;
+        trace_jkcp_keccakx4_squeeze <-
+        (trace_jkcp_keccakx4_squeeze ++ tmp__trace);
+        trace_jkcp_keccakx4_squeeze <-
+        (trace_jkcp_keccakx4_squeeze ++
+        [(Assert, (BArray808.is_init b_result_0 0 808))]);
+        st <- result;
+      } else {
+        
+      }
+      param_5 <- st;
+      param_4 <- buf0;
+      param_3 <- buf1;
+      param_2 <- buf2;
+      param_1 <- buf3;
+      param_0 <- len;
+      (aux, aux_0, tmp__trace) <@ _squeeze_m_updstate_avx2x4 (param_5,
+      (BArray808.init_arr (W8.of_int 255)), param_4, param_3, param_2,
+      param_1, param_0);
+      result_0 <- aux;
+      b_result <- aux_0;
+      trace_jkcp_keccakx4_squeeze <-
+      (trace_jkcp_keccakx4_squeeze ++ tmp__trace);
+      trace_jkcp_keccakx4_squeeze <-
+      (trace_jkcp_keccakx4_squeeze ++
+      [(Assert, (BArray808.is_init b_result 0 808))]);
+      st <- result_0;
+    } else {
+      
+    }
+    b_st <- (BArray808.init_arr (W8.of_int 255));
+    return (st, b_st, trace_jkcp_keccakx4_squeeze);
   }
 }.
 
@@ -23361,24 +24781,6 @@ op _finish_updstate_spec _st _b_st =
    (((_b_st = b_st) /\ (_st = st)) /\ (BArray208.is_init _b_st 0 208)) ==>
    ((BArray208.is_init res.`2 0 208) /\ (valid res.`3))].
 
-op ststatus_updstate_spec _status _b_status _st _b_st =
-   hoare [M.ststatus_updstate :
-   (((_b_st = b_st) /\
-    ((_st = st) /\ ((_b_status = b_status) /\ (_status = status)))) /\
-   (BArray208.is_init _b_st 0 208)) ==>
-   ((BArray3.is_init res.`2 0 3) /\ (valid res.`3))].
-
-op init_updstate_spec _st _b_st _r64 _trailb =
-   hoare [M.init_updstate :
-   (((_trailb = trailb) /\ ((_r64 = r64) /\ ((_b_st = b_st) /\ (_st = st)))) /\
-   (true /\ (true /\ ((0 <= _r64) /\ (_r64 <= 255))))) ==>
-   ((BArray208.is_init res.`2 0 208) /\ (valid res.`3))].
-
-op finish_updstate_spec _st _b_st =
-   hoare [M.finish_updstate :
-   (((_b_st = b_st) /\ (_st = st)) /\ (BArray208.is_init _b_st 0 208)) ==>
-   ((BArray208.is_init res.`2 0 208) /\ (valid res.`3))].
-
 op _add_m_updstate_spec _st _b_st _at _buf _upto =
    hoare [M._add_m_updstate :
    (((_upto = upto) /\
@@ -23508,6 +24910,79 @@ op _squeeze_m_updstate_spec _st _b_st _buf _len =
    (((BArray208.is_init _b_st 0 208) /\
     (is_valid ptr_modulus Glob.mem_v _buf _len)) /\
    (_len <= 18446744073709551360)))))))))) ==>
+   ((BArray208.is_init res.`2 0 208) /\ (valid res.`3))].
+
+op _absorb_m_state_spec _st _b_st _r8 _at _buf _len =
+   hoare [M._absorb_m_state :
+   (((_len = len) /\
+    ((_buf = buf) /\
+    ((_at = at) /\ ((_r8 = r8) /\ ((_b_st = b_st) /\ (_st = st)))))) /\
+   ((true /\ (true /\ ((0 <= _len) /\ (_len <= 18446744073709551615)))) /\
+   ((true /\ (true /\ ((0 <= _buf) /\ (_buf <= 18446744073709551615)))) /\
+   ((true /\ (true /\ ((0 <= _at) /\ (_at <= 18446744073709551615)))) /\
+   ((true /\ (true /\ ((0 <= _r8) /\ (_r8 <= 18446744073709551615)))) /\
+   (true /\
+   (true /\
+   (true /\
+   (true /\
+   (true /\
+   (true /\
+   (((0 <= _buf) /\ (_buf <= 18446744073709551615)) /\
+   (true /\
+   (true /\
+   (((0 <= 0) /\ (0 <= 18446744073709551615)) /\
+   (((0 <= 200) /\ (200 <= 18446744073709551615)) /\
+   (((0 <= 0) /\ (0 <= 18446744073709551615)) /\
+   (((0 <= 18446744073709551360) /\
+    (18446744073709551360 <= 18446744073709551615)) /\
+   (((((((BArray200.is_init _b_st 0 200) /\ (0 < _r8)) /\ (_r8 <= 200)) /\
+      (0 <= _at)) /\
+     (_at < _r8)) /\
+    (is_valid ptr_modulus Glob.mem_v _buf _len)) /\
+   (_len <= 18446744073709551360)))))))))))))))))))) ==>
+   (((true /\ (true /\ ((0 <= res.`3) /\ (res.`3 <= 18446744073709551615)))) /\
+    (true /\
+    (true /\
+    (true /\
+    (((0 <= 0) /\ (0 <= 18446744073709551615)) /\
+    (((BArray200.is_init res.`2 0 200) /\ (0 <= res.`3)) /\ (res.`3 < _r8))))))) /\
+   (valid res.`4))].
+
+op _finish_state_spec _st _b_st _r8 _at _trailb =
+   hoare [M._finish_state :
+   (((_trailb = trailb) /\
+    ((_at = at) /\ ((_r8 = r8) /\ ((_b_st = b_st) /\ (_st = st))))) /\
+   ((true /\ (true /\ ((0 <= _at) /\ (_at <= 18446744073709551615)))) /\
+   ((true /\ (true /\ ((0 <= _r8) /\ (_r8 <= 18446744073709551615)))) /\
+   (true /\
+   (true /\
+   (true /\
+   (true /\
+   (((0 <= 0) /\ (0 <= 18446744073709551615)) /\
+   (((0 <= 200) /\ (200 <= 18446744073709551615)) /\
+   (((0 <= 0) /\ (0 <= 18446744073709551615)) /\
+   (((0 <= 200) /\ (200 <= 18446744073709551615)) /\
+   (((((BArray200.is_init _b_st 0 200) /\ (0 < _r8)) /\ (_r8 <= 200)) /\
+    (0 <= _at)) /\
+   (_at < 200))))))))))))) ==>
+   ((BArray200.is_init res.`2 0 200) /\ (valid res.`3))].
+
+op ststatus_updstate_spec _status _b_status _st _b_st =
+   hoare [M.ststatus_updstate :
+   (((_b_st = b_st) /\
+    ((_st = st) /\ ((_b_status = b_status) /\ (_status = status)))) /\
+   (BArray208.is_init _b_st 0 208)) ==>
+   ((BArray3.is_init res.`2 0 3) /\ (valid res.`3))].
+
+op init_updstate_spec _st _b_st _r64 _trailb =
+   hoare [M.init_updstate :
+   (((_trailb = trailb) /\ ((_r64 = r64) /\ ((_b_st = b_st) /\ (_st = st)))) /\
+   (true /\ (true /\ ((0 <= _r64) /\ (_r64 <= 255))))) ==>
+   ((BArray208.is_init res.`2 0 208) /\ (valid res.`3))].
+
+op finish_updstate_spec _st _b_st =
+   hoare [M.finish_updstate :
+   (((_b_st = b_st) /\ (_st = st)) /\ (BArray208.is_init _b_st 0 208)) ==>
    ((BArray208.is_init res.`2 0 208) /\ (valid res.`3))].
 
 op absorb_m_updstate_spec _st _b_st _buf _len =
@@ -24540,24 +26015,6 @@ op _finish_updstate_avx2x4_spec _st _b_st =
    (((_b_st = b_st) /\ (_st = st)) /\ (BArray808.is_init _b_st 0 808)) ==>
    ((BArray808.is_init res.`2 0 808) /\ (valid res.`3))].
 
-op ststatus_updstate_avx2x4_spec _status _b_status _st _b_st =
-   hoare [M.ststatus_updstate_avx2x4 :
-   (((_b_st = b_st) /\
-    ((_st = st) /\ ((_b_status = b_status) /\ (_status = status)))) /\
-   (BArray808.is_init _b_st 0 808)) ==>
-   ((BArray3.is_init res.`2 0 3) /\ (valid res.`3))].
-
-op init_updstate_avx2x4_spec _st _b_st _r64 _trailb =
-   hoare [M.init_updstate_avx2x4 :
-   (((_trailb = trailb) /\ ((_r64 = r64) /\ ((_b_st = b_st) /\ (_st = st)))) /\
-   (true /\ (true /\ ((0 <= _r64) /\ (_r64 <= 255))))) ==>
-   ((BArray808.is_init res.`2 0 808) /\ (valid res.`3))].
-
-op finish_updstate_avx2x4_spec _st _b_st =
-   hoare [M.finish_updstate_avx2x4 :
-   (((_b_st = b_st) /\ (_st = st)) /\ (BArray808.is_init _b_st 0 808)) ==>
-   ((BArray808.is_init res.`2 0 808) /\ (valid res.`3))].
-
 op _add_m_bcast_updstate_avx2x4_spec _st _b_st _at _buf _upto =
    hoare [M._add_m_bcast_updstate_avx2x4 :
    (((_upto = upto) /\
@@ -24976,6 +26433,24 @@ op _squeeze_m_updstate_avx2x4_spec _st _b_st _buf0 _buf1 _buf2 _buf3 _len =
    (is_valid ptr_modulus Glob.mem_v _buf3 _len)))))))))))))))))))))) ==>
    ((BArray808.is_init res.`2 0 808) /\ (valid res.`3))].
 
+op ststatus_updstate_avx2x4_spec _status _b_status _st _b_st =
+   hoare [M.ststatus_updstate_avx2x4 :
+   (((_b_st = b_st) /\
+    ((_st = st) /\ ((_b_status = b_status) /\ (_status = status)))) /\
+   (BArray808.is_init _b_st 0 808)) ==>
+   ((BArray3.is_init res.`2 0 3) /\ (valid res.`3))].
+
+op init_updstate_avx2x4_spec _st _b_st _r64 _trailb =
+   hoare [M.init_updstate_avx2x4 :
+   (((_trailb = trailb) /\ ((_r64 = r64) /\ ((_b_st = b_st) /\ (_st = st)))) /\
+   (true /\ (true /\ ((0 <= _r64) /\ (_r64 <= 255))))) ==>
+   ((BArray808.is_init res.`2 0 808) /\ (valid res.`3))].
+
+op finish_updstate_avx2x4_spec _st _b_st =
+   hoare [M.finish_updstate_avx2x4 :
+   (((_b_st = b_st) /\ (_st = st)) /\ (BArray808.is_init _b_st 0 808)) ==>
+   ((BArray808.is_init res.`2 0 808) /\ (valid res.`3))].
+
 op absorb_m_bcast_updstate_avx2x4_spec _st _b_st _buf _len =
    hoare [M.absorb_m_bcast_updstate_avx2x4 :
    (((_len = len) /\ ((_buf = buf) /\ ((_b_st = b_st) /\ (_st = st)))) /\
@@ -25056,4 +26531,160 @@ op squeeze_m_updstate_avx2x4_spec _st _b_st _buf0 _buf1 _buf2 _buf3 _len =
      (is_valid ptr_modulus Glob.mem_v _buf1 _len)) /\
     (is_valid ptr_modulus Glob.mem_v _buf2 _len)) /\
    (is_valid ptr_modulus Glob.mem_v _buf3 _len)))))))))))))))))))))) ==>
+   ((BArray808.is_init res.`2 0 808) /\ (valid res.`3))].
+
+op __sha3_spec _out _inp _inlen __RATE64 __OUTLEN =
+   hoare [M.__sha3 :
+   (((__OUTLEN = _OUTLEN) /\
+    ((__RATE64 = _RATE64) /\
+    ((_inlen = inlen) /\ ((_inp = inp) /\ (_out = out))))) /\
+   true) ==> (true /\ (valid res))].
+
+op jkcp_sha3_224_spec _out _inp _inlen =
+   hoare [M.jkcp_sha3_224 :
+   (((_inlen = inlen) /\ ((_inp = inp) /\ (_out = out))) /\ true) ==>
+   (true /\ (valid res))].
+
+op jkcp_sha3_256_spec _out _inp _inlen =
+   hoare [M.jkcp_sha3_256 :
+   (((_inlen = inlen) /\ ((_inp = inp) /\ (_out = out))) /\ true) ==>
+   (true /\ (valid res))].
+
+op jkcp_sha3_384_spec _out _inp _inlen =
+   hoare [M.jkcp_sha3_384 :
+   (((_inlen = inlen) /\ ((_inp = inp) /\ (_out = out))) /\ true) ==>
+   (true /\ (valid res))].
+
+op jkcp_sha3_512_spec _out _inp _inlen =
+   hoare [M.jkcp_sha3_512 :
+   (((_inlen = inlen) /\ ((_inp = inp) /\ (_out = out))) /\ true) ==>
+   (true /\ (valid res))].
+
+op __shake_spec _out _outlen _inp _inlen __RATE64 =
+   hoare [M.__shake :
+   (((__RATE64 = _RATE64) /\
+    ((_inlen = inlen) /\
+    ((_inp = inp) /\ ((_outlen = outlen) /\ (_out = out))))) /\
+   true) ==> (true /\ (valid res))].
+
+op jkcp_shake128_spec _out _outlen _inp _inlen =
+   hoare [M.jkcp_shake128 :
+   (((_inlen = inlen) /\
+    ((_inp = inp) /\ ((_outlen = outlen) /\ (_out = out)))) /\
+   true) ==> (true /\ (valid res))].
+
+op jkcp_shake256_spec _out _outlen _inp _inlen =
+   hoare [M.jkcp_shake256 :
+   (((_inlen = inlen) /\
+    ((_inp = inp) /\ ((_outlen = outlen) /\ (_out = out)))) /\
+   true) ==> (true /\ (valid res))].
+
+op __keccak_init_spec _st _b_st __RATE64 __TRAILB =
+   hoare [M.__keccak_init :
+   (((__TRAILB = _TRAILB) /\
+    ((__RATE64 = _RATE64) /\ ((_b_st = b_st) /\ (_st = st)))) /\
+   (BArray208.is_init _b_st 0 208)) ==>
+   ((BArray208.is_init res.`2 0 208) /\ (valid res.`3))].
+
+op jkcp_sha3_224_init_spec _st _b_st =
+   hoare [M.jkcp_sha3_224_init :
+   (((_b_st = b_st) /\ (_st = st)) /\ (BArray208.is_init _b_st 0 208)) ==>
+   ((BArray208.is_init res.`2 0 208) /\ (valid res.`3))].
+
+op jkcp_sha3_256_init_spec _st _b_st =
+   hoare [M.jkcp_sha3_256_init :
+   (((_b_st = b_st) /\ (_st = st)) /\ (BArray208.is_init _b_st 0 208)) ==>
+   ((BArray208.is_init res.`2 0 208) /\ (valid res.`3))].
+
+op jkcp_sha3_384_init_spec _st _b_st =
+   hoare [M.jkcp_sha3_384_init :
+   (((_b_st = b_st) /\ (_st = st)) /\ (BArray208.is_init _b_st 0 208)) ==>
+   ((BArray208.is_init res.`2 0 208) /\ (valid res.`3))].
+
+op jkcp_sha3_512_init_spec _st _b_st =
+   hoare [M.jkcp_sha3_512_init :
+   (((_b_st = b_st) /\ (_st = st)) /\ (BArray208.is_init _b_st 0 208)) ==>
+   ((BArray208.is_init res.`2 0 208) /\ (valid res.`3))].
+
+op jkcp_shake128_init_spec _st _b_st =
+   hoare [M.jkcp_shake128_init :
+   (((_b_st = b_st) /\ (_st = st)) /\ (BArray208.is_init _b_st 0 208)) ==>
+   ((BArray208.is_init res.`2 0 208) /\ (valid res.`3))].
+
+op jkcp_shake256_init_spec _st _b_st =
+   hoare [M.jkcp_shake256_init :
+   (((_b_st = b_st) /\ (_st = st)) /\ (BArray208.is_init _b_st 0 208)) ==>
+   ((BArray208.is_init res.`2 0 208) /\ (valid res.`3))].
+
+op jkcp_keccak_absorb_spec _st _b_st _buf _len =
+   hoare [M.jkcp_keccak_absorb :
+   (((_len = len) /\ ((_buf = buf) /\ ((_b_st = b_st) /\ (_st = st)))) /\
+   (BArray208.is_init _b_st 0 208)) ==>
+   ((BArray208.is_init res.`2 0 208) /\ (valid res.`3))].
+
+op jkcp_keccak_squeeze_spec _st _b_st _buf _len =
+   hoare [M.jkcp_keccak_squeeze :
+   (((_len = len) /\ ((_buf = buf) /\ ((_b_st = b_st) /\ (_st = st)))) /\
+   (BArray208.is_init _b_st 0 208)) ==>
+   ((BArray208.is_init res.`2 0 208) /\ (valid res.`3))].
+
+op __keccakx4_init_spec _st _b_st __RATE64 __TRAILB =
+   hoare [M.__keccakx4_init :
+   (((__TRAILB = _TRAILB) /\
+    ((__RATE64 = _RATE64) /\ ((_b_st = b_st) /\ (_st = st)))) /\
+   (BArray808.is_init _b_st 0 808)) ==>
+   ((BArray808.is_init res.`2 0 808) /\ (valid res.`3))].
+
+op jkcp_sha3_224x4_init_spec _st _b_st =
+   hoare [M.jkcp_sha3_224x4_init :
+   (((_b_st = b_st) /\ (_st = st)) /\ (BArray808.is_init _b_st 0 808)) ==>
+   ((BArray808.is_init res.`2 0 808) /\ (valid res.`3))].
+
+op jkcp_sha3_256x4_init_spec _st _b_st =
+   hoare [M.jkcp_sha3_256x4_init :
+   (((_b_st = b_st) /\ (_st = st)) /\ (BArray808.is_init _b_st 0 808)) ==>
+   ((BArray808.is_init res.`2 0 808) /\ (valid res.`3))].
+
+op jkcp_sha3_384x4_init_spec _st _b_st =
+   hoare [M.jkcp_sha3_384x4_init :
+   (((_b_st = b_st) /\ (_st = st)) /\ (BArray808.is_init _b_st 0 808)) ==>
+   ((BArray808.is_init res.`2 0 808) /\ (valid res.`3))].
+
+op jkcp_sha3_512x4_init_spec _st _b_st =
+   hoare [M.jkcp_sha3_512x4_init :
+   (((_b_st = b_st) /\ (_st = st)) /\ (BArray808.is_init _b_st 0 808)) ==>
+   ((BArray808.is_init res.`2 0 808) /\ (valid res.`3))].
+
+op jkcp_shake128x4_init_spec _st _b_st =
+   hoare [M.jkcp_shake128x4_init :
+   (((_b_st = b_st) /\ (_st = st)) /\ (BArray808.is_init _b_st 0 808)) ==>
+   ((BArray808.is_init res.`2 0 808) /\ (valid res.`3))].
+
+op jkcp_shake256x4_init_spec _st _b_st =
+   hoare [M.jkcp_shake256x4_init :
+   (((_b_st = b_st) /\ (_st = st)) /\ (BArray808.is_init _b_st 0 808)) ==>
+   ((BArray808.is_init res.`2 0 808) /\ (valid res.`3))].
+
+op jkcp_keccakx4_absorb_bcast_spec _st _b_st _buf _len =
+   hoare [M.jkcp_keccakx4_absorb_bcast :
+   (((_len = len) /\ ((_buf = buf) /\ ((_b_st = b_st) /\ (_st = st)))) /\
+   (BArray808.is_init _b_st 0 808)) ==>
+   ((BArray808.is_init res.`2 0 808) /\ (valid res.`3))].
+
+op jkcp_keccakx4_absorb_spec _st _b_st _buf0 _buf1 _buf2 _buf3 _len =
+   hoare [M.jkcp_keccakx4_absorb :
+   (((_len = len) /\
+    ((_buf3 = buf3) /\
+    ((_buf2 = buf2) /\
+    ((_buf1 = buf1) /\ ((_buf0 = buf0) /\ ((_b_st = b_st) /\ (_st = st))))))) /\
+   (BArray808.is_init _b_st 0 808)) ==>
+   ((BArray808.is_init res.`2 0 808) /\ (valid res.`3))].
+
+op jkcp_keccakx4_squeeze_spec _st _b_st _buf0 _buf1 _buf2 _buf3 _len =
+   hoare [M.jkcp_keccakx4_squeeze :
+   (((_len = len) /\
+    ((_buf3 = buf3) /\
+    ((_buf2 = buf2) /\
+    ((_buf1 = buf1) /\ ((_buf0 = buf0) /\ ((_b_st = b_st) /\ (_st = st))))))) /\
+   (BArray808.is_init _b_st 0 808)) ==>
    ((BArray808.is_init res.`2 0 808) /\ (valid res.`3))].

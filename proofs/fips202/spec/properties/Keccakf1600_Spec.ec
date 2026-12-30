@@ -10,8 +10,8 @@ require StdOrder.
 import StdOrder.IntOrder.
 
 require export (*Bindings*) EclibExtra.
-require export FIPS202_Keccakf1600.
-require export Keccak1600_arrays.
+from CryptoSpecs require export FIPS202_Keccakf1600.
+from CryptoSpecs require export Keccak1600_arrays.
 
 abbrev rol_64 (w1 w2 : W64.t): W64.t =
   w1 `|<<<|` to_uint w2. 
@@ -303,7 +303,8 @@ while (0 <= x <= 5 /\
   auto => /> &1 Hy1 _ Hx IH HH Hy2; split; first smt().
   split.
    move => j i *.
-   by rewrite get_setE 1:/# ifF 2:/#; smt(modz_small).
+   rewrite get_setE 1:/# ifF; first by rewrite !modz_small /#.
+   by smt(modz_small).
   move=> k Hk1 Hk2.
   rewrite get_setE. 
    by rewrite /#.

@@ -48,7 +48,7 @@ fn _init_updstate
   t = (64u) (8u) r64;
   status += t;
   status <<= 8;
-  st[25] = status;
+  st[25] = status; // public status word: rate and trail byte, cursor 0
 
   return st;
 }
@@ -63,56 +63,13 @@ fn _finish_updstate
   reg ui64 at, r8;
   reg u8 trailb;
   ststatus = st[25];
+  () = #declassify(ststatus); // public status word: rate, trail byte, lengths
+  _ = #init_msf();
   trailb, r8, at = _ststatus_data(ststatus);
   st.[:u8 at] ^= trailb;
   st.[:u8 r8-1] ^= 0x80;
-  st.[:u32 8*25] &= 0xFF00FF00; // clear trail-byte and at-position
+  st.[:u32 8*25] &= 0xFF00FF00; // public status word: clear trail-byte and at-position
   
-  return st;
-}
-
-
-#[safety =
-   { requires = is_arr_init(st,0,208)
-   , ensures = is_arr_init(status,0,3) }
- ]
-export fn ststatus_updstate
-( reg mut ptr u8[3] status
-, reg const ptr keccak_updstate st
-) -> reg ptr u8[3]
-{
-  reg ui64 r8 at;
-  reg u64 ststatus;
-  ststatus = st[25];
-  _, r8, at = _ststatus_data(ststatus);
-  status[0] = (8u) (64u) r8;
-  status[1] = (8u) (64u) at;
-  status[2] = st.[:u8 8*25+2];
-  return status;
-}
-
-#[safety =
-   { ensures = is_arr_init(st,0,208) }
- ]
-export fn init_updstate
-( reg mut ptr keccak_updstate st
-, reg ui8 r64
-, reg u8 trailb
-) -> reg ptr keccak_updstate
-{
-  st = st;
-  r64 = r64;
-  trailb = trailb;
-  st = _init_updstate(st, r64, trailb);
-  return st;
-}
-
-export fn finish_updstate
-( reg mut ptr keccak_updstate st
-) -> reg ptr keccak_updstate /* st */
-{
-  st = st;
-  st = _finish_updstate(st);
   return st;
 }
 
@@ -223,26 +180,37 @@ fn _add_m_updstate
    , ensures = is_arr_init(st,0,208) }
  ]
 fn _absorb_m_updstate
-( reg mut ptr keccak_updstate st
-, reg ui64 buf
-, reg ui64 len
+( #[spill_to_mmx] reg mut ptr keccak_updstate st
+, #[spill_to_mmx] reg ui64 buf
+, #[spill_to_mmx] reg ui64 len
 ) -> reg ptr keccak_updstate /* st */
 {
+  inline int KECCAK_F;
+  inline bool SPILL;
   reg u64 ststatus;
-  reg ui64 r8, at;
+  #[spill_to_mmx] reg ui64 r8, at;
   reg ptr keccak_state stk;
 
+  KECCAK_F = __KECCAK_F(KECCAK_PERMUTATION);
+  SPILL = KECCAK_F != KECCAK_F1600_AVX2;
+
   ststatus = st[25];
+  () = #declassify(ststatus); // public status word: rate, trail byte, lengths
+  _ = #init_msf();
   _, r8, at = _ststatus_data(ststatus); // 0 < r8 < 200; r8 |% 8; 0 <= at <= r8
   stk = st[0:25];
-  () = #spill(st, buf);
+  () = #spill(st);
 
   len += at;
   while (r8 <= len) {
     stk, at, buf = _add_m_updstate(stk, at, buf, r8);
-    () = #spill(r8, at, len, buf);
-    stk = _keccakf1600(stk);
-    () = #unspill(r8, at, len, buf);
+    if (SPILL) {
+      () = #spill(r8, at, len, buf);
+      stk = _keccakf1600(stk);
+      () = #unspill(r8, at, len, buf);
+    } else {
+      stk = _keccakf1600(stk);
+    }
     len -= r8;
     at = 0;
   }
@@ -250,7 +218,7 @@ fn _absorb_m_updstate
   () = #unspill(st);
   stk, at, _ = _add_m_updstate(stk, at, buf, len);
   st[0:25] = stk;
-  st.[:u8 8*25] = (8u) (64u) at;
+  st.[:u8 8*25] = (8u) (64u) at; // public status word: the cursor depends only on the lengths
 
   return st;
 }
@@ -358,24 +326,35 @@ fn _dump_m_updstate
    , ensures = is_arr_init(st,0,208) }
  ]
 fn _squeeze_m_updstate
-( reg mut ptr keccak_updstate st
-, reg ui64 buf
-, reg ui64 len
+( #[spill_to_mmx] reg mut ptr keccak_updstate st
+, #[spill_to_mmx] reg ui64 buf
+, #[spill_to_mmx] reg ui64 len
 ) -> reg ptr keccak_updstate  /* st */
 {
+  inline int KECCAK_F;
+  inline bool SPILL;
   reg u64 ststatus;
-  reg ui64 r8, at;
+  #[spill_to_mmx] reg ui64 r8, at;
   reg ptr keccak_state stk;
 
+  KECCAK_F = __KECCAK_F(KECCAK_PERMUTATION);
+  SPILL = KECCAK_F != KECCAK_F1600_AVX2;
+
   ststatus = st[25];
+  () = #declassify(ststatus); // public status word: rate, trail byte, lengths
+  _ = #init_msf();
   _, r8, at = _ststatus_data(ststatus); // 0 < r8 < 200; r8 |% 8; 0 <= at <= r8
   stk = st[0:25];
   () = #spill(st);
 
   if ( at == 0 ) {
-    () = #spill(buf,len,r8);
-    stk = _keccakf1600(stk);
-    () = #unspill(buf,len,r8);
+    if (SPILL) {
+      () = #spill(buf,len,r8);
+      stk = _keccakf1600(stk);
+      () = #unspill(buf,len,r8);
+    } else {
+      stk = _keccakf1600(stk);
+    }
     at = 0; // obs: no need to spill/unspill(at)!
   }
 
@@ -383,9 +362,13 @@ fn _squeeze_m_updstate
 
   while (r8 < len) {
     buf, at = _dump_m_updstate(buf, stk, at, r8);
-    () = #spill(r8, at, len, buf);
-    stk = _keccakf1600(stk);
-    () = #unspill(r8, at, len, buf);
+    if (SPILL) {
+      () = #spill(r8, at, len, buf);
+      stk = _keccakf1600(stk);
+      () = #unspill(r8, at, len, buf);
+    } else {
+      stk = _keccakf1600(stk);
+    }
     len -= r8;
     at = 0;
   }
@@ -396,39 +379,64 @@ fn _squeeze_m_updstate
   () = #unspill(st);
   st[0:25] = stk;
   // if ( at == r8 ) at = 0; // avoidable because r8_at() returns 0<=at<r8
-  st.[:u8 8*25] = (8u) (64u) at;
+  st.[:u8 8*25] = (8u) (64u) at; // public status word: the cursor depends only on the lengths
 
   return st;
 }
 
 #[safety =
-   { requires = is_arr_init(st,0,208) && is_mem_init((64u) buf, len) && len <= 0xFFFFFFFFFFFFFF00
-   , ensures = is_arr_init(st,0,208) }
+   { requires = is_arr_init(st,0,200) && 0 < r8 && r8 <= 200 && 0 <= at && at < r8
+     && is_mem_init((64u) buf, len) && len <= 0xFFFFFFFFFFFFFF00
+   , res = { final_st, final_at }
+   , ensures = is_arr_init(final_st,0,200) && 0 <= final_at && final_at < r8 }
  ]
-export fn absorb_m_updstate
-( reg mut ptr keccak_updstate st
-, reg ui64 buf
-, reg ui64 len
-) -> reg ptr keccak_updstate /* st */
+fn _absorb_m_state
+( reg mut ptr keccak_state st
+, #[spill_to_mmx] reg ui64 r8  // 0 < r8 < 200; r8 |% 8
+, #[spill_to_mmx] reg ui64 at  // 0 <= at < r8
+, #[spill_to_mmx] reg ui64 buf
+, #[spill_to_mmx] reg ui64 len
+) -> reg ptr keccak_state /* st */
+   , reg ui64             /* at */
 {
-  st = st;
-  buf = buf;
-  st = _absorb_m_updstate(st, buf, len);
-  return st;
+  inline int KECCAK_F;
+  inline bool SPILL;
+
+  KECCAK_F = __KECCAK_F(KECCAK_PERMUTATION);
+  SPILL = KECCAK_F != KECCAK_F1600_AVX2;
+
+  len += at;
+  while (r8 <= len) {
+    st, at, buf = _add_m_updstate(st, at, buf, r8);
+    if (SPILL) {
+      () = #spill(r8, at, len, buf);
+      st = _keccakf1600(st);
+      () = #unspill(r8, at, len, buf);
+    } else {
+      st = _keccakf1600(st);
+    }
+    len -= r8;
+    at = 0;
+  }
+  len = len;
+  st, at, _ = _add_m_updstate(st, at, buf, len);
+
+  return st, at;
 }
 
 #[safety =
-   { requires = is_arr_init(st,0,208) && is_mem_init((64u) buf, len) && len <= 0xFFFFFFFFFFFFFF00
-   , ensures = is_arr_init(st,0,208) }
+   { requires = is_arr_init(st,0,200) && 0 < r8 && r8 <= 200 && 0 <= at && at < 200
+   , ensures = is_arr_init(st,0,200) }
  ]
-export fn squeeze_m_updstate
-( reg mut ptr keccak_updstate st
-, reg ui64 buf
-, reg ui64 len
-) -> reg ptr keccak_updstate /* st */
+fn _finish_state
+( reg mut ptr keccak_state st
+, reg ui64 r8  // 0 < r8 < 200; r8 |% 8
+, reg ui64 at  // 0 <= at < r8
+, reg u8 trailb
+) -> reg ptr keccak_state /* st */
 {
-  st = st;
-  buf = buf;
-  st = _squeeze_m_updstate(st, buf, len);
+  st.[:u8 at] ^= trailb;
+  st.[:u8 r8-1] ^= 0x80;
+
   return st;
 }

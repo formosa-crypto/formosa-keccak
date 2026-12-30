@@ -10,21 +10,21 @@ WArray3 WArray32 WArray40 WArray160 WArray192 WArray200 WArray208 WArray224
 WArray800 WArray808 WArray999.
 
 abbrev rOL8 =
-((Array1.of_list witness)
+((Array1.of_list witness<:W256.t>)
 [(W256.of_int
  13620818001941277694121380808605999856886653716761013959207994299728839901191
  )]
 ).
 
 abbrev rOL56 =
-((Array1.of_list witness)
+((Array1.of_list witness<:W256.t>)
 [(W256.of_int
  10910488462195273559651782724632284871561478246514020268633800075540923875841
  )]
 ).
 
 abbrev kECCAK_RHOTATES_RIGHT =
-((Array6.of_list witness)
+((Array6.of_list witness<:W256.t>)
 [(W256.of_int 144373339913893657577751063007562604548177214458152943091773);
 (W256.of_int 232252764209307188274174373867837442080505530800860351692863);
 (W256.of_int 156927543384667019098616994515559168111335794127330162507795);
@@ -33,7 +33,7 @@ abbrev kECCAK_RHOTATES_RIGHT =
 (W256.of_int 313855086769334038206421612937983674734430261968315659321364)]).
 
 abbrev kECCAK_RHOTATES_LEFT =
-((Array6.of_list witness)
+((Array6.of_list witness<:W256.t>)
 [(W256.of_int 257361171150853911329517531560668107745210100483895842570243);
 (W256.of_int 169481746855440380633094220700393270212881784141188433969153);
 (W256.of_int 244806967680080549808651600052671544182051520814718623154221);
@@ -42,7 +42,7 @@ abbrev kECCAK_RHOTATES_LEFT =
 (W256.of_int 87879424295413530700846981630247037558957052973733126340652)]).
 
 abbrev kECCAK1600_RC =
-((Array24.of_list witness)
+((Array24.of_list witness<:W64.t>)
 [(W64.of_int 1); (W64.of_int 32898); (W64.of_int (-9223372036854742902));
 (W64.of_int (-9223372034707259392)); (W64.of_int 32907);
 (W64.of_int 2147483649); (W64.of_int (-9223372034707259263));
@@ -149,10 +149,10 @@ module M = {
     return t;
   }
   proc __rol_u64_ref (x:W64.t, i:int) : W64.t = {
+    var oF:bool;
+    var cF:bool;
     var t:W64.t;
     var hAS_BMI2:bool;
-    var  _0:bool;
-    var  _1:bool;
     hAS_BMI2 <@ __HAS_FEATURE (2, ((1 + 2) + 4));
     if (hAS_BMI2) {
       if ((i <> 0)) {
@@ -162,7 +162,7 @@ module M = {
       }
     } else {
       if ((i <> 0)) {
-        ( _0,  _1, t) <- (ROL_64 x (W8.of_int i));
+        (oF, cF, t) <- (ROL_64 x (W8.of_int i));
       } else {
         t <- x;
       }
@@ -191,9 +191,9 @@ module M = {
     return c;
   }
   proc __theta_rol_ref (c:W64.t Array5.t) : W64.t Array5.t = {
-    var aux:W64.t;
     var d:W64.t Array5.t;
     var x:int;
+    var aux:W64.t;
     d <- witness;
     x <- 0;
     while ((x < 5)) {
@@ -206,12 +206,12 @@ module M = {
     return d;
   }
   proc __rol_sum_ref (a:W64.t Array25.t, d:W64.t Array5.t, y:int) : W64.t Array5.t = {
-    var aux:W64.t;
     var b:W64.t Array5.t;
     var x:int;
     var x_:int;
     var y_:int;
     var r:int;
+    var aux:W64.t;
     b <- witness;
     x <- 0;
     while ((x < 5)) {
@@ -315,6 +315,8 @@ module M = {
   }
   proc __pround_basic_inlined (e:W64.t Array25.t, a:W64.t Array25.t) : 
   W64.t Array25.t = {
+    var oF:bool;
+    var cF:bool;
     var c679:W64.t Array5.t;
     var x682:W64.t;
     var t684:W64.t;
@@ -492,64 +494,6 @@ module M = {
     var t988:W64.t;
     var t989:W64.t;
     var t990:W64.t;
-    var  _0:bool;
-    var  _1:bool;
-    var  _2:bool;
-    var  _3:bool;
-    var  _4:bool;
-    var  _5:bool;
-    var  _6:bool;
-    var  _7:bool;
-    var  _8:bool;
-    var  _9:bool;
-    var  _10:bool;
-    var  _11:bool;
-    var  _12:bool;
-    var  _13:bool;
-    var  _14:bool;
-    var  _15:bool;
-    var  _16:bool;
-    var  _17:bool;
-    var  _18:bool;
-    var  _19:bool;
-    var  _20:bool;
-    var  _21:bool;
-    var  _22:bool;
-    var  _23:bool;
-    var  _24:bool;
-    var  _25:bool;
-    var  _26:bool;
-    var  _27:bool;
-    var  _28:bool;
-    var  _29:bool;
-    var  _30:bool;
-    var  _31:bool;
-    var  _32:bool;
-    var  _33:bool;
-    var  _34:bool;
-    var  _35:bool;
-    var  _36:bool;
-    var  _37:bool;
-    var  _38:bool;
-    var  _39:bool;
-    var  _40:bool;
-    var  _41:bool;
-    var  _42:bool;
-    var  _43:bool;
-    var  _44:bool;
-    var  _45:bool;
-    var  _46:bool;
-    var  _47:bool;
-    var  _48:bool;
-    var  _49:bool;
-    var  _50:bool;
-    var  _51:bool;
-    var  _52:bool;
-    var  _53:bool;
-    var  _54:bool;
-    var  _55:bool;
-    var  _56:bool;
-    var  _57:bool;
     c679 <- witness;
     d762 <- witness;
     c679.[0] <- a.[0];
@@ -578,39 +522,39 @@ module M = {
     c679.[3] <- (c679.[3] `^` a.[23]);
     c679.[4] <- (c679.[4] `^` a.[24]);
     x682 <- c679.[1];
-    ( _0,  _1, t684) <- (ROL_64 x682 (W8.of_int 1));
+    (oF, cF, t684) <- (ROL_64 x682 (W8.of_int 1));
     t685 <- (t684 `^` c679.[4]);
     d762.[0] <- t685;
     x687 <- c679.[2];
-    ( _2,  _3, t689) <- (ROL_64 x687 (W8.of_int 1));
+    (oF, cF, t689) <- (ROL_64 x687 (W8.of_int 1));
     t690 <- (t689 `^` c679.[0]);
     d762.[1] <- t690;
     x692 <- c679.[3];
-    ( _4,  _5, t694) <- (ROL_64 x692 (W8.of_int 1));
+    (oF, cF, t694) <- (ROL_64 x692 (W8.of_int 1));
     t695 <- (t694 `^` c679.[1]);
     d762.[2] <- t695;
     x697 <- c679.[4];
-    ( _6,  _7, t699) <- (ROL_64 x697 (W8.of_int 1));
+    (oF, cF, t699) <- (ROL_64 x697 (W8.of_int 1));
     t700 <- (t699 `^` c679.[2]);
     d762.[3] <- t700;
     x702 <- c679.[0];
-    ( _8,  _9, t704) <- (ROL_64 x702 (W8.of_int 1));
+    (oF, cF, t704) <- (ROL_64 x702 (W8.of_int 1));
     t705 <- (t704 `^` c679.[3]);
     d762.[4] <- t705;
     t708 <- a.[0];
     b0712 <- (t708 `^` d762.[0]);
     t715 <- a.[6];
     x717 <- (t715 `^` d762.[1]);
-    ( _10,  _11, b1720) <- (ROL_64 x717 (W8.of_int 44));
+    (oF, cF, b1720) <- (ROL_64 x717 (W8.of_int 44));
     t723 <- a.[12];
     x725 <- (t723 `^` d762.[2]);
-    ( _12,  _13, b2728) <- (ROL_64 x725 (W8.of_int 43));
+    (oF, cF, b2728) <- (ROL_64 x725 (W8.of_int 43));
     t731 <- a.[18];
     x733 <- (t731 `^` d762.[3]);
-    ( _14,  _15, b3736) <- (ROL_64 x733 (W8.of_int 21));
+    (oF, cF, b3736) <- (ROL_64 x733 (W8.of_int 21));
     t739 <- a.[24];
     x741 <- (t739 `^` d762.[4]);
-    ( _16,  _17, b4744) <- (ROL_64 x741 (W8.of_int 14));
+    (oF, cF, b4744) <- (ROL_64 x741 (W8.of_int 14));
     t745 <- b1720;
     t746 <- (t745 `|` b2728);
     t747 <- (t746 `^` b0712);
@@ -634,19 +578,19 @@ module M = {
     e.[4] <- t760;
     t763 <- a.[3];
     x765 <- (t763 `^` d762.[3]);
-    ( _18,  _19, t767) <- (ROL_64 x765 (W8.of_int 28));
+    (oF, cF, t767) <- (ROL_64 x765 (W8.of_int 28));
     t771 <- a.[9];
     x773 <- (t771 `^` d762.[4]);
-    ( _20,  _21, b1776) <- (ROL_64 x773 (W8.of_int 20));
+    (oF, cF, b1776) <- (ROL_64 x773 (W8.of_int 20));
     t779 <- a.[10];
     x781 <- (t779 `^` d762.[0]);
-    ( _22,  _23, b2784) <- (ROL_64 x781 (W8.of_int 3));
+    (oF, cF, b2784) <- (ROL_64 x781 (W8.of_int 3));
     t787 <- a.[16];
     x789 <- (t787 `^` d762.[1]);
-    ( _24,  _25, b3792) <- (ROL_64 x789 (W8.of_int 45));
+    (oF, cF, b3792) <- (ROL_64 x789 (W8.of_int 45));
     t795 <- a.[22];
     x797 <- (t795 `^` d762.[2]);
-    ( _26,  _27, b4800) <- (ROL_64 x797 (W8.of_int 61));
+    (oF, cF, b4800) <- (ROL_64 x797 (W8.of_int 61));
     t801 <- b1776;
     t802 <- (t801 `|` b2784);
     t803 <- (t802 `^` t767);
@@ -670,19 +614,19 @@ module M = {
     e.[9] <- t816;
     t819 <- a.[1];
     x821 <- (t819 `^` d762.[1]);
-    ( _28,  _29, b0824) <- (ROL_64 x821 (W8.of_int 1));
+    (oF, cF, b0824) <- (ROL_64 x821 (W8.of_int 1));
     t827 <- a.[7];
     x829 <- (t827 `^` d762.[2]);
-    ( _30,  _31, b1832) <- (ROL_64 x829 (W8.of_int 6));
+    (oF, cF, b1832) <- (ROL_64 x829 (W8.of_int 6));
     t835 <- a.[13];
     x837 <- (t835 `^` d762.[3]);
-    ( _32,  _33, b2840) <- (ROL_64 x837 (W8.of_int 25));
+    (oF, cF, b2840) <- (ROL_64 x837 (W8.of_int 25));
     t843 <- a.[19];
     x845 <- (t843 `^` d762.[4]);
-    ( _34,  _35, b3848) <- (ROL_64 x845 (W8.of_int 8));
+    (oF, cF, b3848) <- (ROL_64 x845 (W8.of_int 8));
     t851 <- a.[20];
     x853 <- (t851 `^` d762.[0]);
-    ( _36,  _37, b4856) <- (ROL_64 x853 (W8.of_int 18));
+    (oF, cF, b4856) <- (ROL_64 x853 (W8.of_int 18));
     t857 <- b1832;
     t858 <- (t857 `|` b2840);
     t859 <- (t858 `^` b0824);
@@ -708,19 +652,19 @@ module M = {
     e.[14] <- t874;
     t877 <- a.[4];
     x879 <- (t877 `^` d762.[4]);
-    ( _38,  _39, b0882) <- (ROL_64 x879 (W8.of_int 27));
+    (oF, cF, b0882) <- (ROL_64 x879 (W8.of_int 27));
     t885 <- a.[5];
     x887 <- (t885 `^` d762.[0]);
-    ( _40,  _41, b1890) <- (ROL_64 x887 (W8.of_int 36));
+    (oF, cF, b1890) <- (ROL_64 x887 (W8.of_int 36));
     t893 <- a.[11];
     x895 <- (t893 `^` d762.[1]);
-    ( _42,  _43, b2898) <- (ROL_64 x895 (W8.of_int 10));
+    (oF, cF, b2898) <- (ROL_64 x895 (W8.of_int 10));
     t901 <- a.[17];
     x903 <- (t901 `^` d762.[2]);
-    ( _44,  _45, b3906) <- (ROL_64 x903 (W8.of_int 15));
+    (oF, cF, b3906) <- (ROL_64 x903 (W8.of_int 15));
     t909 <- a.[23];
     x911 <- (t909 `^` d762.[3]);
-    ( _46,  _47, b4914) <- (ROL_64 x911 (W8.of_int 56));
+    (oF, cF, b4914) <- (ROL_64 x911 (W8.of_int 56));
     t915 <- b1890;
     t916 <- (t915 `&` b2898);
     t917 <- (t916 `^` b0882);
@@ -746,19 +690,19 @@ module M = {
     e.[19] <- t932;
     t935 <- a.[2];
     x937 <- (t935 `^` d762.[2]);
-    ( _48,  _49, b0940) <- (ROL_64 x937 (W8.of_int 62));
+    (oF, cF, b0940) <- (ROL_64 x937 (W8.of_int 62));
     t943 <- a.[8];
     x945 <- (t943 `^` d762.[3]);
-    ( _50,  _51, b1948) <- (ROL_64 x945 (W8.of_int 55));
+    (oF, cF, b1948) <- (ROL_64 x945 (W8.of_int 55));
     t951 <- a.[14];
     x953 <- (t951 `^` d762.[4]);
-    ( _52,  _53, b2956) <- (ROL_64 x953 (W8.of_int 39));
+    (oF, cF, b2956) <- (ROL_64 x953 (W8.of_int 39));
     t959 <- a.[15];
     x961 <- (t959 `^` d762.[0]);
-    ( _54,  _55, b3964) <- (ROL_64 x961 (W8.of_int 41));
+    (oF, cF, b3964) <- (ROL_64 x961 (W8.of_int 41));
     t967 <- a.[21];
     x969 <- (t967 `^` d762.[1]);
-    ( _56,  _57, b4972) <- (ROL_64 x969 (W8.of_int 2));
+    (oF, cF, b4972) <- (ROL_64 x969 (W8.of_int 2));
     t973 <- b1948;
     t974 <- (invw t973);
     t975 <- (t974 `&` b2956);
@@ -2163,15 +2107,21 @@ module M = {
   }
   proc __stavx2_unpack (st:W64.t Array25.t, state:W256.t Array7.t) : 
   W64.t Array25.t = {
-    var t128_0:W128.t;
     var t256_0:W256.t;
     var t256_1:W256.t;
     var t256_2:W256.t;
     var t256_3:W256.t;
-    var t128_1:W128.t;
     var t256_4:W256.t;
-    t128_0 <- (truncateu128 state.[0]);
-    st.[0] <- (VMOVLPD t128_0);
+    st <-
+    (Array25.init
+    (WArray200.get64
+    (WArray200.set128_direct (WArray200.init64 (fun i => st.[i])) (0 * 8)
+    (truncateu128 state.[0]))));
+    st <-
+    (Array25.init
+    (WArray200.get64
+    (WArray200.set256_direct (WArray200.init64 (fun i => st.[i])) (3 * 8)
+    state.[2])));
     st <-
     (Array25.init
     (WArray200.get64
@@ -2237,8 +2187,6 @@ module M = {
     ((2 ^ 1) *
     ((1 %% (2 ^ 1)) + ((2 ^ 1) * ((1 %% (2 ^ 1)) + ((2 ^ 1) * 1))))))))))))))
     ));
-    t128_1 <- (VEXTRACTI128 state.[2] (W8.of_int 1));
-    st.[5] <- (VMOVLPD t128_1);
     t256_4 <-
     (VPBLEND_8u32 t256_0 t256_3
     (W8.of_int
@@ -2259,8 +2207,16 @@ module M = {
     (WArray200.get64
     (WArray200.set256_direct (WArray200.init64 (fun i => st.[i])) (6 * 8)
     t256_4)));
-    t128_0 <- (truncateu128 state.[2]);
-    st.[10] <- (VMOVLPD t128_0);
+    st <-
+    (Array25.init
+    (WArray200.get64
+    (WArray200.set128_direct (WArray200.init64 (fun i => st.[i])) (10 * 8)
+    (truncateu128 state.[2]))));
+    st <-
+    (Array25.init
+    (WArray200.get64
+    (WArray200.set256_direct (WArray200.init64 (fun i => st.[i])) (12 * 8)
+    state.[2])));
     t256_4 <-
     (VPBLEND_8u32 t256_3 t256_1
     (W8.of_int
@@ -2281,7 +2237,11 @@ module M = {
     (WArray200.get64
     (WArray200.set256_direct (WArray200.init64 (fun i => st.[i])) (11 * 8)
     t256_4)));
-    st.[15] <- (VMOVHPD t128_1);
+    st <-
+    (Array25.init
+    (WArray200.get64
+    (WArray200.set128_direct (WArray200.init64 (fun i => st.[i])) (19 * 8)
+    (truncateu128 state.[2]))));
     t256_4 <-
     (VPBLEND_8u32 t256_2 t256_0
     (W8.of_int
@@ -2302,7 +2262,6 @@ module M = {
     (WArray200.get64
     (WArray200.set256_direct (WArray200.init64 (fun i => st.[i])) (16 * 8)
     t256_4)));
-    st.[20] <- (VMOVHPD t128_0);
     t256_4 <-
     (VPBLEND_8u32 t256_1 t256_2
     (W8.of_int
@@ -2604,14 +2563,13 @@ module M = {
         lEN <- (lEN - 16);
       } else {
         if ((8 <= lEN)) {
-          Glob.mem <- (storeW64 Glob.mem buf (MOVV_64 (truncateu64 w)));
+          Glob.mem <- (storeW64 Glob.mem buf (VPEXTR_64 w (W8.of_int 0)));
           buf <- (buf + 8);
           lEN <- (lEN - 8);
-          w <- (VPUNPCKH_2u64 w w);
+          t64 <- (VPEXTR_64 w (W8.of_int 1));
         } else {
-          
+          t64 <- (VPEXTR_64 w (W8.of_int 0));
         }
-        t64 <- (MOVV_64 (truncateu64 w));
         (buf, lEN) <@ __m_ilen_write_upto8 (buf, lEN, t64);
       }
     } else {
@@ -2644,27 +2602,19 @@ module M = {
     return (buf, lEN);
   }
   proc __m_rlen_read_upto8 (buf:int, len:int) : int * W64.t = {
+    var oF:bool;
+    var sF:bool;
+    var pF:bool;
+    var cF:bool;
     var w:W64.t;
     var zf:bool;
     var sh:W8.t;
     var x:W64.t;
-    var  _0:bool;
-    var  _1:bool;
-    var  _2:bool;
-    var  _3:bool;
-    var  _4:bool;
-    var  _5:bool;
-    var  _6:bool;
-    var  _7:bool;
-    var  _8:bool;
-    var  _9:bool;
-    var  _10:bool;
-    var  _11:bool;
     if ((8 <= len)) {
       w <- (loadW64 Glob.mem buf);
       buf <- (buf + 8);
     } else {
-      ( _0,  _1,  _2,  _3, zf) <- (TEST_64 (W64.of_int len) (W64.of_int 4));
+      (oF, cF, sF, pF, zf) <- (TEST_64 (W64.of_int len) (W64.of_int 4));
       if ((! zf)) {
         w <- (zeroextu64 (loadW32 Glob.mem buf));
         buf <- (buf + 4);
@@ -2673,7 +2623,7 @@ module M = {
         w <- (W64.of_int 0);
         sh <- (W8.of_int 0);
       }
-      ( _4,  _5,  _6,  _7, zf) <- (TEST_64 (W64.of_int len) (W64.of_int 2));
+      (oF, cF, sF, pF, zf) <- (TEST_64 (W64.of_int len) (W64.of_int 2));
       if ((! zf)) {
         x <- (zeroextu64 (loadW16 Glob.mem buf));
         x <- (x `<<` (sh `&` (W8.of_int 63)));
@@ -2683,8 +2633,7 @@ module M = {
       } else {
         
       }
-      ( _8,  _9,  _10,  _11, zf) <-
-      (TEST_64 (W64.of_int len) (W64.of_int 1));
+      (oF, cF, sF, pF, zf) <- (TEST_64 (W64.of_int len) (W64.of_int 1));
       if ((! zf)) {
         x <- (zeroextu64 (loadW8 Glob.mem buf));
         x <- (x `<<` (sh `&` (W8.of_int 63)));
@@ -2697,24 +2646,16 @@ module M = {
     return (buf, w);
   }
   proc __m_rlen_write_upto8 (buf:int, data:W64.t, len:int) : int = {
+    var oF:bool;
+    var sF:bool;
+    var pF:bool;
+    var cF:bool;
     var zf:bool;
-    var  _0:bool;
-    var  _1:bool;
-    var  _2:bool;
-    var  _3:bool;
-    var  _4:bool;
-    var  _5:bool;
-    var  _6:bool;
-    var  _7:bool;
-    var  _8:bool;
-    var  _9:bool;
-    var  _10:bool;
-    var  _11:bool;
     if ((8 <= len)) {
       Glob.mem <- (storeW64 Glob.mem buf data);
       buf <- (buf + 8);
     } else {
-      ( _0,  _1,  _2,  _3, zf) <- (TEST_64 (W64.of_int len) (W64.of_int 4));
+      (oF, cF, sF, pF, zf) <- (TEST_64 (W64.of_int len) (W64.of_int 4));
       if ((! zf)) {
         Glob.mem <- (storeW32 Glob.mem buf (truncateu32 data));
         buf <- (buf + 4);
@@ -2722,7 +2663,7 @@ module M = {
       } else {
         
       }
-      ( _4,  _5,  _6,  _7, zf) <- (TEST_64 (W64.of_int len) (W64.of_int 2));
+      (oF, cF, sF, pF, zf) <- (TEST_64 (W64.of_int len) (W64.of_int 2));
       if ((! zf)) {
         Glob.mem <- (storeW16 Glob.mem buf (truncateu16 data));
         buf <- (buf + 2);
@@ -2730,8 +2671,7 @@ module M = {
       } else {
         
       }
-      ( _8,  _9,  _10,  _11, zf) <-
-      (TEST_64 (W64.of_int len) (W64.of_int 1));
+      (oF, cF, sF, pF, zf) <- (TEST_64 (W64.of_int len) (W64.of_int 1));
       if ((! zf)) {
         Glob.mem <- (storeW8 Glob.mem buf (truncateu8 data));
         buf <- (buf + 1);
@@ -2743,7 +2683,6 @@ module M = {
   }
   proc __addstate_m (st:W64.t Array25.t, aT:int, buf:int, _LEN:int,
                      _TRAILB:int) : W64.t Array25.t * int * int = {
-    var inc:int;
     var hAS_AVX2:bool;
     var aT8:int;
     var w:W64.t;
@@ -2766,9 +2705,8 @@ module M = {
       
     }
     if (hAS_AVX2) {
-      inc <- (_LEN %/ 32);
       i <- 0;
-      while ((i < inc)) {
+      while ((i < (_LEN %/ 32))) {
         t256 <- (loadW256 Glob.mem buf);
         buf <- (buf + 32);
         t256 <-
@@ -2846,10 +2784,10 @@ module M = {
                    _TRAILB:int, _RATE8:int) : W64.t Array25.t * int * int = {
     var iTERS:int;
     var i:int;
-    var  _0:int;
-    var  _1:int;
+    var  __:int;
+    var  ___0:int;
     if ((_RATE8 <= (aT + _LEN))) {
-      (st,  _0, buf) <@ __addstate_m (st, aT, buf, (_RATE8 - aT), 0);
+      (st,  __, buf) <@ __addstate_m (st, aT, buf, (_RATE8 - aT), 0);
       _LEN <- (_LEN - (_RATE8 - aT));
       aT <- 0;
       (* Erased call to spill *)
@@ -2858,7 +2796,7 @@ module M = {
       iTERS <- (_LEN %/ _RATE8);
       i <- 0;
       while ((i < iTERS)) {
-        (st,  _1, buf) <@ __addstate_m (st, 0, buf, _RATE8, 0);
+        (st,  ___0, buf) <@ __addstate_m (st, 0, buf, _RATE8, 0);
         (* Erased call to spill *)
         st <@ _keccakf1600 (st);
         (* Erased call to unspill *)
@@ -2877,19 +2815,17 @@ module M = {
     return (st, aT, buf);
   }
   proc __dumpstate_m (buf:int, _LEN:int, st:W64.t Array25.t) : int = {
-    var inc:int;
     var hAS_AVX2:bool;
     var t:W64.t;
     var j:int;
     var t256:W256.t;
     var t128:W128.t;
     var i:int;
-    var  _0:int;
+    var  __:int;
     hAS_AVX2 <@ __HAS_FEATURE (4, ((1 + 2) + 4));
     if (hAS_AVX2) {
-      inc <- (_LEN %/ 32);
       j <- 0;
-      while ((j < inc)) {
+      while ((j < (_LEN %/ 32))) {
         t256 <-
         (get256_direct (WArray200.init64 (fun i_0 => st.[i_0])) (32 * j));
         Glob.mem <- (storeW256 Glob.mem buf t256);
@@ -2925,7 +2861,7 @@ module M = {
     }
     if ((0 < (_LEN %% 8))) {
       t <- st.[(_LEN %/ 8)];
-      (buf,  _0) <@ __m_ilen_write_upto8 (buf, (_LEN %% 8), t);
+      (buf,  __) <@ __m_ilen_write_upto8 (buf, (_LEN %% 8), t);
     } else {
       
     }
@@ -3001,7 +2937,10 @@ module M = {
     var trailb:W8.t;
     var r8:int;
     var at:int;
+    var  __:W64.t;
     ststatus <- st.[25];
+    (* declassify ststatus *)
+     __ <- (init_msf);
     (trailb, r8, at) <@ _ststatus_data (ststatus);
     st <-
     (Array26.init
@@ -3020,34 +2959,6 @@ module M = {
     (WArray208.set32_direct (WArray208.init64 (fun i => st.[i])) (8 * 25)
     ((get32_direct (WArray208.init64 (fun i => st.[i])) (8 * 25)) `&`
     (W32.of_int 4278255360)))));
-    return st;
-  }
-  proc ststatus_updstate (status:W8.t Array3.t, st:W64.t Array26.t) : 
-  W8.t Array3.t = {
-    var ststatus:W64.t;
-    var r8:int;
-    var at:int;
-    var  _0:W8.t;
-    ststatus <- st.[25];
-    ( _0, r8, at) <@ _ststatus_data (ststatus);
-    status.[0] <- (truncateu8 (W64.of_int r8));
-    status.[1] <- (truncateu8 (W64.of_int at));
-    status.[2] <-
-    (get8_direct (WArray208.init64 (fun i => st.[i])) ((8 * 25) + 2));
-    return status;
-  }
-  proc init_updstate (st:W64.t Array26.t, r64:int, trailb:W8.t) : W64.t Array26.t = {
-    
-    st <- st;
-    r64 <- r64;
-    trailb <- trailb;
-    st <@ _init_updstate (st, r64, trailb);
-    return st;
-  }
-  proc finish_updstate (st:W64.t Array26.t) : W64.t Array26.t = {
-    
-    st <- st;
-    st <@ _finish_updstate (st);
     return st;
   }
   proc _add_m_updstate (st:W64.t Array25.t, at:int, buf:int, upto:int) : 
@@ -3169,29 +3080,40 @@ module M = {
     return (st, at, buf);
   }
   proc _absorb_m_updstate (st:W64.t Array26.t, buf:int, len:int) : W64.t Array26.t = {
+    var kECCAK_F:int;
+    var sPILL:bool;
     var ststatus:W64.t;
     var stk:W64.t Array25.t;
     var r8:int;
     var at:int;
-    var  _0:W8.t;
-    var  _1:int;
+    var  __:W64.t;
+    var  ___0:W8.t;
+    var  ___1:int;
     stk <- witness;
+    kECCAK_F <@ __KECCAK_F ((2 + 512));
+    sPILL <- (kECCAK_F <> 3);
     ststatus <- st.[25];
-    ( _0, r8, at) <@ _ststatus_data (ststatus);
+    (* declassify ststatus *)
+     __ <- (init_msf);
+    ( ___0, r8, at) <@ _ststatus_data (ststatus);
     stk <- (Array25.init (fun i => st.[(0 + i)]));
     (* Erased call to spill *)
     len <- (len + at);
     while ((r8 <= len)) {
       (stk, at, buf) <@ _add_m_updstate (stk, at, buf, r8);
-      (* Erased call to spill *)
-      stk <@ _keccakf1600 (stk);
-      (* Erased call to unspill *)
+      if (sPILL) {
+        (* Erased call to spill *)
+        stk <@ _keccakf1600 (stk);
+        (* Erased call to unspill *)
+      } else {
+        stk <@ _keccakf1600 (stk);
+      }
       len <- (len - r8);
       at <- 0;
     }
     len <- len;
     (* Erased call to unspill *)
-    (stk, at,  _1) <@ _add_m_updstate (stk, at, buf, len);
+    (stk, at,  ___1) <@ _add_m_updstate (stk, at, buf, len);
     st <-
     (Array26.init
     (fun i => (if (0 <= i < (0 + 25)) then stk.[(i - 0)] else st.[i])));
@@ -3291,20 +3213,31 @@ module M = {
     return (buf, at);
   }
   proc _squeeze_m_updstate (st:W64.t Array26.t, buf:int, len:int) : W64.t Array26.t = {
+    var kECCAK_F:int;
+    var sPILL:bool;
     var ststatus:W64.t;
     var stk:W64.t Array25.t;
     var r8:int;
     var at:int;
-    var  _0:W8.t;
+    var  __:W64.t;
+    var  ___0:W8.t;
     stk <- witness;
+    kECCAK_F <@ __KECCAK_F ((2 + 512));
+    sPILL <- (kECCAK_F <> 3);
     ststatus <- st.[25];
-    ( _0, r8, at) <@ _ststatus_data (ststatus);
+    (* declassify ststatus *)
+     __ <- (init_msf);
+    ( ___0, r8, at) <@ _ststatus_data (ststatus);
     stk <- (Array25.init (fun i => st.[(0 + i)]));
     (* Erased call to spill *)
     if ((at = 0)) {
-      (* Erased call to spill *)
-      stk <@ _keccakf1600 (stk);
-      (* Erased call to unspill *)
+      if (sPILL) {
+        (* Erased call to spill *)
+        stk <@ _keccakf1600 (stk);
+        (* Erased call to unspill *)
+      } else {
+        stk <@ _keccakf1600 (stk);
+      }
       at <- 0;
     } else {
       
@@ -3312,9 +3245,13 @@ module M = {
     len <- (len + at);
     while ((r8 < len)) {
       (buf, at) <@ _dump_m_updstate (buf, stk, at, r8);
-      (* Erased call to spill *)
-      stk <@ _keccakf1600 (stk);
-      (* Erased call to unspill *)
+      if (sPILL) {
+        (* Erased call to spill *)
+        stk <@ _keccakf1600 (stk);
+        (* Erased call to unspill *)
+      } else {
+        stk <@ _keccakf1600 (stk);
+      }
       len <- (len - r8);
       at <- 0;
     }
@@ -3329,6 +3266,74 @@ module M = {
     (WArray208.get64
     (WArray208.set8_direct (WArray208.init64 (fun i => st.[i])) (8 * 25)
     (truncateu8 (W64.of_int at)))));
+    return st;
+  }
+  proc _absorb_m_state (st:W64.t Array25.t, r8:int, at:int, buf:int, len:int) : 
+  W64.t Array25.t * int = {
+    var kECCAK_F:int;
+    var sPILL:bool;
+    var  __:int;
+    kECCAK_F <@ __KECCAK_F ((2 + 512));
+    sPILL <- (kECCAK_F <> 3);
+    len <- (len + at);
+    while ((r8 <= len)) {
+      (st, at, buf) <@ _add_m_updstate (st, at, buf, r8);
+      if (sPILL) {
+        (* Erased call to spill *)
+        st <@ _keccakf1600 (st);
+        (* Erased call to unspill *)
+      } else {
+        st <@ _keccakf1600 (st);
+      }
+      len <- (len - r8);
+      at <- 0;
+    }
+    len <- len;
+    (st, at,  __) <@ _add_m_updstate (st, at, buf, len);
+    return (st, at);
+  }
+  proc _finish_state (st:W64.t Array25.t, r8:int, at:int, trailb:W8.t) : 
+  W64.t Array25.t = {
+    
+    st <-
+    (Array25.init
+    (WArray200.get64
+    (WArray200.set8_direct (WArray200.init64 (fun i => st.[i])) at
+    ((get8_direct (WArray200.init64 (fun i => st.[i])) at) `^` trailb))));
+    st <-
+    (Array25.init
+    (WArray200.get64
+    (WArray200.set8_direct (WArray200.init64 (fun i => st.[i])) (r8 - 1)
+    ((get8_direct (WArray200.init64 (fun i => st.[i])) (r8 - 1)) `^`
+    (W8.of_int 128)))));
+    return st;
+  }
+  proc ststatus_updstate (status:W8.t Array3.t, st:W64.t Array26.t) : 
+  W8.t Array3.t = {
+    var ststatus:W64.t;
+    var r8:int;
+    var at:int;
+    var  __:W8.t;
+    ststatus <- st.[25];
+    ( __, r8, at) <@ _ststatus_data (ststatus);
+    status.[0] <- (truncateu8 (W64.of_int r8));
+    status.[1] <- (truncateu8 (W64.of_int at));
+    status.[2] <-
+    (get8_direct (WArray208.init64 (fun i => st.[i])) ((8 * 25) + 2));
+    return status;
+  }
+  proc init_updstate (st:W64.t Array26.t, r64:int, trailb:W8.t) : W64.t Array26.t = {
+    
+    st <- st;
+    r64 <- r64;
+    trailb <- trailb;
+    st <@ _init_updstate (st, r64, trailb);
+    return st;
+  }
+  proc finish_updstate (st:W64.t Array26.t) : W64.t Array26.t = {
+    
+    st <- st;
+    st <@ _finish_updstate (st);
     return st;
   }
   proc absorb_m_updstate (st:W64.t Array26.t, buf:int, len:int) : W64.t Array26.t = {
@@ -3847,18 +3852,18 @@ module M = {
                         _TRAILB:int, _RATE8:int) : W256.t Array7.t * int = {
     var iTERS:int;
     var i:int;
-    var  _0:int;
-    var  _1:int;
-    var  _2:int;
+    var  __:int;
+    var  ___0:int;
+    var  ___1:int;
     if ((_RATE8 <= (aT + _LEN))) {
-      (st,  _0, buf) <@ __addstate_m_avx2 (st, aT, buf, (_RATE8 - aT), 0);
+      (st,  __, buf) <@ __addstate_m_avx2 (st, aT, buf, (_RATE8 - aT), 0);
       _LEN <- (_LEN - (_RATE8 - aT));
       aT <- 0;
       st <@ _keccakf1600_avx2 (st);
       iTERS <- (_LEN %/ _RATE8);
       i <- 0;
       while ((i < iTERS)) {
-        (st,  _1, buf) <@ __addstate_m_avx2 (st, 0, buf, _RATE8, 0);
+        (st,  ___0, buf) <@ __addstate_m_avx2 (st, 0, buf, _RATE8, 0);
         st <@ _keccakf1600_avx2 (st);
         i <- (i + 1);
       }
@@ -3866,7 +3871,7 @@ module M = {
     } else {
       
     }
-    (st, aT,  _2) <@ __addstate_m_avx2 (st, aT, buf, _LEN, _TRAILB);
+    (st, aT,  ___1) <@ __addstate_m_avx2 (st, aT, buf, _LEN, _TRAILB);
     if ((_TRAILB <> 0)) {
       st <@ __addratebit_avx2 (st, _RATE8);
     } else {
@@ -3883,9 +3888,9 @@ module M = {
     var t256_2:W256.t;
     var t256_3:W256.t;
     var t256_4:W256.t;
-    var  _0:int;
+    var  __:int;
     if ((8 <= _LEN)) {
-      (buf,  _0) <@ __m_ilen_write_upto32 (buf, 8, st.[0]);
+      (buf,  __) <@ __m_ilen_write_upto32 (buf, 8, st.[0]);
       _LEN <- (_LEN - 8);
     } else {
       (buf, _LEN) <@ __m_ilen_write_upto32 (buf, _LEN, st.[0]);
@@ -3894,9 +3899,8 @@ module M = {
     if ((0 < _LEN)) {
       t128_1 <- (VEXTRACTI128 st.[2] (W8.of_int 1));
       t128_0 <- (truncateu128 st.[2]);
-      t <- (MOVV_64 (truncateu64 t128_1));
+      t <- (VPEXTR_64 t128_1 (W8.of_int 0));
       (buf, _LEN) <@ __m_ilen_write_upto8 (buf, _LEN, t);
-      t128_1 <- (VPUNPCKH_2u64 t128_1 t128_1);
       if ((0 < _LEN)) {
         t256_0 <-
         (VPBLEND_8u32 st.[3] st.[4]
@@ -3975,9 +3979,8 @@ module M = {
         ));
         (buf, _LEN) <@ __m_ilen_write_upto32 (buf, _LEN, t256_4);
         if ((0 < _LEN)) {
-          t <- (MOVV_64 (truncateu64 t128_0));
+          t <- (VPEXTR_64 t128_0 (W8.of_int 0));
           (buf, _LEN) <@ __m_ilen_write_upto8 (buf, _LEN, t);
-          t128_0 <- (VPUNPCKH_2u64 t128_0 t128_0);
         } else {
           
         }
@@ -4002,7 +4005,7 @@ module M = {
           
         }
         if ((0 < _LEN)) {
-          t <- (MOVV_64 (truncateu64 t128_1));
+          t <- (VPEXTR_64 t128_1 (W8.of_int 1));
           (buf, _LEN) <@ __m_ilen_write_upto8 (buf, _LEN, t);
         } else {
           
@@ -4028,7 +4031,7 @@ module M = {
           
         }
         if ((0 < _LEN)) {
-          t <- (MOVV_64 (truncateu64 t128_0));
+          t <- (VPEXTR_64 t128_0 (W8.of_int 1));
           (buf, _LEN) <@ __m_ilen_write_upto8 (buf, _LEN, t);
         } else {
           
@@ -6082,7 +6085,10 @@ module M = {
     var rbit:W64.t;
     var r8:int;
     var at:int;
+    var  __:W64.t;
     ststatus <- st.[(4 * 25)];
+    (* declassify ststatus *)
+     __ <- (init_msf);
     (trailb, r8, at) <@ _ststatus_data_avx2x4 (ststatus);
     t8 <- (truncateu8 (W64.of_int at));
     at <- (at `|>>` 3);
@@ -6118,35 +6124,6 @@ module M = {
     ((4 * 8) * 25)
     ((get32_direct (WArray808.init64 (fun i => st.[i])) ((4 * 8) * 25)) `&`
     (W32.of_int 4278255360)))));
-    return st;
-  }
-  proc ststatus_updstate_avx2x4 (status:W8.t Array3.t, st:W64.t Array101.t) : 
-  W8.t Array3.t = {
-    var ststatus:W64.t;
-    var r8:int;
-    var at:int;
-    var  _0:W64.t;
-    ststatus <- st.[(4 * 25)];
-    ( _0, r8, at) <@ _ststatus_data_avx2x4 (ststatus);
-    status.[0] <- (truncateu8 (W64.of_int r8));
-    status.[1] <- (truncateu8 (W64.of_int at));
-    status.[2] <-
-    (get8_direct (WArray808.init64 (fun i => st.[i])) ((32 * 25) + 2));
-    return status;
-  }
-  proc init_updstate_avx2x4 (st:W64.t Array101.t, r64:int, trailb:W8.t) : 
-  W64.t Array101.t = {
-    
-    st <- st;
-    r64 <- r64;
-    trailb <- trailb;
-    st <@ _init_updstate_avx2x4 (st, r64, trailb);
-    return st;
-  }
-  proc finish_updstate_avx2x4 (st:W64.t Array101.t) : W64.t Array101.t = {
-    
-    st <- st;
-    st <@ _finish_updstate_avx2x4 (st);
     return st;
   }
   proc _add_m_bcast_updstate_avx2x4 (st:W256.t Array25.t, at:int, buf:int,
@@ -6236,11 +6213,14 @@ module M = {
     var stk:W256.t Array25.t;
     var r8:int;
     var at:int;
-    var  _0:W64.t;
-    var  _1:int;
+    var  __:W64.t;
+    var  ___0:W64.t;
+    var  ___1:int;
     stk <- witness;
     ststatus <- st.[(4 * 25)];
-    ( _0, r8, at) <@ _ststatus_data_avx2x4 (ststatus);
+    (* declassify ststatus *)
+     __ <- (init_msf);
+    ( ___0, r8, at) <@ _ststatus_data_avx2x4 (ststatus);
     stk <-
     (Array25.init
     (fun i => (get256 (WArray808.init64 (fun i => st.[i])) (0 + i))));
@@ -6252,7 +6232,7 @@ module M = {
       at <- 0;
     }
     len <- len;
-    (stk, at,  _1) <@ _add_m_bcast_updstate_avx2x4 (stk, at, buf, len);
+    (stk, at,  ___1) <@ _add_m_bcast_updstate_avx2x4 (stk, at, buf, len);
     st <-
     (Array101.init
     (WArray808.get64
@@ -6280,10 +6260,10 @@ module M = {
     var upto8:W64.t;
     var len:int;
     var newat:int;
-    var  _0:int;
-    var  _1:int;
-    var  _2:int;
-    var  _3:int;
+    var  __:int;
+    var  ___0:int;
+    var  ___1:int;
+    var  ___2:int;
     at8 <- (W64.of_int at);
     at8 <- (at8 `&` (W64.of_int 7));
     if ((at8 <> (W64.of_int 0))) {
@@ -6293,7 +6273,7 @@ module M = {
       at <- (at `<<` 3);
       shval <- (truncateu8 at8);
       shval <- (shval `<<` (W8.of_int 3));
-      ( _0, t64) <@ __m_rlen_read_upto8 (buf0, len);
+      ( __, t64) <@ __m_rlen_read_upto8 (buf0, len);
       sh <- shval;
       t64 <- (t64 `<<` (sh `&` (W8.of_int 63)));
       st <-
@@ -6303,7 +6283,7 @@ module M = {
       ((4 * at) + 0)
       ((get64_direct (WArray800.init256 (fun i => st.[i])) ((4 * at) + 0)) `^`
       t64))));
-      ( _1, t64) <@ __m_rlen_read_upto8 (buf1, len);
+      ( ___0, t64) <@ __m_rlen_read_upto8 (buf1, len);
       sh <- shval;
       t64 <- (t64 `<<` (sh `&` (W8.of_int 63)));
       st <-
@@ -6313,7 +6293,7 @@ module M = {
       ((4 * at) + 8)
       ((get64_direct (WArray800.init256 (fun i => st.[i])) ((4 * at) + 8)) `^`
       t64))));
-      ( _2, t64) <@ __m_rlen_read_upto8 (buf2, len);
+      ( ___1, t64) <@ __m_rlen_read_upto8 (buf2, len);
       sh <- shval;
       t64 <- (t64 `<<` (sh `&` (W8.of_int 63)));
       st <-
@@ -6323,7 +6303,7 @@ module M = {
       ((4 * at) + 16)
       ((get64_direct (WArray800.init256 (fun i => st.[i])) ((4 * at) + 16)) `^`
       t64))));
-      ( _3, t64) <@ __m_rlen_read_upto8 (buf3, len);
+      ( ___2, t64) <@ __m_rlen_read_upto8 (buf3, len);
       sh <- shval;
       t64 <- (t64 `<<` (sh `&` (W8.of_int 63)));
       st <-
@@ -6437,14 +6417,17 @@ module M = {
     var stk:W256.t Array25.t;
     var r8:int;
     var at:int;
-    var  _0:W64.t;
-    var  _1:int;
-    var  _2:int;
-    var  _3:int;
-    var  _4:int;
+    var  __:W64.t;
+    var  ___0:W64.t;
+    var  ___1:int;
+    var  ___2:int;
+    var  ___3:int;
+    var  ___4:int;
     stk <- witness;
     ststatus <- st.[(4 * 25)];
-    ( _0, r8, at) <@ _ststatus_data_avx2x4 (ststatus);
+    (* declassify ststatus *)
+     __ <- (init_msf);
+    ( ___0, r8, at) <@ _ststatus_data_avx2x4 (ststatus);
     stk <-
     (Array25.init
     (fun i => (get256 (WArray808.init64 (fun i => st.[i])) (0 + i))));
@@ -6460,8 +6443,8 @@ module M = {
       at <- 0;
     }
     len <- len;
-    (stk, at,  _1,  _2,  _3,  _4) <@ _add_m_updstate_avx2x4 (stk, at, 
-    buf0, buf1, buf2, buf3, len);
+    (stk, at,  ___1,  ___2,  ___3,  ___4) <@ _add_m_updstate_avx2x4 (
+    stk, at, buf0, buf1, buf2, buf3, len);
     (* Erased call to unspill *)
     st <-
     (Array101.init
@@ -6489,10 +6472,10 @@ module M = {
     var upto8:W64.t;
     var len:int;
     var newat:int;
-    var  _0:int;
-    var  _1:int;
-    var  _2:int;
-    var  _3:int;
+    var  __:int;
+    var  ___0:int;
+    var  ___1:int;
+    var  ___2:int;
     at8 <- (W64.of_int at);
     at8 <- (at8 `&` (W64.of_int 7));
     if ((at8 <> (W64.of_int 0))) {
@@ -6505,19 +6488,19 @@ module M = {
       t64 <-
       (get64_direct (WArray800.init256 (fun i => st.[i])) ((4 * at) + 0));
       t64 <- (t64 `>>` (sh `&` (W8.of_int 63)));
-       _0 <@ __m_rlen_write_upto8 (buf0, t64, len);
+       __ <@ __m_rlen_write_upto8 (buf0, t64, len);
       t64 <-
       (get64_direct (WArray800.init256 (fun i => st.[i])) ((4 * at) + 8));
       t64 <- (t64 `>>` (sh `&` (W8.of_int 63)));
-       _1 <@ __m_rlen_write_upto8 (buf1, t64, len);
+       ___0 <@ __m_rlen_write_upto8 (buf1, t64, len);
       t64 <-
       (get64_direct (WArray800.init256 (fun i => st.[i])) ((4 * at) + 16));
       t64 <- (t64 `>>` (sh `&` (W8.of_int 63)));
-       _2 <@ __m_rlen_write_upto8 (buf2, t64, len);
+       ___1 <@ __m_rlen_write_upto8 (buf2, t64, len);
       t64 <-
       (get64_direct (WArray800.init256 (fun i => st.[i])) ((4 * at) + 24));
       t64 <- (t64 `>>` (sh `&` (W8.of_int 63)));
-       _3 <@ __m_rlen_write_upto8 (buf3, t64, len);
+       ___2 <@ __m_rlen_write_upto8 (buf3, t64, len);
       len <- (len + (W64.to_uint at8));
       if ((8 <= len)) {
         len <- 8;
@@ -6582,14 +6565,17 @@ module M = {
     var stk:W256.t Array25.t;
     var r8:int;
     var at:int;
-    var  _0:W64.t;
-    var  _1:int;
-    var  _2:int;
-    var  _3:int;
-    var  _4:int;
+    var  __:W64.t;
+    var  ___0:W64.t;
+    var  ___1:int;
+    var  ___2:int;
+    var  ___3:int;
+    var  ___4:int;
     stk <- witness;
     ststatus <- st.[(4 * 25)];
-    ( _0, r8, at) <@ _ststatus_data_avx2x4 (ststatus);
+    (* declassify ststatus *)
+     __ <- (init_msf);
+    ( ___0, r8, at) <@ _ststatus_data_avx2x4 (ststatus);
     stk <-
     (Array25.init
     (fun i => (get256 (WArray808.init64 (fun i => st.[i])) (0 + i))));
@@ -6607,8 +6593,8 @@ module M = {
       at <- 0;
     }
     len <- len;
-    ( _1,  _2,  _3,  _4, at) <@ _dump_m_updstate_avx2x4 (buf0, buf1, 
-    buf2, buf3, stk, at, len);
+    ( ___1,  ___2,  ___3,  ___4, at) <@ _dump_m_updstate_avx2x4 (buf0, 
+    buf1, buf2, buf3, stk, at, len);
     st <-
     (Array101.init
     (WArray808.get64
@@ -6626,9 +6612,44 @@ module M = {
     (truncateu8 (W64.of_int at)))));
     return st;
   }
+  proc ststatus_updstate_avx2x4 (status:W8.t Array3.t, st:W64.t Array101.t) : 
+  W8.t Array3.t = {
+    var ststatus:W64.t;
+    var r8:int;
+    var at:int;
+    var  __:W64.t;
+    var  ___0:W64.t;
+     __ <- (init_msf);
+    ststatus <- st.[(4 * 25)];
+    (* declassify ststatus *)
+    ( ___0, r8, at) <@ _ststatus_data_avx2x4 (ststatus);
+    status.[0] <- (truncateu8 (W64.of_int r8));
+    status.[1] <- (truncateu8 (W64.of_int at));
+    status.[2] <-
+    (get8_direct (WArray808.init64 (fun i => st.[i])) ((32 * 25) + 2));
+    return status;
+  }
+  proc init_updstate_avx2x4 (st:W64.t Array101.t, r64:int, trailb:W8.t) : 
+  W64.t Array101.t = {
+    var  __:W64.t;
+     __ <- (init_msf);
+    st <- st;
+    r64 <- r64;
+    trailb <- trailb;
+    st <@ _init_updstate_avx2x4 (st, r64, trailb);
+    return st;
+  }
+  proc finish_updstate_avx2x4 (st:W64.t Array101.t) : W64.t Array101.t = {
+    var  __:W64.t;
+     __ <- (init_msf);
+    st <- st;
+    st <@ _finish_updstate_avx2x4 (st);
+    return st;
+  }
   proc absorb_m_bcast_updstate_avx2x4 (st:W64.t Array101.t, buf:int, len:int) : 
   W64.t Array101.t = {
-    
+    var  __:W64.t;
+     __ <- (init_msf);
     st <- st;
     buf <- buf;
     len <- len;
@@ -6637,7 +6658,8 @@ module M = {
   }
   proc absorb_m_updstate_avx2x4 (st:W64.t Array101.t, buf0:int, buf1:int,
                                  buf2:int, buf3:int, len:int) : W64.t Array101.t = {
-    
+    var  __:W64.t;
+     __ <- (init_msf);
     st <- st;
     buf0 <- buf0;
     buf1 <- buf1;
@@ -6649,7 +6671,8 @@ module M = {
   }
   proc squeeze_m_updstate_avx2x4 (st:W64.t Array101.t, buf0:int, buf1:int,
                                   buf2:int, buf3:int, len:int) : W64.t Array101.t = {
-    
+    var  __:W64.t;
+     __ <- (init_msf);
     st <- st;
     buf0 <- buf0;
     buf1 <- buf1;
@@ -6899,14 +6922,13 @@ module M = {
           (Array999.init
           (WArray999.get8
           (WArray999.set64_direct (WArray999.init8 (fun i => buf.[i]))
-          (offset + dELTA) (MOVV_64 (truncateu64 w)))));
+          (offset + dELTA) (VPEXTR_64 w (W8.of_int 0)))));
           dELTA <- (dELTA + 8);
           lEN <- (lEN - 8);
-          w <- (VPUNPCKH_2u64 w w);
+          t64 <- (VPEXTR_64 w (W8.of_int 1));
         } else {
-          
+          t64 <- (VPEXTR_64 w (W8.of_int 0));
         }
-        t64 <- (MOVV_64 (truncateu64 w));
         (buf, dELTA, lEN) <@ __a_ilen_write_upto8 (buf, offset, dELTA, 
         lEN, t64);
       }
@@ -6952,27 +6974,19 @@ module M = {
   }
   proc __a_rlen_read_upto8 (a:W8.t Array999.t, off:int, len:int) : int *
                                                                    W64.t = {
+    var oF:bool;
+    var sF:bool;
+    var pF:bool;
+    var cF:bool;
     var w:W64.t;
     var zf:bool;
     var sh:W8.t;
     var x:W64.t;
-    var  _0:bool;
-    var  _1:bool;
-    var  _2:bool;
-    var  _3:bool;
-    var  _4:bool;
-    var  _5:bool;
-    var  _6:bool;
-    var  _7:bool;
-    var  _8:bool;
-    var  _9:bool;
-    var  _10:bool;
-    var  _11:bool;
     if ((8 <= len)) {
       w <- (get64_direct (WArray999.init8 (fun i => a.[i])) off);
       off <- (off + 8);
     } else {
-      ( _0,  _1,  _2,  _3, zf) <- (TEST_64 (W64.of_int len) (W64.of_int 4));
+      (oF, cF, sF, pF, zf) <- (TEST_64 (W64.of_int len) (W64.of_int 4));
       if ((! zf)) {
         w <-
         (zeroextu64 (get32_direct (WArray999.init8 (fun i => a.[i])) off));
@@ -6982,7 +6996,7 @@ module M = {
         w <- (W64.of_int 0);
         sh <- (W8.of_int 0);
       }
-      ( _4,  _5,  _6,  _7, zf) <- (TEST_64 (W64.of_int len) (W64.of_int 2));
+      (oF, cF, sF, pF, zf) <- (TEST_64 (W64.of_int len) (W64.of_int 2));
       if ((! zf)) {
         x <-
         (zeroextu64 (get16_direct (WArray999.init8 (fun i => a.[i])) off));
@@ -6993,8 +7007,7 @@ module M = {
       } else {
         
       }
-      ( _8,  _9,  _10,  _11, zf) <-
-      (TEST_64 (W64.of_int len) (W64.of_int 1));
+      (oF, cF, sF, pF, zf) <- (TEST_64 (W64.of_int len) (W64.of_int 1));
       if ((! zf)) {
         x <-
         (zeroextu64 (get8_direct (WArray999.init8 (fun i => a.[i])) off));
@@ -7009,19 +7022,11 @@ module M = {
   }
   proc __a_rlen_write_upto8 (buf:W8.t Array999.t, off:int, data:W64.t,
                              len:int) : W8.t Array999.t * int = {
+    var oF:bool;
+    var sF:bool;
+    var pF:bool;
+    var cF:bool;
     var zf:bool;
-    var  _0:bool;
-    var  _1:bool;
-    var  _2:bool;
-    var  _3:bool;
-    var  _4:bool;
-    var  _5:bool;
-    var  _6:bool;
-    var  _7:bool;
-    var  _8:bool;
-    var  _9:bool;
-    var  _10:bool;
-    var  _11:bool;
     if ((8 <= len)) {
       buf <-
       (Array999.init
@@ -7030,7 +7035,7 @@ module M = {
       );
       off <- (off + 8);
     } else {
-      ( _0,  _1,  _2,  _3, zf) <- (TEST_64 (W64.of_int len) (W64.of_int 4));
+      (oF, cF, sF, pF, zf) <- (TEST_64 (W64.of_int len) (W64.of_int 4));
       if ((! zf)) {
         buf <-
         (Array999.init
@@ -7042,7 +7047,7 @@ module M = {
       } else {
         
       }
-      ( _4,  _5,  _6,  _7, zf) <- (TEST_64 (W64.of_int len) (W64.of_int 2));
+      (oF, cF, sF, pF, zf) <- (TEST_64 (W64.of_int len) (W64.of_int 2));
       if ((! zf)) {
         buf <-
         (Array999.init
@@ -7054,8 +7059,7 @@ module M = {
       } else {
         
       }
-      ( _8,  _9,  _10,  _11, zf) <-
-      (TEST_64 (W64.of_int len) (W64.of_int 1));
+      (oF, cF, sF, pF, zf) <- (TEST_64 (W64.of_int len) (W64.of_int 1));
       if ((! zf)) {
         buf <-
         (Array999.init
@@ -7072,7 +7076,6 @@ module M = {
   proc __addstate (st:W64.t Array25.t, aT:int, buf:W8.t Array999.t,
                    offset:int, _LEN:int, _TRAILB:int) : W64.t Array25.t *
                                                         int * int = {
-    var inc:int;
     var hAS_AVX2:bool;
     var dELTA:int;
     var aT8:int;
@@ -7097,9 +7100,8 @@ module M = {
       
     }
     if (hAS_AVX2) {
-      inc <- (_LEN %/ 32);
       i <- 0;
-      while ((i < inc)) {
+      while ((i < (_LEN %/ 32))) {
         t256 <-
         (get256_direct (WArray999.init8 (fun i_0 => buf.[i_0]))
         (offset + dELTA));
@@ -7183,13 +7185,13 @@ module M = {
     var iTERS:int;
     var offset:int;
     var i:int;
-    var  _0:int;
-    var  _1:int;
-    var  _2:int;
+    var  __:int;
+    var  ___0:int;
+    var  ___1:int;
     offset <- 0;
     _LEN <- 999;
     if ((_RATE8 <= (aT + _LEN))) {
-      (st,  _0, offset) <@ __addstate (st, aT, buf, offset, (_RATE8 - aT),
+      (st,  __, offset) <@ __addstate (st, aT, buf, offset, (_RATE8 - aT),
       0);
       _LEN <- (_LEN - (_RATE8 - aT));
       aT <- 0;
@@ -7199,7 +7201,7 @@ module M = {
       iTERS <- (_LEN %/ _RATE8);
       i <- 0;
       while ((i < iTERS)) {
-        (st,  _1, offset) <@ __addstate (st, 0, buf, offset, _RATE8, 0);
+        (st,  ___0, offset) <@ __addstate (st, 0, buf, offset, _RATE8, 0);
         (* Erased call to spill *)
         st <@ _keccakf1600 (st);
         (* Erased call to unspill *)
@@ -7209,7 +7211,7 @@ module M = {
     } else {
       
     }
-    (st, aT,  _2) <@ __addstate (st, aT, buf, offset, _LEN, _TRAILB);
+    (st, aT,  ___1) <@ __addstate (st, aT, buf, offset, _LEN, _TRAILB);
     if ((_TRAILB <> 0)) {
       st <@ __addratebit (st, _RATE8);
     } else {
@@ -7219,7 +7221,6 @@ module M = {
   }
   proc __dumpstate (buf:W8.t Array999.t, offset:int, _LEN:int,
                     st:W64.t Array25.t) : W8.t Array999.t * int = {
-    var inc:int;
     var hAS_AVX2:bool;
     var dELTA:int;
     var t:W64.t;
@@ -7227,13 +7228,12 @@ module M = {
     var t256:W256.t;
     var t128:W128.t;
     var i:int;
-    var  _0:int;
+    var  __:int;
     hAS_AVX2 <@ __HAS_FEATURE (4, ((1 + 2) + 4));
     dELTA <- 0;
     if (hAS_AVX2) {
-      inc <- (_LEN %/ 32);
       j <- 0;
-      while ((j < inc)) {
+      while ((j < (_LEN %/ 32))) {
         t256 <-
         (get256_direct (WArray200.init64 (fun i_0 => st.[i_0])) (32 * j));
         buf <-
@@ -7285,7 +7285,7 @@ module M = {
     }
     if ((0 < (_LEN %% 8))) {
       t <- st.[(_LEN %/ 8)];
-      (buf, dELTA,  _0) <@ __a_ilen_write_upto8 (buf, offset, dELTA,
+      (buf, dELTA,  __) <@ __a_ilen_write_upto8 (buf, offset, dELTA,
       (_LEN %% 8), t);
     } else {
       
@@ -7436,31 +7436,42 @@ module M = {
   }
   proc _absorb_updstate (st:W64.t Array26.t, buf:W8.t Array999.t, len:int) : 
   W64.t Array26.t = {
+    var kECCAK_F:int;
+    var sPILL:bool;
     var ststatus:W64.t;
     var stk:W64.t Array25.t;
     var r8:int;
     var at:int;
     var off:int;
-    var  _0:W8.t;
-    var  _1:int;
+    var  __:W64.t;
+    var  ___0:W8.t;
+    var  ___1:int;
     stk <- witness;
+    kECCAK_F <@ __KECCAK_F ((3 + 512));
+    sPILL <- (kECCAK_F <> 3);
     ststatus <- st.[25];
-    ( _0, r8, at) <@ _ststatus_data (ststatus);
+    (* declassify ststatus *)
+     __ <- (init_msf);
+    ( ___0, r8, at) <@ _ststatus_data (ststatus);
     stk <- (Array25.init (fun i => st.[(0 + i)]));
     (* Erased call to spill *)
     off <- 0;
     len <- (len + at);
     while ((r8 <= len)) {
       (stk, at, off) <@ _add_updstate (stk, at, buf, off, r8);
-      (* Erased call to spill *)
-      stk <@ _keccakf1600 (stk);
-      (* Erased call to unspill *)
+      if (sPILL) {
+        (* Erased call to spill *)
+        stk <@ _keccakf1600 (stk);
+        (* Erased call to unspill *)
+      } else {
+        stk <@ _keccakf1600 (stk);
+      }
       len <- (len - r8);
       at <- 0;
     }
     len <- len;
     (* Erased call to unspill *)
-    (stk, at,  _1) <@ _add_updstate (stk, at, buf, off, len);
+    (stk, at,  ___1) <@ _add_updstate (stk, at, buf, off, len);
     st <-
     (Array26.init
     (fun i => (if (0 <= i < (0 + 25)) then stk.[(i - 0)] else st.[i])));
@@ -7578,22 +7589,33 @@ module M = {
   }
   proc _squeeze_updstate (st:W64.t Array26.t, buf:W8.t Array999.t, len:int) : 
   W64.t Array26.t * W8.t Array999.t = {
+    var kECCAK_F:int;
+    var sPILL:bool;
     var ststatus:W64.t;
     var stk:W64.t Array25.t;
     var r8:int;
     var at:int;
     var off:int;
-    var  _0:W8.t;
-    var  _1:int;
+    var  __:W64.t;
+    var  ___0:W8.t;
+    var  ___1:int;
     stk <- witness;
+    kECCAK_F <@ __KECCAK_F ((3 + 512));
+    sPILL <- (kECCAK_F <> 3);
     ststatus <- st.[25];
-    ( _0, r8, at) <@ _ststatus_data (ststatus);
+    (* declassify ststatus *)
+     __ <- (init_msf);
+    ( ___0, r8, at) <@ _ststatus_data (ststatus);
     stk <- (Array25.init (fun i => st.[(0 + i)]));
     (* Erased call to spill *)
     if ((at = 0)) {
-      (* Erased call to spill *)
-      stk <@ _keccakf1600 (stk);
-      (* Erased call to unspill *)
+      if (sPILL) {
+        (* Erased call to spill *)
+        stk <@ _keccakf1600 (stk);
+        (* Erased call to unspill *)
+      } else {
+        stk <@ _keccakf1600 (stk);
+      }
       at <- 0;
     } else {
       
@@ -7602,14 +7624,18 @@ module M = {
     len <- (len + at);
     while ((r8 < len)) {
       (buf, off, at) <@ _dump_updstate (buf, off, stk, at, r8);
-      (* Erased call to spill *)
-      stk <@ _keccakf1600 (stk);
-      (* Erased call to unspill *)
+      if (sPILL) {
+        (* Erased call to spill *)
+        stk <@ _keccakf1600 (stk);
+        (* Erased call to unspill *)
+      } else {
+        stk <@ _keccakf1600 (stk);
+      }
       len <- (len - r8);
       at <- 0;
     }
     len <- len;
-    (buf,  _1, at) <@ _dump_updstate (buf, off, stk, at, len);
+    (buf,  ___1, at) <@ _dump_updstate (buf, off, stk, at, len);
     (* Erased call to unspill *)
     st <-
     (Array26.init
@@ -7620,6 +7646,45 @@ module M = {
     (WArray208.set8_direct (WArray208.init64 (fun i => st.[i])) (8 * 25)
     (truncateu8 (W64.of_int at)))));
     return (st, buf);
+  }
+  proc _squeeze_state (st:W64.t Array25.t, r8:int, at:int,
+                       buf:W8.t Array999.t, len:int) : W64.t Array25.t *
+                                                       W8.t Array999.t * int = {
+    var kECCAK_F:int;
+    var sPILL:bool;
+    var off:int;
+    var  __:int;
+    kECCAK_F <@ __KECCAK_F ((3 + 512));
+    sPILL <- (kECCAK_F <> 3);
+    if ((at = 0)) {
+      if (sPILL) {
+        (* Erased call to spill *)
+        st <@ _keccakf1600 (st);
+        (* Erased call to unspill *)
+      } else {
+        st <@ _keccakf1600 (st);
+      }
+      at <- 0;
+    } else {
+      
+    }
+    off <- 0;
+    len <- (len + at);
+    while ((r8 < len)) {
+      (buf, off, at) <@ _dump_updstate (buf, off, st, at, r8);
+      if (sPILL) {
+        (* Erased call to spill *)
+        st <@ _keccakf1600 (st);
+        (* Erased call to unspill *)
+      } else {
+        st <@ _keccakf1600 (st);
+      }
+      len <- (len - r8);
+      at <- 0;
+    }
+    len <- len;
+    (buf,  __, at) <@ _dump_updstate (buf, off, st, at, len);
+    return (st, buf, at);
   }
   proc absorb_updstate (st:W64.t Array26.t, buf:W8.t Array999.t, len:int) : 
   W64.t Array26.t = {
@@ -7713,13 +7778,13 @@ module M = {
     var iTERS:int;
     var offset:int;
     var i:int;
-    var  _0:int;
-    var  _1:int;
-    var  _2:int;
+    var  __:int;
+    var  ___0:int;
+    var  ___1:int;
     offset <- 0;
     _LEN <- 999;
     if ((_RATE8 <= (aT + _LEN))) {
-      (st,  _0, offset) <@ __addstate_avx2 (st, aT, buf, offset,
+      (st,  __, offset) <@ __addstate_avx2 (st, aT, buf, offset,
       (_RATE8 - aT), 0);
       _LEN <- (_LEN - (_RATE8 - aT));
       aT <- 0;
@@ -7727,7 +7792,8 @@ module M = {
       iTERS <- (_LEN %/ _RATE8);
       i <- 0;
       while ((i < iTERS)) {
-        (st,  _1, offset) <@ __addstate_avx2 (st, 0, buf, offset, _RATE8, 0);
+        (st,  ___0, offset) <@ __addstate_avx2 (st, 0, buf, offset, _RATE8,
+        0);
         st <@ _keccakf1600_avx2 (st);
         i <- (i + 1);
       }
@@ -7735,7 +7801,7 @@ module M = {
     } else {
       
     }
-    (st, aT,  _2) <@ __addstate_avx2 (st, aT, buf, offset, _LEN, _TRAILB);
+    (st, aT,  ___1) <@ __addstate_avx2 (st, aT, buf, offset, _LEN, _TRAILB);
     if ((_TRAILB <> 0)) {
       st <@ __addratebit_avx2 (st, _RATE8);
     } else {
@@ -7754,10 +7820,10 @@ module M = {
     var t256_2:W256.t;
     var t256_3:W256.t;
     var t256_4:W256.t;
-    var  _0:int;
+    var  __:int;
     dELTA <- 0;
     if ((8 <= _LEN)) {
-      (buf, dELTA,  _0) <@ __a_ilen_write_upto32 (buf, offset, dELTA, 8,
+      (buf, dELTA,  __) <@ __a_ilen_write_upto32 (buf, offset, dELTA, 8,
       st.[0]);
       _LEN <- (_LEN - 8);
     } else {
@@ -7769,10 +7835,9 @@ module M = {
     if ((0 < _LEN)) {
       t128_1 <- (VEXTRACTI128 st.[2] (W8.of_int 1));
       t128_0 <- (truncateu128 st.[2]);
-      t <- (MOVV_64 (truncateu64 t128_1));
+      t <- (VPEXTR_64 t128_1 (W8.of_int 0));
       (buf, dELTA, _LEN) <@ __a_ilen_write_upto8 (buf, offset, dELTA, 
       _LEN, t);
-      t128_1 <- (VPUNPCKH_2u64 t128_1 t128_1);
       if ((0 < _LEN)) {
         t256_0 <-
         (VPBLEND_8u32 st.[3] st.[4]
@@ -7852,10 +7917,9 @@ module M = {
         (buf, dELTA, _LEN) <@ __a_ilen_write_upto32 (buf, offset, dELTA,
         _LEN, t256_4);
         if ((0 < _LEN)) {
-          t <- (MOVV_64 (truncateu64 t128_0));
+          t <- (VPEXTR_64 t128_0 (W8.of_int 0));
           (buf, dELTA, _LEN) <@ __a_ilen_write_upto8 (buf, offset, dELTA,
           _LEN, t);
-          t128_0 <- (VPUNPCKH_2u64 t128_0 t128_0);
         } else {
           
         }
@@ -7881,7 +7945,7 @@ module M = {
           
         }
         if ((0 < _LEN)) {
-          t <- (MOVV_64 (truncateu64 t128_1));
+          t <- (VPEXTR_64 t128_1 (W8.of_int 1));
           (buf, dELTA, _LEN) <@ __a_ilen_write_upto8 (buf, offset, dELTA,
           _LEN, t);
         } else {
@@ -7909,7 +7973,7 @@ module M = {
           
         }
         if ((0 < _LEN)) {
-          t <- (MOVV_64 (truncateu64 t128_0));
+          t <- (VPEXTR_64 t128_0 (W8.of_int 1));
           (buf, dELTA, _LEN) <@ __a_ilen_write_upto8 (buf, offset, dELTA,
           _LEN, t);
         } else {
@@ -8026,13 +8090,13 @@ module M = {
     var iTERS:int;
     var offset:int;
     var i:int;
-    var  _0:int;
-    var  _1:int;
-    var  _2:int;
+    var  __:int;
+    var  ___0:int;
+    var  ___1:int;
     offset <- 0;
     _LEN <- 999;
     if ((_RATE8 <= (aT + _LEN))) {
-      (st,  _0, offset) <@ __addstate_bcast_avx2x4 (st, aT, buf, offset,
+      (st,  __, offset) <@ __addstate_bcast_avx2x4 (st, aT, buf, offset,
       (_RATE8 - aT), 0);
       _LEN <- (_LEN - (_RATE8 - aT));
       aT <- 0;
@@ -8040,7 +8104,7 @@ module M = {
       iTERS <- (_LEN %/ _RATE8);
       i <- 0;
       while ((i < iTERS)) {
-        (st,  _1, offset) <@ __addstate_bcast_avx2x4 (st, 0, buf, offset,
+        (st,  ___0, offset) <@ __addstate_bcast_avx2x4 (st, 0, buf, offset,
         _RATE8, 0);
         st <@ _keccakf1600_avx2x4 (st);
         i <- (i + 1);
@@ -8049,8 +8113,8 @@ module M = {
     } else {
       
     }
-    (st, aT,  _2) <@ __addstate_bcast_avx2x4 (st, aT, buf, offset, _LEN,
-    _TRAILB);
+    (st, aT,  ___1) <@ __addstate_bcast_avx2x4 (st, aT, buf, offset, 
+    _LEN, _TRAILB);
     if ((_TRAILB <> 0)) {
       st <@ __addratebit_avx2x4 (st, _RATE8);
     } else {
@@ -8069,36 +8133,36 @@ module M = {
     var t2:W64.t;
     var t3:W64.t;
     var at:int;
-    var  _0:int;
-    var  _1:int;
-    var  _2:int;
-    var  _3:int;
-    var  _4:int;
-    var  _5:int;
-    var  _6:int;
-    var  _7:int;
-    var  _8:int;
-    var  _9:int;
-    var  _10:int;
-    var  _11:int;
-    var  _12:int;
-    var  _13:int;
-    var  _14:int;
-    var  _15:int;
-    var  _16:int;
-    var  _17:int;
-    var  _18:int;
-    var  _19:int;
-    var  _20:int;
-    var  _21:int;
-    var  _22:int;
-    var  _23:int;
+    var  __:int;
+    var  ___0:int;
+    var  ___1:int;
+    var  ___2:int;
+    var  ___3:int;
+    var  ___4:int;
+    var  ___5:int;
+    var  ___6:int;
+    var  ___7:int;
+    var  ___8:int;
+    var  ___9:int;
+    var  ___10:int;
+    var  ___11:int;
+    var  ___12:int;
+    var  ___13:int;
+    var  ___14:int;
+    var  ___15:int;
+    var  ___16:int;
+    var  ___17:int;
+    var  ___18:int;
+    var  ___19:int;
+    var  ___20:int;
+    var  ___21:int;
+    var  ___22:int;
     dELTA <- 0;
     aT8 <- aT;
     aT <- (8 * (aT %/ 8));
     if (((aT8 %% 8) <> 0)) {
-      ( _0,  _1,  _2,  _3, t0) <@ __a_ilen_read_upto8_at (buf0, offset,
-      dELTA, _LEN, _TRAILB, aT, aT8);
+      ( __,  ___0,  ___1,  ___2, t0) <@ __a_ilen_read_upto8_at (buf0, 
+      offset, dELTA, _LEN, _TRAILB, aT, aT8);
       st <-
       (Array25.init
       (WArray800.get256
@@ -8106,8 +8170,8 @@ module M = {
       ((4 * (aT %/ 8)) + 0)
       ((get64 (WArray800.init256 (fun i => st.[i])) ((4 * (aT %/ 8)) + 0)) `^`
       t0))));
-      ( _4,  _5,  _6,  _7, t1) <@ __a_ilen_read_upto8_at (buf1, offset,
-      dELTA, _LEN, _TRAILB, aT, aT8);
+      ( ___3,  ___4,  ___5,  ___6, t1) <@ __a_ilen_read_upto8_at (buf1,
+      offset, dELTA, _LEN, _TRAILB, aT, aT8);
       st <-
       (Array25.init
       (WArray800.get256
@@ -8115,8 +8179,8 @@ module M = {
       ((4 * (aT %/ 8)) + 1)
       ((get64 (WArray800.init256 (fun i => st.[i])) ((4 * (aT %/ 8)) + 1)) `^`
       t1))));
-      ( _8,  _9,  _10,  _11, t2) <@ __a_ilen_read_upto8_at (buf2, offset,
-      dELTA, _LEN, _TRAILB, aT, aT8);
+      ( ___7,  ___8,  ___9,  ___10, t2) <@ __a_ilen_read_upto8_at (buf2,
+      offset, dELTA, _LEN, _TRAILB, aT, aT8);
       st <-
       (Array25.init
       (WArray800.get256
@@ -8170,22 +8234,22 @@ module M = {
     aT <- (aT + (8 * (_LEN %/ 8)));
     _LEN <- (_LEN %% 8);
     if (((0 < _LEN) \/ ((_TRAILB %% 256) <> 0))) {
-      ( _12,  _13,  _14,  _15, t0) <@ __a_ilen_read_upto8_at (buf0, offset,
-      0, _LEN, _TRAILB, aT, aT);
+      ( ___11,  ___12,  ___13,  ___14, t0) <@ __a_ilen_read_upto8_at (
+      buf0, offset, 0, _LEN, _TRAILB, aT, aT);
       st <-
       (Array25.init
       (WArray800.get256
       (WArray800.set64 (WArray800.init256 (fun i => st.[i])) (at + 0)
       ((get64 (WArray800.init256 (fun i => st.[i])) (at + 0)) `^` t0))));
-      ( _16,  _17,  _18,  _19, t1) <@ __a_ilen_read_upto8_at (buf1, offset,
-      0, _LEN, _TRAILB, aT, aT);
+      ( ___15,  ___16,  ___17,  ___18, t1) <@ __a_ilen_read_upto8_at (
+      buf1, offset, 0, _LEN, _TRAILB, aT, aT);
       st <-
       (Array25.init
       (WArray800.get256
       (WArray800.set64 (WArray800.init256 (fun i => st.[i])) (at + 1)
       ((get64 (WArray800.init256 (fun i => st.[i])) (at + 1)) `^` t1))));
-      ( _20,  _21,  _22,  _23, t2) <@ __a_ilen_read_upto8_at (buf2, offset,
-      0, _LEN, _TRAILB, aT, aT);
+      ( ___19,  ___20,  ___21,  ___22, t2) <@ __a_ilen_read_upto8_at (
+      buf2, offset, 0, _LEN, _TRAILB, aT, aT);
       st <-
       (Array25.init
       (WArray800.get256
@@ -8212,13 +8276,13 @@ module M = {
     var iTERS:int;
     var offset:int;
     var i:int;
-    var  _0:int;
-    var  _1:int;
-    var  _2:int;
+    var  __:int;
+    var  ___0:int;
+    var  ___1:int;
     offset <- 0;
     _LEN <- 999;
     if ((_RATE8 <= (aT + _LEN))) {
-      (st,  _0, offset) <@ __addstate_avx2x4 (st, aT, buf0, buf1, buf2, 
+      (st,  __, offset) <@ __addstate_avx2x4 (st, aT, buf0, buf1, buf2, 
       buf3, offset, (_RATE8 - aT), 0);
       _LEN <- (_LEN - (_RATE8 - aT));
       aT <- 0;
@@ -8226,8 +8290,8 @@ module M = {
       iTERS <- (_LEN %/ _RATE8);
       i <- 0;
       while ((i < iTERS)) {
-        (st,  _1, offset) <@ __addstate_avx2x4 (st, 0, buf0, buf1, buf2,
-        buf3, offset, _RATE8, 0);
+        (st,  ___0, offset) <@ __addstate_avx2x4 (st, 0, buf0, buf1, 
+        buf2, buf3, offset, _RATE8, 0);
         st <@ _keccakf1600_avx2x4 (st);
         i <- (i + 1);
       }
@@ -8235,7 +8299,7 @@ module M = {
     } else {
       
     }
-    (st, aT,  _2) <@ __addstate_avx2x4 (st, aT, buf0, buf1, buf2, buf3,
+    (st, aT,  ___1) <@ __addstate_avx2x4 (st, aT, buf0, buf1, buf2, buf3,
     offset, _LEN, _TRAILB);
     if ((_TRAILB <> 0)) {
       st <@ __addratebit_avx2x4 (st, _RATE8);
@@ -8257,14 +8321,14 @@ module M = {
     var t2:W64.t;
     var t3:W64.t;
     var i:int;
-    var  _0:int;
-    var  _1:int;
-    var  _2:int;
-    var  _3:int;
-    var  _4:int;
-    var  _5:int;
-    var  _6:int;
-    var  _7:int;
+    var  __:int;
+    var  ___0:int;
+    var  ___1:int;
+    var  ___2:int;
+    var  ___3:int;
+    var  ___4:int;
+    var  ___5:int;
+    var  ___6:int;
     i <- 0;
     while ((i < (32 * (_LEN %/ 32)))) {
       x0 <-
@@ -8343,23 +8407,23 @@ module M = {
       t0 <-
       (get64_direct (WArray800.init256 (fun i_0 => st.[i_0]))
       ((4 * i) + (0 * 8)));
-      (buf0,  _0,  _1) <@ __a_ilen_write_upto8 (buf0, offset, 0, (_LEN %% 8),
-      t0);
+      (buf0,  __,  ___0) <@ __a_ilen_write_upto8 (buf0, offset, 0,
+      (_LEN %% 8), t0);
       t1 <-
       (get64_direct (WArray800.init256 (fun i_0 => st.[i_0]))
       ((4 * i) + (1 * 8)));
-      (buf1,  _2,  _3) <@ __a_ilen_write_upto8 (buf1, offset, 0, (_LEN %% 8),
-      t1);
+      (buf1,  ___1,  ___2) <@ __a_ilen_write_upto8 (buf1, offset, 0,
+      (_LEN %% 8), t1);
       t2 <-
       (get64_direct (WArray800.init256 (fun i_0 => st.[i_0]))
       ((4 * i) + (2 * 8)));
-      (buf2,  _4,  _5) <@ __a_ilen_write_upto8 (buf2, offset, 0, (_LEN %% 8),
-      t2);
+      (buf2,  ___3,  ___4) <@ __a_ilen_write_upto8 (buf2, offset, 0,
+      (_LEN %% 8), t2);
       t3 <-
       (get64_direct (WArray800.init256 (fun i_0 => st.[i_0]))
       ((4 * i) + (3 * 8)));
-      (buf3,  _6,  _7) <@ __a_ilen_write_upto8 (buf3, offset, 0, (_LEN %% 8),
-      t3);
+      (buf3,  ___5,  ___6) <@ __a_ilen_write_upto8 (buf3, offset, 0,
+      (_LEN %% 8), t3);
       offset <- (offset + (_LEN %% 8));
     } else {
       
@@ -8494,11 +8558,14 @@ module M = {
     var r8:int;
     var at:int;
     var off:int;
-    var  _0:W64.t;
-    var  _1:int;
+    var  __:W64.t;
+    var  ___0:W64.t;
+    var  ___1:int;
     stk <- witness;
     ststatus <- st.[(4 * 25)];
-    ( _0, r8, at) <@ _ststatus_data_avx2x4 (ststatus);
+    (* declassify ststatus *)
+     __ <- (init_msf);
+    ( ___0, r8, at) <@ _ststatus_data_avx2x4 (ststatus);
     stk <-
     (Array25.init
     (fun i => (get256 (WArray808.init64 (fun i => st.[i])) (0 + i))));
@@ -8511,7 +8578,7 @@ module M = {
       at <- 0;
     }
     len <- len;
-    (stk, at,  _1) <@ _add_bcast_updstate_avx2x4 (stk, at, buf, off, len);
+    (stk, at,  ___1) <@ _add_bcast_updstate_avx2x4 (stk, at, buf, off, len);
     st <-
     (Array101.init
     (WArray808.get64
@@ -8542,12 +8609,12 @@ module M = {
     var len:int;
     var off2:int;
     var newat:int;
-    var  _0:int;
-    var  _1:int;
-    var  _2:int;
-    var  _3:int;
-    var  _4:int;
-    var  _5:int;
+    var  __:int;
+    var  ___0:int;
+    var  ___1:int;
+    var  ___2:int;
+    var  ___3:int;
+    var  ___4:int;
     at8 <- (W64.of_int at);
     at8 <- (at8 `&` (W64.of_int 7));
     if ((at8 <> (W64.of_int 0))) {
@@ -8557,7 +8624,7 @@ module M = {
       at <- (at `<<` 3);
       shval <- (truncateu8 at8);
       shval <- (shval `<<` (W8.of_int 3));
-      ( _0, t64) <@ __a_rlen_read_upto8 (buf0, off, len);
+      ( __, t64) <@ __a_rlen_read_upto8 (buf0, off, len);
       sh <- shval;
       t64 <- (t64 `<<` (sh `&` (W8.of_int 63)));
       st <-
@@ -8567,7 +8634,7 @@ module M = {
       ((4 * at) + 0)
       ((get64_direct (WArray800.init256 (fun i => st.[i])) ((4 * at) + 0)) `^`
       t64))));
-      ( _1, t64) <@ __a_rlen_read_upto8 (buf1, off, len);
+      ( ___0, t64) <@ __a_rlen_read_upto8 (buf1, off, len);
       sh <- shval;
       t64 <- (t64 `<<` (sh `&` (W8.of_int 63)));
       st <-
@@ -8577,7 +8644,7 @@ module M = {
       ((4 * at) + 8)
       ((get64_direct (WArray800.init256 (fun i => st.[i])) ((4 * at) + 8)) `^`
       t64))));
-      ( _2, t64) <@ __a_rlen_read_upto8 (buf2, off, len);
+      ( ___1, t64) <@ __a_rlen_read_upto8 (buf2, off, len);
       sh <- shval;
       t64 <- (t64 `<<` (sh `&` (W8.of_int 63)));
       st <-
@@ -8652,7 +8719,7 @@ module M = {
     if ((at < upto)) {
       upto8 <- (W64.of_int upto);
       upto8 <- (upto8 `&` (W64.of_int 7));
-      ( _3, t64) <@ __a_rlen_read_upto8 (buf0, off, (W64.to_uint upto8));
+      ( ___2, t64) <@ __a_rlen_read_upto8 (buf0, off, (W64.to_uint upto8));
       st <-
       (Array25.init
       (WArray800.get256
@@ -8660,7 +8727,7 @@ module M = {
       ((4 * at) + 0)
       ((get64_direct (WArray800.init256 (fun i => st.[i])) ((4 * at) + 0)) `^`
       t64))));
-      ( _4, t64) <@ __a_rlen_read_upto8 (buf1, off, (W64.to_uint upto8));
+      ( ___3, t64) <@ __a_rlen_read_upto8 (buf1, off, (W64.to_uint upto8));
       st <-
       (Array25.init
       (WArray800.get256
@@ -8668,7 +8735,7 @@ module M = {
       ((4 * at) + 8)
       ((get64_direct (WArray800.init256 (fun i => st.[i])) ((4 * at) + 8)) `^`
       t64))));
-      ( _5, t64) <@ __a_rlen_read_upto8 (buf2, off, (W64.to_uint upto8));
+      ( ___4, t64) <@ __a_rlen_read_upto8 (buf2, off, (W64.to_uint upto8));
       st <-
       (Array25.init
       (WArray800.get256
@@ -8698,11 +8765,14 @@ module M = {
     var r8:int;
     var at:int;
     var off:int;
-    var  _0:W64.t;
-    var  _1:int;
+    var  __:W64.t;
+    var  ___0:W64.t;
+    var  ___1:int;
     stk <- witness;
     ststatus <- st.[(4 * 25)];
-    ( _0, r8, at) <@ _ststatus_data_avx2x4 (ststatus);
+    (* declassify ststatus *)
+     __ <- (init_msf);
+    ( ___0, r8, at) <@ _ststatus_data_avx2x4 (ststatus);
     stk <-
     (Array25.init
     (fun i => (get256 (WArray808.init64 (fun i => st.[i])) (0 + i))));
@@ -8719,7 +8789,7 @@ module M = {
       at <- 0;
     }
     len <- len;
-    (stk, at,  _1) <@ _add_updstate_avx2x4 (stk, at, buf0, buf1, buf2, 
+    (stk, at,  ___1) <@ _add_updstate_avx2x4 (stk, at, buf0, buf1, buf2,
     buf3, off, len);
     (* Erased call to unspill *)
     st <-
@@ -8751,12 +8821,12 @@ module M = {
     var len:int;
     var off2:int;
     var newat:int;
-    var  _0:int;
-    var  _1:int;
-    var  _2:int;
-    var  _3:int;
-    var  _4:int;
-    var  _5:int;
+    var  __:int;
+    var  ___0:int;
+    var  ___1:int;
+    var  ___2:int;
+    var  ___3:int;
+    var  ___4:int;
     at8 <- (W64.of_int at);
     at8 <- (at8 `&` (W64.of_int 7));
     if ((at8 <> (W64.of_int 0))) {
@@ -8769,15 +8839,15 @@ module M = {
       t64 <-
       (get64_direct (WArray800.init256 (fun i => st.[i])) ((4 * at) + 0));
       t64 <- (t64 `>>` (sh `&` (W8.of_int 63)));
-      (buf0,  _0) <@ __a_rlen_write_upto8 (buf0, off, t64, len);
+      (buf0,  __) <@ __a_rlen_write_upto8 (buf0, off, t64, len);
       t64 <-
       (get64_direct (WArray800.init256 (fun i => st.[i])) ((4 * at) + 8));
       t64 <- (t64 `>>` (sh `&` (W8.of_int 63)));
-      (buf1,  _1) <@ __a_rlen_write_upto8 (buf1, off, t64, len);
+      (buf1,  ___0) <@ __a_rlen_write_upto8 (buf1, off, t64, len);
       t64 <-
       (get64_direct (WArray800.init256 (fun i => st.[i])) ((4 * at) + 16));
       t64 <- (t64 `>>` (sh `&` (W8.of_int 63)));
-      (buf2,  _2) <@ __a_rlen_write_upto8 (buf2, off, t64, len);
+      (buf2,  ___1) <@ __a_rlen_write_upto8 (buf2, off, t64, len);
       t64 <-
       (get64_direct (WArray800.init256 (fun i => st.[i])) ((4 * at) + 24));
       t64 <- (t64 `>>` (sh `&` (W8.of_int 63)));
@@ -8835,15 +8905,15 @@ module M = {
       upto8 <- (upto8 `&` (W64.of_int 7));
       t64 <-
       (get64_direct (WArray800.init256 (fun i => st.[i])) ((4 * at) + 0));
-      (buf0,  _3) <@ __a_rlen_write_upto8 (buf0, off, t64,
+      (buf0,  ___2) <@ __a_rlen_write_upto8 (buf0, off, t64,
       (W64.to_uint upto8));
       t64 <-
       (get64_direct (WArray800.init256 (fun i => st.[i])) ((4 * at) + 8));
-      (buf1,  _4) <@ __a_rlen_write_upto8 (buf1, off, t64,
+      (buf1,  ___3) <@ __a_rlen_write_upto8 (buf1, off, t64,
       (W64.to_uint upto8));
       t64 <-
       (get64_direct (WArray800.init256 (fun i => st.[i])) ((4 * at) + 16));
-      (buf2,  _5) <@ __a_rlen_write_upto8 (buf2, off, t64,
+      (buf2,  ___4) <@ __a_rlen_write_upto8 (buf2, off, t64,
       (W64.to_uint upto8));
       t64 <-
       (get64_direct (WArray800.init256 (fun i => st.[i])) ((4 * at) + 24));
@@ -8867,11 +8937,14 @@ module M = {
     var r8:int;
     var at:int;
     var off:int;
-    var  _0:W64.t;
-    var  _1:int;
+    var  __:W64.t;
+    var  ___0:W64.t;
+    var  ___1:int;
     stk <- witness;
     ststatus <- st.[(4 * 25)];
-    ( _0, r8, at) <@ _ststatus_data_avx2x4 (ststatus);
+    (* declassify ststatus *)
+     __ <- (init_msf);
+    ( ___0, r8, at) <@ _ststatus_data_avx2x4 (ststatus);
     stk <-
     (Array25.init
     (fun i => (get256 (WArray808.init64 (fun i => st.[i])) (0 + i))));
@@ -8890,7 +8963,7 @@ module M = {
       at <- 0;
     }
     len <- len;
-    (buf0, buf1, buf2, buf3,  _1, at) <@ _dump_updstate_avx2x4 (buf0, 
+    (buf0, buf1, buf2, buf3,  ___1, at) <@ _dump_updstate_avx2x4 (buf0, 
     buf1, buf2, buf3, off, stk, at, len);
     st <-
     (Array101.init

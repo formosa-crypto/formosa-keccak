@@ -7,9 +7,13 @@ provers = Z3@4.13
 pragmas = -Warn:uninit
 pragmas = -Warn:unused_unfold
 
-rdirs = Jasmin:../../../submodules/jasmin/eclib
-idirs = extracted
-idirs = common
-idirs = ref
-idirs = avx2
-idirs = avx2x4
+idirs = JazzEC:../arrays
+rdirs = ../core
+
+idirs = Jasmin:eclib
+rdirs = common
+idirs = fips202/common
+idirs = fips202/ref
+idirs = fips202/avx2
+idirs = fips202/avx2x4
+idirs = JazzEC:fips202/extracted

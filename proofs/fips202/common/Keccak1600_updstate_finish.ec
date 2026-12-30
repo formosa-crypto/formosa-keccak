@@ -2,8 +2,8 @@
    Keccak1600_updstate_finish.ec:
 
    Contracts of the single-lane `_finish_updstate` and of the status export
-   `ststatus_updstate` (src/fips202/ref/keccak1600_updstate.jinc), used by
-   ref/Keccak1600_updstate_ref.ec.
+   `ststatus_updstate` (src/fips202/ref/common/keccak1600_updstate.jinc), used by
+   ref/common/Keccak1600_updstate_ref.ec.
    (Kept apart from Keccak1600_updstate.ec and from the ref file: the
    low-level finish script is sensitive to the lemmas in scope.)
 ******************************************************************************)
@@ -13,7 +13,7 @@ from Jasmin require import JModel_x86.
 from JazzEC require import Keccak1600_Jazz.
 from JazzEC require import WArray200 WArray208.
 from JazzEC require import Array3 Array25 Array26.
-from CryptoSpecs require import JWordList.
+require import JWordList.
 from CryptoSpecs require import FIPS202_Keccakf1600.
 from CryptoSpecs require import FIPS202_SHA3_Spec Keccakf1600_Spec Keccak1600_Spec.
 require import Keccak1600_statebytes Keccak1600_subreadwrite Keccak1600_updstate.
@@ -30,7 +30,7 @@ hoare finish_updstate_spec_h _st:
  M._finish_updstate : st = _st ==> res = finish_updstate_spec _st.
 proof.
 proc. inline.
-seq 18: (st = _st /\ 
+seq 19: (st = _st /\
          (trailb, r8, at) = ststatus_data_spec st.[25]). 
 + auto => />; rewrite /ststatus_data_spec /=; do split. 
   + rewrite /truncateu8 !to_uint_shr ..2:/# of_uintK pmod_small 1:/# of_int_mod /#.
@@ -208,7 +208,8 @@ case(x < 25) => state_eq /=.
             rewrite !int2bs_mod /#.
           + rewrite/= eq_sym modzMDl initE ifT 1:/# /of_int !get_bits2w ..2:/# !int2bs_mod.
             rewrite mulrC int2bs_mulr_pow2 1:/# nth_cat size_nseq ifF 1:/# (int2bs_cat 8) 1:/#.
-            rewrite nth_cat size_int2bs ifT /#. 
+            have hx0 : 56 <= x0 by smt().
+            by rewrite nth_cat size_int2bs ifT /#.
     + rewrite initE ifT 1:/# /= initE ifT 1:/# /= initE ifT 1:/# /= initE ifT 1:/# /=.
       rewrite initE ifT 1:/# /= !get_setE 1:/# divzMDl 1:/# divz_small 1:/# !modzMDl.
       rewrite divzMDl 1:/# !modz_mod (pdiv_small (x0%%8)) 1:/# !addr0.
@@ -296,6 +297,26 @@ phoare finish_updstate_ph _r8 _tb _l:
  ==> squeezing_spec _r8 (ABSORB1600 _tb _r8 _l) 0 res
  ] = 1%r.
 proof. by conseq finish_updstate_ll (finish_updstate_h _r8 _tb _l). qed.
+
+lemma finish_state_ll: islossless M._finish_state by islossless.
+
+hoare finish_state_h _r8 _tb _l:
+ M._finish_state
+ : r8 = _r8 /\ at = size _l %% _r8 /\ trailb = _tb /\ pabsorb_spec _r8 _l st
+ ==> res = ABSORB1600 _tb _r8 _l.
+proof.
+proc; auto => &hr [#] -> -> -> Hp; have [Hr _] := Hp.
+rewrite -(finish_lanes_absorbing _r8 _tb _l st{hr} Hp).
+rewrite (xor_byte_at_st25E st{hr}); first smt(modz_ge0 ltz_pmod).
+by rewrite xor_byte_at_st25E 1:/#.
+qed.
+
+phoare finish_state_ph _r8 _tb _l:
+ [ M._finish_state
+ : r8 = _r8 /\ at = size _l %% _r8 /\ trailb = _tb /\ pabsorb_spec _r8 _l st
+ ==> res = ABSORB1600 _tb _r8 _l
+ ] = 1%r.
+proof. by conseq finish_state_ll (finish_state_h _r8 _tb _l). qed.
 
 (* ------------------------------------------------------------------------- *)
 (* the status export                                                         *)

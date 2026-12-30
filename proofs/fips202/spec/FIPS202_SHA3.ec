@@ -12,7 +12,7 @@ require BitEncoding.
 import BitEncoding.BitChunking.
 
 
-require export FIPS202_Keccakf1600 Keccak1600_arrays.
+from CryptoSpecs require export FIPS202_Keccakf1600 Keccak1600_arrays.
 
 
 (** Initial state *)

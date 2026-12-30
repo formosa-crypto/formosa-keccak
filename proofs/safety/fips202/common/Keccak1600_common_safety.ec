@@ -4,397 +4,433 @@
    Model: ../extracted/Keccak1600_Jazz_safety.ec (jasmin2ec -m safety).   *)
 (* -------------------------------------------------------------------- *)
 require import AllCore IntDiv CoreMap List Distr.
-require import Keccak1600_Jazz_safety.
+from JazzEC require import Keccak1600_Jazz_safety.
+require import Keccak1600_safety_lib.
 from Jasmin require import JModel_x86 Jcheck JSafety JByte_array.
 import JWord JUtils.
 
 (* -------------------------------------------------------------------- *)
-(* bitmaps of fully (un)initialised arrays, sub-array updates             *)
-require import SBArray208_200 SBArray808_800.
-hint simplify SBArray208_200.is_init_cell_set, SBArray808_800.is_init_cell_set.
-lemma BArray3_init_cell_ones k : BArray3.is_init_cell (BArray3.init_arr (W8.of_int 255)) k = true.
-proof. by rewrite eqT; apply (BArray3.init_arrP witness). qed.
+(* The bitmaps are computed by the hints of ByteArrayInit: word writes,   *)
+(* sub-array reads and writes, constant arrays; a fresh output array is   *)
+(* the constant 0 array.                                                  *)
+require import ByteArrayInit.
+from JazzEC require import SBArray208_200 SBArray808_800.
+clone ByteArrayInit as BI3 with theory A <- BArray3.
+clone ByteArrayInit as BI32 with theory A <- BArray32.
+clone ByteArrayInit as BI40 with theory A <- BArray40.
+clone ByteArrayInit as BI160 with theory A <- BArray160.
+clone ByteArrayInit as BI192 with theory A <- BArray192.
+clone ByteArrayInit as BI200 with theory A <- BArray200.
+clone ByteArrayInit as BI208 with theory A <- BArray208.
+clone ByteArrayInit as BI224 with theory A <- BArray224.
+clone ByteArrayInit as BI800 with theory A <- BArray800.
+clone ByteArrayInit as BI808 with theory A <- BArray808.
+clone SubByteArrayInit as SBI208_200 with theory SB <- SBArray208_200.
+clone SubByteArrayInit as SBI808_800 with theory SB <- SBArray808_800.
 lemma BArray3_init_cell_zeros k : BArray3.is_init_cell (BArray3.init_arr (W8.of_int 0)) k = !(0 <= k < 3).
 proof. by rewrite /BArray3.is_init_cell; case: (0 <= k < 3) => //= h; rewrite BArray3.initE h /= W8.to_uint_eq. qed.
-hint simplify BArray3_init_cell_ones, BArray3_init_cell_zeros.
-lemma BArray32_init_cell_ones k : BArray32.is_init_cell (BArray32.init_arr (W8.of_int 255)) k = true.
-proof. by rewrite eqT; apply (BArray32.init_arrP witness). qed.
+hint simplify BArray3_init_cell_zeros.
 lemma BArray32_init_cell_zeros k : BArray32.is_init_cell (BArray32.init_arr (W8.of_int 0)) k = !(0 <= k < 32).
 proof. by rewrite /BArray32.is_init_cell; case: (0 <= k < 32) => //= h; rewrite BArray32.initE h /= W8.to_uint_eq. qed.
-hint simplify BArray32_init_cell_ones, BArray32_init_cell_zeros.
-lemma BArray40_init_cell_ones k : BArray40.is_init_cell (BArray40.init_arr (W8.of_int 255)) k = true.
-proof. by rewrite eqT; apply (BArray40.init_arrP witness). qed.
+hint simplify BArray32_init_cell_zeros.
 lemma BArray40_init_cell_zeros k : BArray40.is_init_cell (BArray40.init_arr (W8.of_int 0)) k = !(0 <= k < 40).
 proof. by rewrite /BArray40.is_init_cell; case: (0 <= k < 40) => //= h; rewrite BArray40.initE h /= W8.to_uint_eq. qed.
-hint simplify BArray40_init_cell_ones, BArray40_init_cell_zeros.
-lemma BArray160_init_cell_ones k : BArray160.is_init_cell (BArray160.init_arr (W8.of_int 255)) k = true.
-proof. by rewrite eqT; apply (BArray160.init_arrP witness). qed.
+hint simplify BArray40_init_cell_zeros.
 lemma BArray160_init_cell_zeros k : BArray160.is_init_cell (BArray160.init_arr (W8.of_int 0)) k = !(0 <= k < 160).
 proof. by rewrite /BArray160.is_init_cell; case: (0 <= k < 160) => //= h; rewrite BArray160.initE h /= W8.to_uint_eq. qed.
-hint simplify BArray160_init_cell_ones, BArray160_init_cell_zeros.
-lemma BArray192_init_cell_ones k : BArray192.is_init_cell (BArray192.init_arr (W8.of_int 255)) k = true.
-proof. by rewrite eqT; apply (BArray192.init_arrP witness). qed.
+hint simplify BArray160_init_cell_zeros.
 lemma BArray192_init_cell_zeros k : BArray192.is_init_cell (BArray192.init_arr (W8.of_int 0)) k = !(0 <= k < 192).
 proof. by rewrite /BArray192.is_init_cell; case: (0 <= k < 192) => //= h; rewrite BArray192.initE h /= W8.to_uint_eq. qed.
-hint simplify BArray192_init_cell_ones, BArray192_init_cell_zeros.
-lemma BArray200_init_cell_ones k : BArray200.is_init_cell (BArray200.init_arr (W8.of_int 255)) k = true.
-proof. by rewrite eqT; apply (BArray200.init_arrP witness). qed.
+hint simplify BArray192_init_cell_zeros.
 lemma BArray200_init_cell_zeros k : BArray200.is_init_cell (BArray200.init_arr (W8.of_int 0)) k = !(0 <= k < 200).
 proof. by rewrite /BArray200.is_init_cell; case: (0 <= k < 200) => //= h; rewrite BArray200.initE h /= W8.to_uint_eq. qed.
-hint simplify BArray200_init_cell_ones, BArray200_init_cell_zeros.
-lemma BArray208_init_cell_ones k : BArray208.is_init_cell (BArray208.init_arr (W8.of_int 255)) k = true.
-proof. by rewrite eqT; apply (BArray208.init_arrP witness). qed.
+hint simplify BArray200_init_cell_zeros.
 lemma BArray208_init_cell_zeros k : BArray208.is_init_cell (BArray208.init_arr (W8.of_int 0)) k = !(0 <= k < 208).
 proof. by rewrite /BArray208.is_init_cell; case: (0 <= k < 208) => //= h; rewrite BArray208.initE h /= W8.to_uint_eq. qed.
-hint simplify BArray208_init_cell_ones, BArray208_init_cell_zeros.
-lemma BArray224_init_cell_ones k : BArray224.is_init_cell (BArray224.init_arr (W8.of_int 255)) k = true.
-proof. by rewrite eqT; apply (BArray224.init_arrP witness). qed.
+hint simplify BArray208_init_cell_zeros.
 lemma BArray224_init_cell_zeros k : BArray224.is_init_cell (BArray224.init_arr (W8.of_int 0)) k = !(0 <= k < 224).
 proof. by rewrite /BArray224.is_init_cell; case: (0 <= k < 224) => //= h; rewrite BArray224.initE h /= W8.to_uint_eq. qed.
-hint simplify BArray224_init_cell_ones, BArray224_init_cell_zeros.
-lemma BArray800_init_cell_ones k : BArray800.is_init_cell (BArray800.init_arr (W8.of_int 255)) k = true.
-proof. by rewrite eqT; apply (BArray800.init_arrP witness). qed.
+hint simplify BArray224_init_cell_zeros.
 lemma BArray800_init_cell_zeros k : BArray800.is_init_cell (BArray800.init_arr (W8.of_int 0)) k = !(0 <= k < 800).
 proof. by rewrite /BArray800.is_init_cell; case: (0 <= k < 800) => //= h; rewrite BArray800.initE h /= W8.to_uint_eq. qed.
-hint simplify BArray800_init_cell_ones, BArray800_init_cell_zeros.
-lemma BArray808_init_cell_ones k : BArray808.is_init_cell (BArray808.init_arr (W8.of_int 255)) k = true.
-proof. by rewrite eqT; apply (BArray808.init_arrP witness). qed.
+hint simplify BArray800_init_cell_zeros.
 lemma BArray808_init_cell_zeros k : BArray808.is_init_cell (BArray808.init_arr (W8.of_int 0)) k = !(0 <= k < 808).
 proof. by rewrite /BArray808.is_init_cell; case: (0 <= k < 808) => //= h; rewrite BArray808.initE h /= W8.to_uint_eq. qed.
-hint simplify BArray808_init_cell_ones, BArray808_init_cell_zeros.
+hint simplify BArray808_init_cell_zeros.
 
 lemma __HAS_FEATURE_proof _sELECTION _fEATURES :
-      (__HAS_FEATURE_spec _sELECTION _fEATURES).
+  __HAS_FEATURE_spec _sELECTION _fEATURES.
 proof.
+hint +safety.
 rewrite /__HAS_FEATURE_spec; proc.
-auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt()); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt().
+by auto => /> *; (try split); smt().
 qed.
 
-lemma __SHLQ_proof _x _shbytes : (__SHLQ_spec _x _shbytes).
+lemma __SHLQ_proof _x _shbytes :
+  __SHLQ_spec _x _shbytes.
 proof.
+hint +safety.
 rewrite /__SHLQ_spec; proc.
-auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt()); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt().
+sp 1.
+if.
++ by auto => /> *; (try split); smt().
+by auto => /> *; (try split); smt().
 qed.
 
-lemma __SHLDQ_proof _x _shbytes : (__SHLDQ_spec _x _shbytes).
+lemma __SHLDQ_proof _x _shbytes :
+  __SHLDQ_spec _x _shbytes.
 proof.
+hint +safety.
 rewrite /__SHLDQ_spec; proc.
-auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt()); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt().
+sp 1.
+if.
++ by auto => /> *; (try split); smt().
+by auto => /> *; (try split); smt().
 qed.
 
-lemma __SHLQ_256_proof _x _shbytes : (__SHLQ_256_spec _x _shbytes).
+lemma __SHLQ_256_proof _x _shbytes :
+  __SHLQ_256_spec _x _shbytes.
 proof.
+hint +safety.
 rewrite /__SHLQ_256_spec; proc.
-auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt()); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt().
+sp 1.
+if.
++ by auto => /> *; (try split); smt().
+by auto => /> *; (try split); smt().
 qed.
 
-lemma __KECCAK_F_proof _pERMUTATION : (__KECCAK_F_spec _pERMUTATION).
+lemma __KECCAK_F_proof _pERMUTATION :
+  __KECCAK_F_spec _pERMUTATION.
 proof.
+hint +safety.
 rewrite /__KECCAK_F_spec; proc.
-auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt()); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt().
+by auto => /> *; (try split); smt().
 qed.
 
-lemma __KECCAK_Fx4_proof _pERMUTATION : (__KECCAK_Fx4_spec _pERMUTATION).
+lemma __KECCAK_Fx4_proof _pERMUTATION :
+  __KECCAK_Fx4_spec _pERMUTATION.
 proof.
+hint +safety.
 rewrite /__KECCAK_Fx4_spec; proc.
-auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt()); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt().
+by auto => /> *; (try split); smt().
 qed.
 
-lemma keccakf1600_index_proof _x _y : (keccakf1600_index_spec _x _y).
+lemma keccakf1600_index_proof _x _y :
+  keccakf1600_index_spec _x _y.
 proof.
+hint +safety.
 rewrite /keccakf1600_index_spec; proc.
-auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt()); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt().
+by auto => /> *; (try split); smt().
 qed.
 
-lemma keccakf1600_rho_offsets_proof _i : (keccakf1600_rho_offsets_spec _i).
+lemma keccakf1600_rho_offsets_proof _i :
+  keccakf1600_rho_offsets_spec _i.
 proof.
+hint +safety.
 rewrite /keccakf1600_rho_offsets_spec; proc.
-wp; while ((valid trace_keccakf1600_rho_offsets)).
-+ (* loop body *)
-  auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt()); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt().
-(* before the loop *)
-auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt()); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt().
+wp; while (valid trace_keccakf1600_rho_offsets).
++ if.
+  + by auto => /> *; (try split); smt().
+  by auto => /> *; (try split); smt().
+by auto => /> *; (try split); smt().
 qed.
 
-lemma keccakf1600_rhotates_proof _x _y : (keccakf1600_rhotates_spec _x _y).
+lemma keccakf1600_rhotates_proof _x _y :
+  keccakf1600_rhotates_spec _x _y.
 proof.
+hint +safety.
 rewrite /keccakf1600_rhotates_spec; proc.
 inline M.keccakf1600_index.
 wp; ecall (keccakf1600_rho_offsets_proof param_1).
-auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt()); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt().
+by auto => /> *; try (split; [smt() | move=> *]); (try split); smt().
 qed.
 
 (* memory sub-reads/writes *)
 
 lemma __m_ilen_read_upto8_at_proof _buf _lEN _tRAIL _cUR _aT :
-      (__m_ilen_read_upto8_at_spec _buf _lEN _tRAIL _cUR _aT).
+  __m_ilen_read_upto8_at_spec _buf _lEN _tRAIL _cUR _aT.
 proof.
+hint +safety.
 rewrite /__m_ilen_read_upto8_at_spec; proc.
 inline M.__SHLQ.
 sp 3.
 if.
-+ (* then *)
-  auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt()); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt().
-+ (* else *)
++ by auto => /> *; (try split); smt().
+if.
++ sp 8.
   if.
-  + (* then *)
-    auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt()); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt().
-  + (* else *)
+  + by auto => /> *; (try split); smt().
+  by auto => /> *; (try split); smt().
+if.
++ sp 8.
+  if.
+  + sp 9.
     if.
-    + (* then *)
-      sp 8.
+    + sp 12.
       if.
-      + (* then *)
-        sp 9.
+      + sp 6.
         if.
-        + (* then *)
-          sp 12.
+        + sp 11.
           if.
-          + (* then *)
-            sp 6.
+          + sp 6.
             if.
-            + (* then *)
-              sp 11.
-              if.
-              + (* then *)
-                auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt()); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt().
-              + (* else *)
-                auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt()); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt().
-            + (* else *)
-              auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt()); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt().
-          + (* else *)
-            sp 5.
-            if.
-            + (* then *)
-              sp 11.
-              if.
-              + (* then *)
-                auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt()); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt().
-              + (* else *)
-                auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt()); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt().
-            + (* else *)
-              auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt()); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt().
-        + (* else *)
-          if.
-          + (* then *)
-            sp 11.
-            if.
-            + (* then *)
-              auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt()); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt().
-            + (* else *)
-              auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt()); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt().
-          + (* else *)
-            auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt()); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt().
-      + (* else *)
-        sp 8.
-        if.
-        + (* then *)
-          sp 12.
-          if.
-          + (* then *)
-            sp 6.
-            if.
-            + (* then *)
-              sp 11.
-              if.
-              + (* then *)
-                auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt()); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt().
-              + (* else *)
-                auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt()); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt().
-            + (* else *)
-              auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt()); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt().
-          + (* else *)
-            sp 5.
-            if.
-            + (* then *)
-              sp 11.
-              if.
-              + (* then *)
-                auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt()); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt().
-              + (* else *)
-                auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt()); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt().
-            + (* else *)
-              auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt()); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt().
-        + (* else *)
-          if.
-          + (* then *)
-            sp 11.
-            if.
-            + (* then *)
-              auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt()); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt().
-            + (* else *)
-              auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt()); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt().
-          + (* else *)
-            auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt()); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt().
-    + (* else *)
-      sp 1.
-      if.
-      + (* then *)
-        sp 12.
-        if.
-        + (* then *)
-          sp 6.
-          if.
-          + (* then *)
-            sp 11.
-            if.
-            + (* then *)
-              auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt()); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt().
-            + (* else *)
-              auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt()); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt().
-          + (* else *)
-            auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt()); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt().
-        + (* else *)
+            + by auto => /> *; (try split); smt().
+            by auto => /> *; (try split); smt().
           sp 5.
           if.
-          + (* then *)
-            sp 11.
-            if.
-            + (* then *)
-              auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt()); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt().
-            + (* else *)
-              auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt()); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt().
-          + (* else *)
-            auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt()); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt().
-      + (* else *)
+          + by auto => /> *; (try split); smt().
+          by auto => /> *; (try split); smt().
         if.
-        + (* then *)
-          sp 11.
+        + by auto => /> *; (try split); smt().
+        by auto => /> *; (try split); smt().
+      sp 5.
+      if.
+      + sp 11.
+        if.
+        + sp 6.
           if.
-          + (* then *)
-            auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt()); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt().
-          + (* else *)
-            auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt()); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt().
-        + (* else *)
-          auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt()); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt().
+          + by auto => /> *; (try split); smt().
+          by auto => /> *; (try split); smt().
+        sp 5.
+        if.
+        + by auto => /> *; (try split); smt().
+        by auto => /> *; (try split); smt().
+      if.
+      + by auto => /> *; (try split); smt().
+      by auto => /> *; (try split); smt().
+    if.
+    + sp 11.
+      if.
+      + sp 6.
+        if.
+        + by auto => /> *; (try split); smt().
+        by auto => /> *; (try split); smt().
+      sp 5.
+      if.
+      + by auto => /> *; (try split); smt().
+      by auto => /> *; (try split); smt().
+    if.
+    + by auto => /> *; (try split); smt().
+    by auto => /> *; (try split); smt().
+  sp 8.
+  if.
+  + sp 12.
+    if.
+    + sp 6.
+      if.
+      + sp 11.
+        if.
+        + sp 6.
+          if.
+          + by auto => /> *; (try split); smt().
+          by auto => /> *; (try split); smt().
+        sp 5.
+        if.
+        + by auto => /> *; (try split); smt().
+        by auto => /> *; (try split); smt().
+      if.
+      + by auto => /> *; (try split); smt().
+      by auto => /> *; (try split); smt().
+    sp 5.
+    if.
+    + sp 11.
+      if.
+      + sp 6.
+        if.
+        + by auto => /> *; (try split); smt().
+        by auto => /> *; (try split); smt().
+      sp 5.
+      if.
+      + by auto => /> *; (try split); smt().
+      by auto => /> *; (try split); smt().
+    if.
+    + by auto => /> *; (try split); smt().
+    by auto => /> *; (try split); smt().
+  if.
+  + sp 11.
+    if.
+    + sp 6.
+      if.
+      + by auto => /> *; (try split); smt().
+      by auto => /> *; (try split); smt().
+    sp 5.
+    if.
+    + by auto => /> *; (try split); smt().
+    by auto => /> *; (try split); smt().
+  if.
+  + by auto => /> *; (try split); smt().
+  by auto => /> *; (try split); smt().
+sp 1.
+if.
++ sp 12.
+  if.
+  + sp 6.
+    if.
+    + sp 11.
+      if.
+      + sp 6.
+        if.
+        + by auto => /> *; (try split); smt().
+        by auto => /> *; (try split); smt().
+      sp 5.
+      if.
+      + by auto => /> *; (try split); smt().
+      by auto => /> *; (try split); smt().
+    if.
+    + by auto => /> *; (try split); smt().
+    by auto => /> *; (try split); smt().
+  sp 5.
+  if.
+  + sp 11.
+    if.
+    + sp 6.
+      if.
+      + by auto => /> *; (try split); smt().
+      by auto => /> *; (try split); smt().
+    sp 5.
+    if.
+    + by auto => /> *; (try split); smt().
+    by auto => /> *; (try split); smt().
+  if.
+  + by auto => /> *; (try split); smt().
+  by auto => /> *; (try split); smt().
+if.
++ sp 11.
+  if.
+  + sp 6.
+    if.
+    + by auto => /> *; (try split); smt().
+    by auto => /> *; (try split); smt().
+  sp 5.
+  if.
+  + by auto => /> *; (try split); smt().
+  by auto => /> *; (try split); smt().
+if.
++ by auto => /> *; (try split); smt().
+by auto => /> *; (try split); smt().
 qed.
 
 lemma __m_ilen_read_upto16_at_proof _buf _lEN _tRAIL _cUR _aT :
-      (__m_ilen_read_upto16_at_spec _buf _lEN _tRAIL _cUR _aT).
+  __m_ilen_read_upto16_at_spec _buf _lEN _tRAIL _cUR _aT.
 proof.
+hint +safety.
 rewrite /__m_ilen_read_upto16_at_spec; proc.
 inline M.__SHLDQ.
 sp 3.
 if.
-+ (* then *)
-  auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt()); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt().
-+ (* else *)
++ by auto => /> *; (try split); smt().
+if.
++ sp 8.
   if.
-  + (* then *)
-    auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt()); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt().
-  + (* else *)
-    if.
-    + (* then *)
-      wp; ecall (__m_ilen_read_upto8_at_proof param_5 param_4 param_3 param_2 param_1).
-      auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt()); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt().
-    + (* else *)
-      wp; ecall (__m_ilen_read_upto8_at_proof param_15 param_14 param_13 param_12 param_11).
-      wp; ecall (__m_ilen_read_upto8_at_proof param_10 param_9 param_8 param_7 param_6).
-      auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt()); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt().
+  + by auto => /> *; (try split); smt().
+  by auto => /> *; (try split); smt().
+if.
++ wp; ecall (__m_ilen_read_upto8_at_proof param_5 param_4 param_3 param_2 param_1).
+  by auto => /> *; try (split; [smt() | move=> *]); (try split); smt().
+wp; ecall (__m_ilen_read_upto8_at_proof param_15 param_14 param_13 param_12 param_11).
+wp; ecall (__m_ilen_read_upto8_at_proof param_10 param_9 param_8 param_7 param_6).
+by auto => /> *; do 2! (try (split; [smt() | move=> *])); (try split); smt().
 qed.
 
 lemma __m_ilen_read_upto32_at_proof _buf _lEN _tRAIL _cUR _aT :
-      (__m_ilen_read_upto32_at_spec _buf _lEN _tRAIL _cUR _aT).
+  __m_ilen_read_upto32_at_spec _buf _lEN _tRAIL _cUR _aT.
 proof.
+hint +safety.
 rewrite /__m_ilen_read_upto32_at_spec; proc.
 sp 3.
 if.
-+ (* then *)
-  auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt()); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt().
-+ (* else *)
-  if.
-  + (* then *)
-    auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt()); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt().
-  + (* else *)
-    if.
-    + (* then *)
-      wp; ecall (__m_ilen_read_upto16_at_proof param_3 param_2 param_1 param_0 param).
-      auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt()); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt().
-    + (* else *)
-      wp; ecall (__m_ilen_read_upto16_at_proof param_13 param_12 param_11 param_10 param_9).
-      wp; ecall (__m_ilen_read_upto16_at_proof param_8 param_7 param_6 param_5 param_4).
-      auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt()); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt().
++ by auto => /> *; (try split); smt().
+if.
++ by auto => /> *; (try split); smt().
+if.
++ wp; ecall (__m_ilen_read_upto16_at_proof param_3 param_2 param_1 param_0 param).
+  by auto => /> *; try (split; [smt() | move=> *]); (try split); smt().
+wp; ecall (__m_ilen_read_upto16_at_proof param_13 param_12 param_11 param_10 param_9).
+wp; ecall (__m_ilen_read_upto16_at_proof param_8 param_7 param_6 param_5 param_4).
+by auto => /> *; do 2! (try (split; [smt() | move=> *])); (try split); smt().
 qed.
 
 lemma __m_ilen_read_bcast_upto8_at_proof _buf _lEN _tRAIL _cUR _aT :
-      (__m_ilen_read_bcast_upto8_at_spec _buf _lEN _tRAIL _cUR _aT).
+  __m_ilen_read_bcast_upto8_at_spec _buf _lEN _tRAIL _cUR _aT.
 proof.
+hint +safety.
 rewrite /__m_ilen_read_bcast_upto8_at_spec; proc.
 inline M.__SHLQ_256.
 sp 3.
 if.
-+ (* then *)
-  auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt()); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt().
-+ (* else *)
++ by auto => /> *; (try split); smt().
+if.
++ sp 8.
   if.
-  + (* then *)
-    auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt()); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt().
-  + (* else *)
-    wp; ecall (__m_ilen_read_upto8_at_proof param_5 param_4 param_3 param_2 param_1).
-    auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt()); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt().
+  + by auto => /> *; (try split); smt().
+  by auto => /> *; (try split); smt().
+wp; ecall (__m_ilen_read_upto8_at_proof param_5 param_4 param_3 param_2 param_1).
+by auto => /> *; try (split; [smt() | move=> *]); (try split); smt().
 qed.
 
 lemma __m_ilen_write_upto8_proof _buf _lEN _w :
-      (__m_ilen_write_upto8_spec _buf _lEN _w).
+  __m_ilen_write_upto8_spec _buf _lEN _w.
 proof.
+hint +safety.
 rewrite /__m_ilen_write_upto8_spec; proc.
 sp 3.
 if.
-+ (* then *)
++ if.
+  + by auto => /> *; (try split); smt().
   if.
-  + (* then *)
-    auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt()); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt().
-  + (* else *)
+  + sp 7.
     if.
-    + (* then *)
-      sp 7.
+    + sp 7.
       if.
-      + (* then *)
-        auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt()); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt().
-      + (* else *)
-        auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt()); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt().
-    + (* else *)
-      if.
-      + (* then *)
-        auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt()); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt().
-      + (* else *)
-        auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt()); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt().
-+ (* else *)
-  auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt()); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt().
+      + by auto => /> *; (try split); smt().
+      by auto => /> *; (try split); smt().
+    if.
+    + by auto => /> *; (try split); smt().
+    by auto => /> *; (try split); smt().
+  if.
+  + sp 7.
+    if.
+    + by auto => /> *; (try split); smt().
+    by auto => /> *; (try split); smt().
+  if.
+  + by auto => /> *; (try split); smt().
+  by auto => /> *; (try split); smt().
+by auto => /> *; (try split); smt().
 qed.
 
 lemma __m_ilen_write_upto16_proof _buf _lEN _w :
-      (__m_ilen_write_upto16_spec _buf _lEN _w).
+  __m_ilen_write_upto16_spec _buf _lEN _w.
 proof.
+hint +safety.
 rewrite /__m_ilen_write_upto16_spec; proc.
 sp 3.
 if.
-+ (* then *)
++ if.
+  + by auto => /> *; (try split); smt().
   if.
-  + (* then *)
-    auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt()); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt().
-  + (* else *)
-    wp; ecall (__m_ilen_write_upto8_proof param_1 param_0 param).
-    auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt()); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt().
-+ (* else *)
-  auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt()); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt().
+  + wp; ecall (__m_ilen_write_upto8_proof param_1 param_0 param).
+    by auto => /> *; try (split; [smt() | move=> *]); (try split); smt().
+  wp; ecall (__m_ilen_write_upto8_proof param_1 param_0 param).
+  by auto => /> *; try (split; [smt() | move=> *]); (try split); smt().
+by auto => /> *; (try split); smt().
 qed.
 
 lemma __m_ilen_write_upto32_proof _buf _lEN _w :
-      (__m_ilen_write_upto32_spec _buf _lEN _w).
+  __m_ilen_write_upto32_spec _buf _lEN _w.
 proof.
+hint +safety.
 rewrite /__m_ilen_write_upto32_spec; proc.
 sp 3.
 if.
-+ (* then *)
++ if.
+  + by auto => /> *; (try split); smt().
+  sp 1.
   if.
-  + (* then *)
-    auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt()); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt().
-  + (* else *)
-    wp; ecall (__m_ilen_write_upto16_proof param_1 param_0 param).
-    auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt()); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt().
-+ (* else *)
-  auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt()); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt().
+  + wp; ecall (__m_ilen_write_upto16_proof param_1 param_0 param).
+    by auto => /> *; try (split; [smt() | move=> *]); (try split); smt().
+  wp; ecall (__m_ilen_write_upto16_proof param_1 param_0 param).
+  by auto => /> *; try (split; [smt() | move=> *]); (try split); smt().
+by auto => /> *; (try split); smt().
 qed.
 
 (* -------------------------------------------------------------------- *)
@@ -460,8 +496,9 @@ by case=> [|[|[|[|[|[|[|]]]]]]] ->.
 qed.
 
 lemma __m_rlen_read_upto8_proof _buf _len :
-      (__m_rlen_read_upto8_spec _buf _len).
+  __m_rlen_read_upto8_spec _buf _len.
 proof.
+hint +safety.
 rewrite /__m_rlen_read_upto8_spec; proc.
 auto => &m /> *.
 case: (8 <= len{m}) => h8; 1: smt().
@@ -471,8 +508,9 @@ smt().
 qed.
 
 lemma __m_rlen_write_upto8_proof _buf _data _len :
-      (__m_rlen_write_upto8_spec _buf _data _len).
+  __m_rlen_write_upto8_spec _buf _data _len.
 proof.
+hint +safety.
 rewrite /__m_rlen_write_upto8_spec; proc.
 auto => &m /> *.
 case: (8 <= len{m}) => h8; 1: smt().
@@ -486,8 +524,10 @@ qed.
 lemma to_uint_and255 (w: W64.t) : 0 <= to_uint (w `&` W64.of_int 255) < 256.
 proof. by rewrite (: 255 = 2^8-1) // to_uint_and_mod //; smt(modz_cmp). qed.
 
-lemma _ststatus_data_proof _ststatus : (_ststatus_data_spec _ststatus).
+lemma _ststatus_data_proof _ststatus :
+  _ststatus_data_spec _ststatus.
 proof.
+hint +safety.
 rewrite /_ststatus_data_spec; proc.
 auto => &m /= _.
 pose x := (ststatus{m} `>>` W8.of_int 8) `&` W64.of_int 255.
@@ -506,69 +546,58 @@ qed.
 (* 4-way pack/unpack *)
 
 lemma __u256x4_4u64x4_proof _x0 _x1 _x2 _x3 :
-      (__u256x4_4u64x4_spec _x0 _x1 _x2 _x3).
+  __u256x4_4u64x4_spec _x0 _x1 _x2 _x3.
 proof.
+hint +safety.
 rewrite /__u256x4_4u64x4_spec; proc.
-auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt()); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt().
+by auto => /> *; (try split); smt().
 qed.
 
 lemma __st4x_pack_proof _st4x _b_st4x _st0 _b_st0 _st1 _b_st1 _st2 _b_st2 _st3 _b_st3 :
-      (__st4x_pack_spec _st4x _b_st4x _st0 _b_st0 _st1 _b_st1 _st2 _b_st2
-      _st3 _b_st3).
+  __st4x_pack_spec _st4x _b_st4x _st0 _b_st0 _st1 _b_st1 _st2 _b_st2 _st3 _b_st3.
 proof.
+hint +safety.
 rewrite /__st4x_pack_spec; proc.
-wp; while ((valid trace___st4x_pack /\ 0 <= i <= 6 /\ BArray800.is_init b_st4x 0 (128 * i))).
-+ (* loop body *)
-  wp; ecall (__u256x4_4u64x4_proof param_2 param_1 param_0 param).
-  auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt()); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt().
-(* before the loop *)
-auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt()); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt().
+wp; while (valid trace___st4x_pack /\ 0 <= i <= 6 /\ BArray800.is_init b_st4x 0 (128 * i)).
++ wp; ecall (__u256x4_4u64x4_proof param_2 param_1 param_0 param).
+  by auto => /> *;
+     try (split; [smt(BI800.is_init_set256d_in BI800.is_init_set256d_out BI800.is_init_set64d_in
+                      BI800.is_init_set64d_out) | move=> *]);
+     (try split);
+     smt(BI800.is_init_set256d_in BI800.is_init_set256d_out BI800.is_init_set64d_in
+         BI800.is_init_set64d_out).
+by auto => /> *; (try split);
+   smt(BI800.is_init_set256d_in BI800.is_init_set256d_out BI800.is_init_set64d_in
+       BI800.is_init_set64d_out).
 qed.
 
 lemma __4u64x4_u256x4_proof _y0 _y1 _y2 _y3 :
-      (__4u64x4_u256x4_spec _y0 _y1 _y2 _y3).
+  __4u64x4_u256x4_spec _y0 _y1 _y2 _y3.
 proof.
+hint +safety.
 rewrite /__4u64x4_u256x4_spec; proc.
-auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt()); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt().
+by auto => /> *; (try split); smt().
 qed.
 
 lemma __st4x_unpack_proof _st0 _b_st0 _st1 _b_st1 _st2 _b_st2 _st3 _b_st3 _st4x _b_st4x :
-      (__st4x_unpack_spec _st0 _b_st0 _st1 _b_st1 _st2 _b_st2 _st3 _b_st3
-      _st4x _b_st4x).
+  __st4x_unpack_spec _st0 _b_st0 _st1 _b_st1 _st2 _b_st2 _st3 _b_st3 _st4x _b_st4x.
 proof.
+hint +safety.
 rewrite /__st4x_unpack_spec; proc.
-wp; while ((valid trace___st4x_unpack /\ 0 <= i <= 6 /\ BArray200.is_init b_st0 0 (32 * i) /\ BArray200.is_init b_st1 0 (32 * i) /\ BArray200.is_init b_st2 0 (32 * i) /\ BArray200.is_init b_st3 0 (32 * i))).
-+ (* loop body *)
-  wp; ecall (__4u64x4_u256x4_proof param_2 param_1 param_0 param).
-  auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt()); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt().
-(* before the loop *)
-auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt()); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt().
+wp; while (valid trace___st4x_unpack /\ 0 <= i <= 6 /\ BArray200.is_init b_st0 0 (32 * i) /\
+           BArray200.is_init b_st1 0 (32 * i) /\ BArray200.is_init b_st2 0 (32 * i) /\
+           BArray200.is_init b_st3 0 (32 * i)).
++ wp; ecall (__4u64x4_u256x4_proof param_2 param_1 param_0 param).
+  by auto => /> *;
+     try (split; [smt(BI200.is_init_set256d_in BI200.is_init_set256d_out BI200.is_init_set64d_in
+                      BI200.is_init_set64d_out) | move=> *]);
+     (try split);
+     smt(BI200.is_init_set256d_in BI200.is_init_set256d_out BI200.is_init_set64d_in
+         BI200.is_init_set64d_out).
+by auto => /> *; (try split);
+   smt(BI200.is_init_set256d_in BI200.is_init_set256d_out BI200.is_init_set64d_in
+       BI200.is_init_set64d_out).
 qed.
-
-(* -------------------------------------------------------------------- *)
-(* word facts used by the streaming (updstate) code                        *)
-lemma and7_to_uint (a : int) :
-  0 <= a < 18446744073709551616 =>
-  to_uint (W64.of_int a `&` W64.of_int 7) = a %% 8.
-proof.
-move=> ha; rewrite (: 7 = 2^3 - 1) // to_uint_and_mod // of_uintK.
-by rewrite (modz_small a) //; smt().
-qed.
-
-lemma and7_nz (a : int) :
-  0 <= a < 18446744073709551616 =>
-  (W64.of_int a `&` W64.of_int 7 <> W64.of_int 0) = (a %% 8 <> 0).
-proof. by move=> ha; rewrite W64.to_uint_eq /= (and7_to_uint a ha). qed.
-
-lemma int_shr3 (a : int) : a `|>>` 3 = a %/ 8.
-proof. by rewrite /(`|>>`) /(`<<`) /=. qed.
-
-lemma int_shl3 (a : int) : a `<<` 3 = a * 8.
-proof. by rewrite /(`<<`) /=. qed.
-
-lemma chunks8 (l : int) :
-  0 <= l => 32 * (l %/ 32) + (if 16 <= l %% 32 then 16 else 0) + (if 8 <= l %% 16 then 8 else 0) = 8 * (l %/ 8).
-proof. smt(). qed.
 
 (* -------------------------------------------------------------------- *)
 (* Array variants, abstracted over the array size.                       *)
@@ -578,27 +607,27 @@ abstract theory ReadWriteArraySafety.
 op _ASIZE: int.
 
 axiom _ASIZE_ge0: 0 <= _ASIZE.
+hint simplify _ASIZE_ge0.
 axiom _ASIZE_u64: _ASIZE < W64.modulus.
 
 (* the ui64 range conditions of the model are stated with the literal 2^64-1 *)
 lemma _ASIZE_max: _ASIZE <= 18446744073709551615.
 proof. smt(_ASIZE_u64 pow2_64). qed.
 
+(* `size` is kept as an alias of _ASIZE: ByteArrayInit refers to it *)
 clone import ByteArray as A
- with op size <- _ASIZE
-      proof ge0_size by exact _ASIZE_ge0.
+ with op size <= _ASIZE.
 
-lemma A_init_cell_ones k : A.is_init_cell (A.init_arr (W8.of_int 255)) k = true.
-proof. by rewrite eqT; apply (A.init_arrP witness). qed.
+clone ByteArrayInit as BI_ASIZE with theory A <- A.
+
 lemma A_init_cell_zeros k : A.is_init_cell (A.init_arr (W8.of_int 0)) k = !(0 <= k < _ASIZE).
 proof. by rewrite /A.is_init_cell; case: (0 <= k < _ASIZE) => //= h; rewrite A.initE h /= W8.to_uint_eq. qed.
-hint simplify A_init_cell_ones, A_init_cell_zeros.
+hint simplify A_init_cell_zeros.
 
 (* The array procedures of Keccak1600_Jazz_ASIZE_safety (extracted at
    _ASIZE = 999), with BArray999 replaced by A and 999 by _ASIZE,
    the size-independent callees taken from Keccak1600_Jazz_safety.M, and
-   their safety specifications restated over MM. Generated by
-   scripts/asize_transform.py --safety; checked by
+   their safety specifications restated over MM; checked by
    ../extracted/Keccak1600_subreadwrite_checkXtr.ec. *)
 
 module MM = {
@@ -1692,14 +1721,13 @@ module MM = {
           (A.set64d b_buf (offset + dELTA)
           (W64.of_int 18446744073709551615));
           buf <-
-          (A.set64d buf (offset + dELTA) (MOVV_64 (truncateu64 w)));
+          (A.set64d buf (offset + dELTA) (VPEXTR_64 w (W8.of_int 0)));
           dELTA <- (dELTA + 8);
           lEN <- (lEN - 8);
-          w <- (VPUNPCKH_2u64 w w);
+          t64 <- (VPEXTR_64 w (W8.of_int 1));
         } else {
-          
+          t64 <- (VPEXTR_64 w (W8.of_int 0));
         }
-        t64 <- (MOVV_64 (truncateu64 w));
         b_param <- b_buf;
         param_3 <- buf;
         param_2 <- offset;
@@ -3118,283 +3146,367 @@ op __a_rlen_write_upto8_spec _buf _b_buf _off _data _len =
    (valid res.`4))].
 
 lemma __a_ilen_read_upto8_at_proof _buf _b_buf _offset _dELTA _lEN _tRAIL _cUR _aT :
-      (__a_ilen_read_upto8_at_spec _buf _b_buf _offset _dELTA _lEN _tRAIL
-      _cUR _aT).
+  __a_ilen_read_upto8_at_spec _buf _b_buf _offset _dELTA _lEN _tRAIL _cUR _aT.
 proof.
+hint +safety.
 rewrite /__a_ilen_read_upto8_at_spec; proc.
 inline M.__SHLQ.
 sp 3.
 if.
-+ (* then *)
-  auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(_ASIZE_ge0 _ASIZE_max)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(_ASIZE_ge0 _ASIZE_max).
-+ (* else *)
++ by auto => /> *; (try split); smt(_ASIZE_ge0 _ASIZE_max).
+if.
++ sp 10.
   if.
-  + (* then *)
-    auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(_ASIZE_ge0 _ASIZE_max)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(_ASIZE_ge0 _ASIZE_max).
-  + (* else *)
+  + by auto => /> *; (try split); smt(_ASIZE_ge0 _ASIZE_max).
+  by auto => /> *; (try split); smt(_ASIZE_ge0 _ASIZE_max).
+if.
++ sp 10.
+  if.
+  + sp 7.
     if.
-    + (* then *)
-      sp 10.
+    + sp 12.
       if.
-      + (* then *)
-        sp 7.
+      + sp 6.
         if.
-        + (* then *)
-          sp 12.
+        + sp 12.
           if.
-          + (* then *)
-            sp 6.
+          + sp 6.
             if.
-            + (* then *)
-              sp 12.
-              if.
-              + (* then *)
-                auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(_ASIZE_ge0 _ASIZE_max)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(_ASIZE_ge0 _ASIZE_max).
-              + (* else *)
-                auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(_ASIZE_ge0 _ASIZE_max)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(_ASIZE_ge0 _ASIZE_max).
-            + (* else *)
-              auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(_ASIZE_ge0 _ASIZE_max)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(_ASIZE_ge0 _ASIZE_max).
-          + (* else *)
-            sp 5.
-            if.
-            + (* then *)
-              sp 12.
-              if.
-              + (* then *)
-                auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(_ASIZE_ge0 _ASIZE_max)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(_ASIZE_ge0 _ASIZE_max).
-              + (* else *)
-                auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(_ASIZE_ge0 _ASIZE_max)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(_ASIZE_ge0 _ASIZE_max).
-            + (* else *)
-              auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(_ASIZE_ge0 _ASIZE_max)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(_ASIZE_ge0 _ASIZE_max).
-        + (* else *)
-          if.
-          + (* then *)
-            sp 12.
-            if.
-            + (* then *)
-              auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(_ASIZE_ge0 _ASIZE_max)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(_ASIZE_ge0 _ASIZE_max).
-            + (* else *)
-              auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(_ASIZE_ge0 _ASIZE_max)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(_ASIZE_ge0 _ASIZE_max).
-          + (* else *)
-            auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(_ASIZE_ge0 _ASIZE_max)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(_ASIZE_ge0 _ASIZE_max).
-      + (* else *)
-        sp 6.
-        if.
-        + (* then *)
-          sp 12.
-          if.
-          + (* then *)
-            sp 6.
-            if.
-            + (* then *)
-              sp 12.
-              if.
-              + (* then *)
-                auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(_ASIZE_ge0 _ASIZE_max)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(_ASIZE_ge0 _ASIZE_max).
-              + (* else *)
-                auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(_ASIZE_ge0 _ASIZE_max)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(_ASIZE_ge0 _ASIZE_max).
-            + (* else *)
-              auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(_ASIZE_ge0 _ASIZE_max)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(_ASIZE_ge0 _ASIZE_max).
-          + (* else *)
-            sp 5.
-            if.
-            + (* then *)
-              sp 12.
-              if.
-              + (* then *)
-                auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(_ASIZE_ge0 _ASIZE_max)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(_ASIZE_ge0 _ASIZE_max).
-              + (* else *)
-                auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(_ASIZE_ge0 _ASIZE_max)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(_ASIZE_ge0 _ASIZE_max).
-            + (* else *)
-              auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(_ASIZE_ge0 _ASIZE_max)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(_ASIZE_ge0 _ASIZE_max).
-        + (* else *)
-          if.
-          + (* then *)
-            sp 12.
-            if.
-            + (* then *)
-              auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(_ASIZE_ge0 _ASIZE_max)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(_ASIZE_ge0 _ASIZE_max).
-            + (* else *)
-              auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(_ASIZE_ge0 _ASIZE_max)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(_ASIZE_ge0 _ASIZE_max).
-          + (* else *)
-            auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(_ASIZE_ge0 _ASIZE_max)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(_ASIZE_ge0 _ASIZE_max).
-    + (* else *)
-      sp 1.
-      if.
-      + (* then *)
-        sp 12.
-        if.
-        + (* then *)
-          sp 6.
-          if.
-          + (* then *)
-            sp 12.
-            if.
-            + (* then *)
-              auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(_ASIZE_ge0 _ASIZE_max)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(_ASIZE_ge0 _ASIZE_max).
-            + (* else *)
-              auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(_ASIZE_ge0 _ASIZE_max)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(_ASIZE_ge0 _ASIZE_max).
-          + (* else *)
-            auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(_ASIZE_ge0 _ASIZE_max)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(_ASIZE_ge0 _ASIZE_max).
-        + (* else *)
+            + by auto => /> *; (try split); smt(_ASIZE_ge0 _ASIZE_max).
+            by auto => /> *; (try split); smt(_ASIZE_ge0 _ASIZE_max).
           sp 5.
           if.
-          + (* then *)
-            sp 12.
-            if.
-            + (* then *)
-              auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(_ASIZE_ge0 _ASIZE_max)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(_ASIZE_ge0 _ASIZE_max).
-            + (* else *)
-              auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(_ASIZE_ge0 _ASIZE_max)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(_ASIZE_ge0 _ASIZE_max).
-          + (* else *)
-            auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(_ASIZE_ge0 _ASIZE_max)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(_ASIZE_ge0 _ASIZE_max).
-      + (* else *)
+          + by auto => /> *; (try split); smt(_ASIZE_ge0 _ASIZE_max).
+          by auto => /> *; (try split); smt(_ASIZE_ge0 _ASIZE_max).
         if.
-        + (* then *)
-          sp 12.
+        + by auto => /> *; (try split); smt(_ASIZE_ge0 _ASIZE_max).
+        by auto => /> *; (try split); smt(_ASIZE_ge0 _ASIZE_max).
+      sp 5.
+      if.
+      + sp 12.
+        if.
+        + sp 6.
           if.
-          + (* then *)
-            auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(_ASIZE_ge0 _ASIZE_max)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(_ASIZE_ge0 _ASIZE_max).
-          + (* else *)
-            auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(_ASIZE_ge0 _ASIZE_max)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(_ASIZE_ge0 _ASIZE_max).
-        + (* else *)
-          auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(_ASIZE_ge0 _ASIZE_max)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(_ASIZE_ge0 _ASIZE_max).
+          + by auto => /> *; (try split); smt(_ASIZE_ge0 _ASIZE_max).
+          by auto => /> *; (try split); smt(_ASIZE_ge0 _ASIZE_max).
+        sp 5.
+        if.
+        + by auto => /> *; (try split); smt(_ASIZE_ge0 _ASIZE_max).
+        by auto => /> *; (try split); smt(_ASIZE_ge0 _ASIZE_max).
+      if.
+      + by auto => /> *; (try split); smt(_ASIZE_ge0 _ASIZE_max).
+      by auto => /> *; (try split); smt(_ASIZE_ge0 _ASIZE_max).
+    if.
+    + sp 12.
+      if.
+      + sp 6.
+        if.
+        + by auto => /> *; (try split); smt(_ASIZE_ge0 _ASIZE_max).
+        by auto => /> *; (try split); smt(_ASIZE_ge0 _ASIZE_max).
+      sp 5.
+      if.
+      + by auto => /> *; (try split); smt(_ASIZE_ge0 _ASIZE_max).
+      by auto => /> *; (try split); smt(_ASIZE_ge0 _ASIZE_max).
+    if.
+    + by auto => /> *; (try split); smt(_ASIZE_ge0 _ASIZE_max).
+    by auto => /> *; (try split); smt(_ASIZE_ge0 _ASIZE_max).
+  sp 6.
+  if.
+  + sp 12.
+    if.
+    + sp 6.
+      if.
+      + sp 12.
+        if.
+        + sp 6.
+          if.
+          + by auto => /> *; (try split); smt(_ASIZE_ge0 _ASIZE_max).
+          by auto => /> *; (try split); smt(_ASIZE_ge0 _ASIZE_max).
+        sp 5.
+        if.
+        + by auto => /> *; (try split); smt(_ASIZE_ge0 _ASIZE_max).
+        by auto => /> *; (try split); smt(_ASIZE_ge0 _ASIZE_max).
+      if.
+      + by auto => /> *; (try split); smt(_ASIZE_ge0 _ASIZE_max).
+      by auto => /> *; (try split); smt(_ASIZE_ge0 _ASIZE_max).
+    sp 5.
+    if.
+    + sp 12.
+      if.
+      + sp 6.
+        if.
+        + by auto => /> *; (try split); smt(_ASIZE_ge0 _ASIZE_max).
+        by auto => /> *; (try split); smt(_ASIZE_ge0 _ASIZE_max).
+      sp 5.
+      if.
+      + by auto => /> *; (try split); smt(_ASIZE_ge0 _ASIZE_max).
+      by auto => /> *; (try split); smt(_ASIZE_ge0 _ASIZE_max).
+    if.
+    + by auto => /> *; (try split); smt(_ASIZE_ge0 _ASIZE_max).
+    by auto => /> *; (try split); smt(_ASIZE_ge0 _ASIZE_max).
+  if.
+  + sp 12.
+    if.
+    + sp 6.
+      if.
+      + by auto => /> *; (try split); smt(_ASIZE_ge0 _ASIZE_max).
+      by auto => /> *; (try split); smt(_ASIZE_ge0 _ASIZE_max).
+    sp 5.
+    if.
+    + by auto => /> *; (try split); smt(_ASIZE_ge0 _ASIZE_max).
+    by auto => /> *; (try split); smt(_ASIZE_ge0 _ASIZE_max).
+  if.
+  + by auto => /> *; (try split); smt(_ASIZE_ge0 _ASIZE_max).
+  by auto => /> *; (try split); smt(_ASIZE_ge0 _ASIZE_max).
+sp 1.
+if.
++ sp 12.
+  if.
+  + sp 6.
+    if.
+    + sp 12.
+      if.
+      + sp 6.
+        if.
+        + by auto => /> *; (try split); smt(_ASIZE_ge0 _ASIZE_max).
+        by auto => /> *; (try split); smt(_ASIZE_ge0 _ASIZE_max).
+      sp 5.
+      if.
+      + by auto => /> *; (try split); smt(_ASIZE_ge0 _ASIZE_max).
+      by auto => /> *; (try split); smt(_ASIZE_ge0 _ASIZE_max).
+    if.
+    + by auto => /> *; (try split); smt(_ASIZE_ge0 _ASIZE_max).
+    by auto => /> *; (try split); smt(_ASIZE_ge0 _ASIZE_max).
+  sp 5.
+  if.
+  + sp 12.
+    if.
+    + sp 6.
+      if.
+      + by auto => /> *; (try split); smt(_ASIZE_ge0 _ASIZE_max).
+      by auto => /> *; (try split); smt(_ASIZE_ge0 _ASIZE_max).
+    sp 5.
+    if.
+    + by auto => /> *; (try split); smt(_ASIZE_ge0 _ASIZE_max).
+    by auto => /> *; (try split); smt(_ASIZE_ge0 _ASIZE_max).
+  if.
+  + by auto => /> *; (try split); smt(_ASIZE_ge0 _ASIZE_max).
+  by auto => /> *; (try split); smt(_ASIZE_ge0 _ASIZE_max).
+if.
++ sp 12.
+  if.
+  + sp 6.
+    if.
+    + by auto => /> *; (try split); smt(_ASIZE_ge0 _ASIZE_max).
+    by auto => /> *; (try split); smt(_ASIZE_ge0 _ASIZE_max).
+  sp 5.
+  if.
+  + by auto => /> *; (try split); smt(_ASIZE_ge0 _ASIZE_max).
+  by auto => /> *; (try split); smt(_ASIZE_ge0 _ASIZE_max).
+if.
++ by auto => /> *; (try split); smt(_ASIZE_ge0 _ASIZE_max).
+by auto => /> *; (try split); smt(_ASIZE_ge0 _ASIZE_max).
 qed.
 
 lemma __a_ilen_read_upto16_at_proof _buf _b_buf _offset _dELTA _lEN _tRAIL _cUR _aT :
-      (__a_ilen_read_upto16_at_spec _buf _b_buf _offset _dELTA _lEN _tRAIL
-      _cUR _aT).
+  __a_ilen_read_upto16_at_spec _buf _b_buf _offset _dELTA _lEN _tRAIL _cUR _aT.
 proof.
+hint +safety.
 rewrite /__a_ilen_read_upto16_at_spec; proc.
 inline M.__SHLDQ.
 sp 9.
 if.
-+ (* then *)
-  auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(_ASIZE_ge0 _ASIZE_max)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(_ASIZE_ge0 _ASIZE_max).
-+ (* else *)
++ by auto => /> *; (try split); smt(_ASIZE_ge0 _ASIZE_max).
+if.
++ sp 10.
   if.
-  + (* then *)
-    auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(_ASIZE_ge0 _ASIZE_max)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(_ASIZE_ge0 _ASIZE_max).
-  + (* else *)
-    if.
-    + (* then *)
-      wp; ecall (__a_ilen_read_upto8_at_proof param_7 b_param param_6 param_5 param_4 param_3 param_2 param_1).
-      auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(_ASIZE_ge0 _ASIZE_max)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(_ASIZE_ge0 _ASIZE_max).
-    + (* else *)
-      wp; ecall (__a_ilen_read_upto8_at_proof param_21 b_param_0 param_20 param_19 param_18 param_17 param_16 param_15).
-      wp; ecall (__a_ilen_read_upto8_at_proof param_14 b_param_1 param_13 param_12 param_11 param_10 param_9 param_8).
-      auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(_ASIZE_ge0 _ASIZE_max)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(_ASIZE_ge0 _ASIZE_max).
+  + by auto => /> *; (try split); smt(_ASIZE_ge0 _ASIZE_max).
+  by auto => /> *; (try split); smt(_ASIZE_ge0 _ASIZE_max).
+if.
++ wp; ecall (__a_ilen_read_upto8_at_proof param_7 b_param param_6 param_5 param_4 param_3 param_2
+             param_1).
+  by auto => /> *; try (split; [smt(_ASIZE_ge0 _ASIZE_max) | move=> *]); (try split);
+     smt(_ASIZE_ge0 _ASIZE_max).
+wp; ecall (__a_ilen_read_upto8_at_proof param_21 b_param_0 param_20 param_19 param_18 param_17
+           param_16 param_15).
+wp; ecall (__a_ilen_read_upto8_at_proof param_14 b_param_1 param_13 param_12 param_11 param_10
+           param_9 param_8).
+by auto => /> *; do 2! (try (split; [smt(_ASIZE_ge0 _ASIZE_max) | move=> *])); (try split);
+   smt(_ASIZE_ge0 _ASIZE_max).
 qed.
 
 lemma __a_ilen_read_upto32_at_proof _buf _b_buf _offset _dELTA _lEN _tRAIL _cUR _aT :
-      (__a_ilen_read_upto32_at_spec _buf _b_buf _offset _dELTA _lEN _tRAIL
-      _cUR _aT).
+  __a_ilen_read_upto32_at_spec _buf _b_buf _offset _dELTA _lEN _tRAIL _cUR _aT.
 proof.
+hint +safety.
 rewrite /__a_ilen_read_upto32_at_spec; proc.
 sp 9.
 if.
-+ (* then *)
-  auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(_ASIZE_ge0 _ASIZE_max)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(_ASIZE_ge0 _ASIZE_max).
-+ (* else *)
-  if.
-  + (* then *)
-    auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(_ASIZE_ge0 _ASIZE_max)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(_ASIZE_ge0 _ASIZE_max).
-  + (* else *)
-    if.
-    + (* then *)
-      wp; ecall (__a_ilen_read_upto16_at_proof param_5 b_param param_4 param_3 param_2 param_1 param_0 param).
-      auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(_ASIZE_ge0 _ASIZE_max)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(_ASIZE_ge0 _ASIZE_max).
-    + (* else *)
-      wp; ecall (__a_ilen_read_upto16_at_proof param_19 b_param_0 param_18 param_17 param_16 param_15 param_14 param_13).
-      wp; ecall (__a_ilen_read_upto16_at_proof param_12 b_param_1 param_11 param_10 param_9 param_8 param_7 param_6).
-      auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(_ASIZE_ge0 _ASIZE_max)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(_ASIZE_ge0 _ASIZE_max).
++ by auto => /> *; (try split); smt(_ASIZE_ge0 _ASIZE_max).
+if.
++ by auto => /> *; (try split); smt(_ASIZE_ge0 _ASIZE_max).
+if.
++ wp; ecall (__a_ilen_read_upto16_at_proof param_5 b_param param_4 param_3 param_2 param_1 param_0
+             param).
+  by auto => /> *; try (split; [smt(_ASIZE_ge0 _ASIZE_max) | move=> *]); (try split);
+     smt(_ASIZE_ge0 _ASIZE_max).
+wp; ecall (__a_ilen_read_upto16_at_proof param_19 b_param_0 param_18 param_17 param_16 param_15
+           param_14 param_13).
+wp; ecall (__a_ilen_read_upto16_at_proof param_12 b_param_1 param_11 param_10 param_9 param_8
+           param_7 param_6).
+by auto => /> *; do 2! (try (split; [smt(_ASIZE_ge0 _ASIZE_max) | move=> *])); (try split);
+   smt(_ASIZE_ge0 _ASIZE_max).
 qed.
 
 lemma __a_ilen_read_bcast_upto8_at_proof _buf _b_buf _offset _dELTA _lEN _tRAIL _cUR _aT :
-      (__a_ilen_read_bcast_upto8_at_spec _buf _b_buf _offset _dELTA _lEN
-      _tRAIL _cUR _aT).
+  __a_ilen_read_bcast_upto8_at_spec _buf _b_buf _offset _dELTA _lEN _tRAIL _cUR _aT.
 proof.
+hint +safety.
 rewrite /__a_ilen_read_bcast_upto8_at_spec; proc.
 inline M.__SHLQ_256.
 sp 5.
 if.
-+ (* then *)
-  auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(_ASIZE_ge0 _ASIZE_max)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(_ASIZE_ge0 _ASIZE_max).
-+ (* else *)
++ by auto => /> *; (try split); smt(_ASIZE_ge0 _ASIZE_max).
+if.
++ sp 10.
   if.
-  + (* then *)
-    auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(_ASIZE_ge0 _ASIZE_max)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(_ASIZE_ge0 _ASIZE_max).
-  + (* else *)
-    wp; ecall (__a_ilen_read_upto8_at_proof param_7 b_param param_6 param_5 param_4 param_3 param_2 param_1).
-    auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(_ASIZE_ge0 _ASIZE_max)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(_ASIZE_ge0 _ASIZE_max).
+  + by auto => /> *; (try split); smt(_ASIZE_ge0 _ASIZE_max).
+  by auto => /> *; (try split); smt(_ASIZE_ge0 _ASIZE_max).
+wp; ecall (__a_ilen_read_upto8_at_proof param_7 b_param param_6 param_5 param_4 param_3 param_2
+           param_1).
+by auto => /> *; try (split; [smt(_ASIZE_ge0 _ASIZE_max) | move=> *]); (try split);
+   smt(_ASIZE_ge0 _ASIZE_max).
 qed.
 
 lemma __a_ilen_write_upto8_proof _buf _b_buf _offset _dELTA _lEN _w :
-      (__a_ilen_write_upto8_spec _buf _b_buf _offset _dELTA _lEN _w).
+  __a_ilen_write_upto8_spec _buf _b_buf _offset _dELTA _lEN _w.
 proof.
+hint +safety.
 rewrite /__a_ilen_write_upto8_spec; proc.
 sp 3.
 if.
-+ (* then *)
++ if.
+  + by auto => /> *; (try split);
+       smt(_ASIZE_ge0 _ASIZE_max BI_ASIZE.is_init_set16d_in BI_ASIZE.is_init_set16d_out
+           BI_ASIZE.is_init_set32d_in BI_ASIZE.is_init_set32d_out BI_ASIZE.is_init_set64d_in
+           BI_ASIZE.is_init_set64d_out BI_ASIZE.is_init_set8_in BI_ASIZE.is_init_set8_out).
   if.
-  + (* then *)
-    auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(_ASIZE_ge0 _ASIZE_max)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(_ASIZE_ge0 _ASIZE_max).
-  + (* else *)
+  + sp 8.
     if.
-    + (* then *)
-      sp 8.
+    + sp 8.
       if.
-      + (* then *)
-        auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(_ASIZE_ge0 _ASIZE_max)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(_ASIZE_ge0 _ASIZE_max).
-      + (* else *)
-        auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(_ASIZE_ge0 _ASIZE_max)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(_ASIZE_ge0 _ASIZE_max).
-    + (* else *)
-      if.
-      + (* then *)
-        auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(_ASIZE_ge0 _ASIZE_max)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(_ASIZE_ge0 _ASIZE_max).
-      + (* else *)
-        auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(_ASIZE_ge0 _ASIZE_max)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(_ASIZE_ge0 _ASIZE_max).
-+ (* else *)
-  auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(_ASIZE_ge0 _ASIZE_max)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(_ASIZE_ge0 _ASIZE_max).
+      + by auto => /> *; (try split);
+           smt(_ASIZE_ge0 _ASIZE_max BI_ASIZE.is_init_set16d_in BI_ASIZE.is_init_set16d_out
+               BI_ASIZE.is_init_set32d_in BI_ASIZE.is_init_set32d_out BI_ASIZE.is_init_set64d_in
+               BI_ASIZE.is_init_set64d_out BI_ASIZE.is_init_set8_in BI_ASIZE.is_init_set8_out).
+      by auto => /> *; (try split);
+         smt(_ASIZE_ge0 _ASIZE_max BI_ASIZE.is_init_set16d_in BI_ASIZE.is_init_set16d_out
+             BI_ASIZE.is_init_set32d_in BI_ASIZE.is_init_set32d_out BI_ASIZE.is_init_set64d_in
+             BI_ASIZE.is_init_set64d_out BI_ASIZE.is_init_set8_in BI_ASIZE.is_init_set8_out).
+    if.
+    + by auto => /> *; (try split);
+         smt(_ASIZE_ge0 _ASIZE_max BI_ASIZE.is_init_set16d_in BI_ASIZE.is_init_set16d_out
+             BI_ASIZE.is_init_set32d_in BI_ASIZE.is_init_set32d_out BI_ASIZE.is_init_set64d_in
+             BI_ASIZE.is_init_set64d_out BI_ASIZE.is_init_set8_in BI_ASIZE.is_init_set8_out).
+    by auto => /> *; (try split);
+       smt(_ASIZE_ge0 _ASIZE_max BI_ASIZE.is_init_set16d_in BI_ASIZE.is_init_set16d_out
+           BI_ASIZE.is_init_set32d_in BI_ASIZE.is_init_set32d_out BI_ASIZE.is_init_set64d_in
+           BI_ASIZE.is_init_set64d_out BI_ASIZE.is_init_set8_in BI_ASIZE.is_init_set8_out).
+  if.
+  + sp 8.
+    if.
+    + by auto => /> *; (try split);
+         smt(_ASIZE_ge0 _ASIZE_max BI_ASIZE.is_init_set16d_in BI_ASIZE.is_init_set16d_out
+             BI_ASIZE.is_init_set32d_in BI_ASIZE.is_init_set32d_out BI_ASIZE.is_init_set64d_in
+             BI_ASIZE.is_init_set64d_out BI_ASIZE.is_init_set8_in BI_ASIZE.is_init_set8_out).
+    by auto => /> *; (try split);
+       smt(_ASIZE_ge0 _ASIZE_max BI_ASIZE.is_init_set16d_in BI_ASIZE.is_init_set16d_out
+           BI_ASIZE.is_init_set32d_in BI_ASIZE.is_init_set32d_out BI_ASIZE.is_init_set64d_in
+           BI_ASIZE.is_init_set64d_out BI_ASIZE.is_init_set8_in BI_ASIZE.is_init_set8_out).
+  if.
+  + by auto => /> *; (try split);
+       smt(_ASIZE_ge0 _ASIZE_max BI_ASIZE.is_init_set16d_in BI_ASIZE.is_init_set16d_out
+           BI_ASIZE.is_init_set32d_in BI_ASIZE.is_init_set32d_out BI_ASIZE.is_init_set64d_in
+           BI_ASIZE.is_init_set64d_out BI_ASIZE.is_init_set8_in BI_ASIZE.is_init_set8_out).
+  by auto => /> *; (try split);
+     smt(_ASIZE_ge0 _ASIZE_max BI_ASIZE.is_init_set16d_in BI_ASIZE.is_init_set16d_out
+         BI_ASIZE.is_init_set32d_in BI_ASIZE.is_init_set32d_out BI_ASIZE.is_init_set64d_in
+         BI_ASIZE.is_init_set64d_out BI_ASIZE.is_init_set8_in BI_ASIZE.is_init_set8_out).
+by auto => /> *; (try split);
+   smt(_ASIZE_ge0 _ASIZE_max BI_ASIZE.is_init_set16d_in BI_ASIZE.is_init_set16d_out
+       BI_ASIZE.is_init_set32d_in BI_ASIZE.is_init_set32d_out BI_ASIZE.is_init_set64d_in
+       BI_ASIZE.is_init_set64d_out BI_ASIZE.is_init_set8_in BI_ASIZE.is_init_set8_out).
 qed.
 
 lemma __a_ilen_write_upto16_proof _buf _b_buf _offset _dELTA _lEN _w :
-      (__a_ilen_write_upto16_spec _buf _b_buf _offset _dELTA _lEN _w).
+  __a_ilen_write_upto16_spec _buf _b_buf _offset _dELTA _lEN _w.
 proof.
+hint +safety.
 rewrite /__a_ilen_write_upto16_spec; proc.
 sp 7.
 if.
-+ (* then *)
++ if.
+  + by auto => /> *; (try split);
+       smt(_ASIZE_ge0 _ASIZE_max BI_ASIZE.is_init_set128d_in BI_ASIZE.is_init_set128d_out
+           BI_ASIZE.is_init_set64d_in BI_ASIZE.is_init_set64d_out).
   if.
-  + (* then *)
-    auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(_ASIZE_ge0 _ASIZE_max)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(_ASIZE_ge0 _ASIZE_max).
-  + (* else *)
-    wp; ecall (__a_ilen_write_upto8_proof param_3 b_param param_2 param_1 param_0 param).
-    auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(_ASIZE_ge0 _ASIZE_max)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(_ASIZE_ge0 _ASIZE_max).
-+ (* else *)
-  auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(_ASIZE_ge0 _ASIZE_max)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(_ASIZE_ge0 _ASIZE_max).
+  + wp; ecall (__a_ilen_write_upto8_proof param_3 b_param param_2 param_1 param_0 param).
+    by auto => /> *;
+       try (split; [smt(_ASIZE_ge0 _ASIZE_max BI_ASIZE.is_init_set128d_in
+                        BI_ASIZE.is_init_set128d_out BI_ASIZE.is_init_set64d_in
+                        BI_ASIZE.is_init_set64d_out) | move=> *]);
+       (try split);
+       smt(_ASIZE_ge0 _ASIZE_max BI_ASIZE.is_init_set128d_in BI_ASIZE.is_init_set128d_out
+           BI_ASIZE.is_init_set64d_in BI_ASIZE.is_init_set64d_out).
+  wp; ecall (__a_ilen_write_upto8_proof param_3 b_param param_2 param_1 param_0 param).
+  by auto => /> *;
+     try (split; [smt(_ASIZE_ge0 _ASIZE_max BI_ASIZE.is_init_set128d_in BI_ASIZE.is_init_set128d_out
+                      BI_ASIZE.is_init_set64d_in BI_ASIZE.is_init_set64d_out) | move=> *]);
+     (try split);
+     smt(_ASIZE_ge0 _ASIZE_max BI_ASIZE.is_init_set128d_in BI_ASIZE.is_init_set128d_out
+         BI_ASIZE.is_init_set64d_in BI_ASIZE.is_init_set64d_out).
+by auto => /> *; (try split);
+   smt(_ASIZE_ge0 _ASIZE_max BI_ASIZE.is_init_set128d_in BI_ASIZE.is_init_set128d_out
+       BI_ASIZE.is_init_set64d_in BI_ASIZE.is_init_set64d_out).
 qed.
 
 lemma __a_ilen_write_upto32_proof _buf _b_buf _offset _dELTA _lEN _w :
-      (__a_ilen_write_upto32_spec _buf _b_buf _offset _dELTA _lEN _w).
+  __a_ilen_write_upto32_spec _buf _b_buf _offset _dELTA _lEN _w.
 proof.
+hint +safety.
 rewrite /__a_ilen_write_upto32_spec; proc.
 sp 7.
 if.
-+ (* then *)
++ if.
+  + by auto => /> *; (try split);
+       smt(_ASIZE_ge0 _ASIZE_max BI_ASIZE.is_init_set128d_in BI_ASIZE.is_init_set128d_out
+           BI_ASIZE.is_init_set256d_in BI_ASIZE.is_init_set256d_out).
+  sp 1.
   if.
-  + (* then *)
-    auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(_ASIZE_ge0 _ASIZE_max)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(_ASIZE_ge0 _ASIZE_max).
-  + (* else *)
-    wp; ecall (__a_ilen_write_upto16_proof param_3 b_param param_2 param_1 param_0 param).
-    auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(_ASIZE_ge0 _ASIZE_max)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(_ASIZE_ge0 _ASIZE_max).
-+ (* else *)
-  auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(_ASIZE_ge0 _ASIZE_max)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(_ASIZE_ge0 _ASIZE_max).
+  + wp; ecall (__a_ilen_write_upto16_proof param_3 b_param param_2 param_1 param_0 param).
+    by auto => /> *;
+       try (split; [smt(_ASIZE_ge0 _ASIZE_max BI_ASIZE.is_init_set128d_in
+                        BI_ASIZE.is_init_set128d_out BI_ASIZE.is_init_set256d_in
+                        BI_ASIZE.is_init_set256d_out) | move=> *]);
+       (try split);
+       smt(_ASIZE_ge0 _ASIZE_max BI_ASIZE.is_init_set128d_in BI_ASIZE.is_init_set128d_out
+           BI_ASIZE.is_init_set256d_in BI_ASIZE.is_init_set256d_out).
+  wp; ecall (__a_ilen_write_upto16_proof param_3 b_param param_2 param_1 param_0 param).
+  by auto => /> *;
+     try (split; [smt(_ASIZE_ge0 _ASIZE_max BI_ASIZE.is_init_set128d_in BI_ASIZE.is_init_set128d_out
+                      BI_ASIZE.is_init_set256d_in BI_ASIZE.is_init_set256d_out) | move=> *]);
+     (try split);
+     smt(_ASIZE_ge0 _ASIZE_max BI_ASIZE.is_init_set128d_in BI_ASIZE.is_init_set128d_out
+         BI_ASIZE.is_init_set256d_in BI_ASIZE.is_init_set256d_out).
+by auto => /> *; (try split);
+   smt(_ASIZE_ge0 _ASIZE_max BI_ASIZE.is_init_set128d_in BI_ASIZE.is_init_set128d_out
+       BI_ASIZE.is_init_set256d_in BI_ASIZE.is_init_set256d_out).
 qed.
 
 lemma __a_rlen_read_upto8_proof _a _b_a _off _len :
-      (__a_rlen_read_upto8_spec _a _b_a _off _len).
+  __a_rlen_read_upto8_spec _a _b_a _off _len.
 proof.
+hint +safety.
 rewrite /__a_rlen_read_upto8_spec; proc.
 auto; rewrite /is_init /valid /= => &m /> *.
 case: (8 <= len{m}) => h8; 1: smt().
@@ -3404,8 +3516,9 @@ smt().
 qed.
 
 lemma __a_rlen_write_upto8_proof _buf _b_buf _off _data _len :
-      (__a_rlen_write_upto8_spec _buf _b_buf _off _data _len).
+  __a_rlen_write_upto8_spec _buf _b_buf _off _data _len.
 proof.
+hint +safety.
 rewrite /__a_rlen_write_upto8_spec; proc.
 auto; rewrite /is_init /valid /= => &m /> *.
 case: (8 <= len{m}) => h8; 1: smt().

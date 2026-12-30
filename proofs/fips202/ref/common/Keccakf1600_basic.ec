@@ -5,7 +5,7 @@
 ******************************************************************************)
 require import List Real Int IntDiv CoreMap.
 
-from Jasmin require import JModel.
+from Jasmin require import JModel_x86.
 
 from CryptoSpecs require import FIPS202_Keccakf1600 Keccakf1600_Spec.
 
@@ -14,7 +14,7 @@ from JazzEC require import Array5 Array24 Array25.
 
 require import Keccak_bindings.
 
-require import Keccakf1600_ref.
+from Keccak require import Keccakf1600_ref.
 
 op complement_lane i (st: W64.t Array25.t) =
  st.[i <- invw st.[i]].

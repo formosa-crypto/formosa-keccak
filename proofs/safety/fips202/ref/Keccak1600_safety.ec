@@ -5,340 +5,512 @@
    Model: ../extracted/Keccak1600_Jazz_safety.ec (jasmin2ec -m safety).   *)
 (* -------------------------------------------------------------------- *)
 require import AllCore IntDiv CoreMap List Distr.
-require import Keccak1600_Jazz_safety Keccak1600_common_safety Keccakf1600_safety.
-require import SBArray208_200.
+from JazzEC require import Keccak1600_Jazz_safety.
+require import Keccak1600_common_safety Keccakf1600_safety.
+require import Keccak1600_safety_lib.
+from JazzEC require import SBArray208_200.
 from Jasmin require import JModel_x86 Jcheck JSafety JByte_array.
 import JWord JUtils.
+(* init_msf, in the MM blocks of the jasmin-nist streaming procedures *)
+import SLH64.
 
 (* state init, rate bit, memory absorb/squeeze *)
 
-lemma __state_init_proof _st _b_st : (__state_init_spec _st _b_st).
+lemma __state_init_proof _st _b_st :
+  __state_init_spec _st _b_st.
 proof.
+hint +safety.
 rewrite /__state_init_spec; proc.
 inline M.__HAS_FEATURE.
 sp 10.
 if.
-+ (* then *)
-  auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp).
-+ (* else *)
-  wp; while ((valid trace___state_init /\ 0 <= i <= 25 /\ BArray200.is_init b_st 0 (8 * i))).
-  + (* loop body *)
-    auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp).
-  (* before the loop *)
-  auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp).
++ by auto => /> *; (try split);
+     smt(BI200.is_init_set256d_in BI200.is_init_set256d_out BI200.is_init_set64d_in
+         BI200.is_init_set64d_out).
+wp; while (valid trace___state_init /\ 0 <= i <= 25 /\ BArray200.is_init b_st 0 (8 * i)).
++ by auto => /> *; (try split);
+     smt(BI200.is_init_set256d_in BI200.is_init_set256d_out BI200.is_init_set64d_in
+         BI200.is_init_set64d_out).
+by auto => /> *; (try split);
+   smt(BI200.is_init_set256d_in BI200.is_init_set256d_out BI200.is_init_set64d_in
+       BI200.is_init_set64d_out).
 qed.
 
 lemma __addratebit_proof _st _b_st __RATE8 :
-      (__addratebit_spec _st _b_st __RATE8).
+  __addratebit_spec _st _b_st __RATE8.
 proof.
+hint +safety.
 rewrite /__addratebit_spec; proc.
-auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp).
+by auto => /> *; (try split); smt(BI200.is_init_set8_in BI200.is_init_set8_out).
 qed.
 
 lemma __addstate_m_proof _st _b_st _aT _buf __LEN __TRAILB :
-      (__addstate_m_spec _st _b_st _aT _buf __LEN __TRAILB).
+  __addstate_m_spec _st _b_st _aT _buf __LEN __TRAILB.
 proof.
+hint +safety.
 rewrite /__addstate_m_spec; proc.
 inline M.__HAS_FEATURE.
 sp 12.
-seq 1 : ((valid trace___addstate_m /\ 0 <= _LEN <= __LEN /\ 0 <= _TRAILB < 256 /\ 0 <= aT /\ 0 <= _buf /\ is_valid ptr_modulus Glob.mem_v (_buf + (__LEN - _LEN)) _LEN /\ aT + _LEN + (if _TRAILB <> 0 then 1 else 0) = _aT + __LEN + (if __TRAILB <> 0 then 1 else 0) /\ aT + _LEN + (if _TRAILB <> 0 then 1 else 0) <= 200 /\ (aT %% 8 = 0 \/ (_LEN = 0 /\ _TRAILB = 0)) /\ buf = _buf + (__LEN - _LEN))).
-+ (* join *)
-  if.
-  + (* then *)
-    wp; ecall (__m_ilen_read_upto8_at_proof param_5 param_4 param_3 param_2 param_1).
-    auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(chunks8 divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(chunks8 divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp).
-  + (* else *)
-    auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(chunks8 divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(chunks8 divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp).
-seq 3 : ((valid trace___addstate_m /\ 0 <= _LEN <= __LEN /\ 0 <= _TRAILB < 256 /\ 0 <= aT /\ 0 <= _buf /\ is_valid ptr_modulus Glob.mem_v (_buf + (__LEN - _LEN)) _LEN /\ aT + _LEN + (if _TRAILB <> 0 then 1 else 0) = _aT + __LEN + (if __TRAILB <> 0 then 1 else 0) /\ aT + _LEN + (if _TRAILB <> 0 then 1 else 0) <= 200 /\ (aT %% 8 = 0 \/ (_LEN = 0 /\ _TRAILB = 0)) /\ buf = _buf + (__LEN - _LEN) /\ _LEN < 8)).
-+ (* join *)
-  if.
-  + (* then *)
-    wp; while ((valid trace___addstate_m /\ 0 <= _LEN <= __LEN /\ 0 <= _TRAILB < 256 /\ 0 <= aT /\ 0 <= _buf /\ is_valid ptr_modulus Glob.mem_v (_buf + (__LEN - _LEN)) _LEN /\ aT + _LEN + (if _TRAILB <> 0 then 1 else 0) = _aT + __LEN + (if __TRAILB <> 0 then 1 else 0) /\ aT + _LEN + (if _TRAILB <> 0 then 1 else 0) <= 200 /\ (aT %% 8 = 0 \/ (_LEN = 0 /\ _TRAILB = 0)) /\ inc = _LEN %/ 32 /\ 0 <= i <= inc /\ buf = _buf + (__LEN - _LEN) + 32 * i)).
-    + (* loop body *)
-      auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(chunks8 divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(chunks8 divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp).
-    (* before the loop *)
-    auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(chunks8 divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(chunks8 divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp).
-  + (* else *)
-    wp; while ((valid trace___addstate_m /\ 0 <= _LEN <= __LEN /\ 0 <= _TRAILB < 256 /\ 0 <= aT /\ 0 <= _buf /\ is_valid ptr_modulus Glob.mem_v (_buf + (__LEN - _LEN)) _LEN /\ aT + _LEN + (if _TRAILB <> 0 then 1 else 0) = _aT + __LEN + (if __TRAILB <> 0 then 1 else 0) /\ aT + _LEN + (if _TRAILB <> 0 then 1 else 0) <= 200 /\ (aT %% 8 = 0 \/ (_LEN = 0 /\ _TRAILB = 0)) /\ aT <= at <= aT + (_LEN %/ 8) * 8 /\ (at - aT) %% 8 = 0 /\ buf = _buf + (__LEN - _LEN) + (at - aT))).
-    + (* loop body *)
-      auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(chunks8 divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(chunks8 divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp).
-    (* before the loop *)
-    auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(chunks8 divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(chunks8 divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp).
+seq 1 : (valid trace___addstate_m /\ 0 <= _LEN <= __LEN /\ 0 <= _TRAILB < 256 /\ 0 <= aT /\
+         0 <= _buf /\ is_valid ptr_modulus Glob.mem_v (_buf + (__LEN - _LEN)) _LEN /\
+         aT + _LEN + (if _TRAILB <> 0 then 1 else 0) = _aT + __LEN + (if __TRAILB <> 0 then 1 else 0) /\
+         aT + _LEN + (if _TRAILB <> 0 then 1 else 0) <= 200 /\
+         (aT %% 8 = 0 \/ (_LEN = 0 /\ _TRAILB = 0)) /\ buf = _buf + (__LEN - _LEN)).
++ if.
+  + wp; ecall (__m_ilen_read_upto8_at_proof param_5 param_4 param_3 param_2 param_1).
+    by auto => /> *;
+       try (split; [smt(chunks8 BI200.is_init_set128d_in BI200.is_init_set128d_out
+                        BI200.is_init_set256d_in BI200.is_init_set256d_out BI200.is_init_set64d_in
+                        BI200.is_init_set64d_out) | move=> *]);
+       (try split);
+       smt(chunks8 BI200.is_init_set128d_in BI200.is_init_set128d_out BI200.is_init_set256d_in
+           BI200.is_init_set256d_out BI200.is_init_set64d_in BI200.is_init_set64d_out).
+  by auto => /> *; (try split);
+     smt(chunks8 BI200.is_init_set128d_in BI200.is_init_set128d_out BI200.is_init_set256d_in
+         BI200.is_init_set256d_out BI200.is_init_set64d_in BI200.is_init_set64d_out).
+seq 3 : (valid trace___addstate_m /\ 0 <= _LEN <= __LEN /\ 0 <= _TRAILB < 256 /\ 0 <= aT /\
+         0 <= _buf /\ is_valid ptr_modulus Glob.mem_v (_buf + (__LEN - _LEN)) _LEN /\
+         aT + _LEN + (if _TRAILB <> 0 then 1 else 0) = _aT + __LEN + (if __TRAILB <> 0 then 1 else 0) /\
+         aT + _LEN + (if _TRAILB <> 0 then 1 else 0) <= 200 /\
+         (aT %% 8 = 0 \/ (_LEN = 0 /\ _TRAILB = 0)) /\ buf = _buf + (__LEN - _LEN) /\ _LEN < 8).
++ if.
+  + wp; while (valid trace___addstate_m /\ 0 <= _LEN <= __LEN /\ 0 <= _TRAILB < 256 /\ 0 <= aT /\
+               0 <= _buf /\ is_valid ptr_modulus Glob.mem_v (_buf + (__LEN - _LEN)) _LEN /\
+               aT + _LEN + (if _TRAILB <> 0 then 1 else 0) = _aT + __LEN + (if __TRAILB <> 0 then 1 else 0) /\
+               aT + _LEN + (if _TRAILB <> 0 then 1 else 0) <= 200 /\
+               (aT %% 8 = 0 \/ (_LEN = 0 /\ _TRAILB = 0)) /\ inc = _LEN %/ 32 /\ 0 <= i <= inc /\
+               buf = _buf + (__LEN - _LEN) + 32 * i).
+    + by auto => /> *; (try split);
+         smt(chunks8 BI200.is_init_set128d_in BI200.is_init_set128d_out BI200.is_init_set256d_in
+             BI200.is_init_set256d_out BI200.is_init_set64d_in BI200.is_init_set64d_out).
+    by auto => /> *; (try split); move=> *; (try split);
+       smt(chunks8 BI200.is_init_set128d_in BI200.is_init_set128d_out BI200.is_init_set256d_in
+           BI200.is_init_set256d_out BI200.is_init_set64d_in BI200.is_init_set64d_out).
+  wp; while (valid trace___addstate_m /\ 0 <= _LEN <= __LEN /\ 0 <= _TRAILB < 256 /\ 0 <= aT /\
+             0 <= _buf /\ is_valid ptr_modulus Glob.mem_v (_buf + (__LEN - _LEN)) _LEN /\
+             aT + _LEN + (if _TRAILB <> 0 then 1 else 0) = _aT + __LEN + (if __TRAILB <> 0 then 1 else 0) /\
+             aT + _LEN + (if _TRAILB <> 0 then 1 else 0) <= 200 /\
+             (aT %% 8 = 0 \/ (_LEN = 0 /\ _TRAILB = 0)) /\ aT <= at <= aT + (_LEN %/ 8) * 8 /\
+             (at - aT) %% 8 = 0 /\ buf = _buf + (__LEN - _LEN) + (at - aT)).
+  + by auto => /> *; (try split);
+       smt(chunks8 BI200.is_init_set128d_in BI200.is_init_set128d_out BI200.is_init_set256d_in
+           BI200.is_init_set256d_out BI200.is_init_set64d_in BI200.is_init_set64d_out).
+  by auto => /> *; (try split);
+     smt(chunks8 BI200.is_init_set128d_in BI200.is_init_set128d_out BI200.is_init_set256d_in
+         BI200.is_init_set256d_out BI200.is_init_set64d_in BI200.is_init_set64d_out).
 if.
-+ (* then *)
-  wp; ecall (__m_ilen_read_upto8_at_proof param_10 param_9 param_8 param_7 param_6).
-  auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(chunks8 divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(chunks8 divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp).
-+ (* else *)
-  auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(chunks8 divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(chunks8 divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp).
++ wp; ecall (__m_ilen_read_upto8_at_proof param_10 param_9 param_8 param_7 param_6).
+  by auto => /> *;
+     try (split; [smt(chunks8 BI200.is_init_set128d_in BI200.is_init_set128d_out
+                      BI200.is_init_set256d_in BI200.is_init_set256d_out BI200.is_init_set64d_in
+                      BI200.is_init_set64d_out) | move=> *]);
+     (try split);
+     smt(chunks8 BI200.is_init_set128d_in BI200.is_init_set128d_out BI200.is_init_set256d_in
+         BI200.is_init_set256d_out BI200.is_init_set64d_in BI200.is_init_set64d_out).
+by auto => /> *; (try split);
+   smt(chunks8 BI200.is_init_set128d_in BI200.is_init_set128d_out BI200.is_init_set256d_in
+       BI200.is_init_set256d_out BI200.is_init_set64d_in BI200.is_init_set64d_out).
 qed.
 
 lemma __absorb_m_proof _st _b_st _aT _buf __LEN __TRAILB __RATE8 :
-      (__absorb_m_spec _st _b_st _aT _buf __LEN __TRAILB __RATE8).
+  __absorb_m_spec _st _b_st _aT _buf __LEN __TRAILB __RATE8.
 proof.
+hint +safety.
 rewrite /__absorb_m_spec; proc.
 sp 21.
 if.
-+ (* then *)
-  seq 27 : ((valid trace___absorb_m /\ _RATE8 = __RATE8 /\ _TRAILB = __TRAILB /\ 0 < __RATE8 < 200 /\ 0 <= __TRAILB < 256 /\ 0 <= _buf /\ is_valid ptr_modulus Glob.mem_v _buf __LEN /\ 0 <= __LEN /\ 0 <= _aT < __RATE8 /\ __RATE8 <= _aT + __LEN /\ aT = 0 /\ _LEN = __LEN - (__RATE8 - _aT) /\ iTERS = _LEN %/ _RATE8 /\ 0 <= i <= iTERS /\ buf = _buf + (__RATE8 - _aT) + _RATE8 * i)).
-  + (* cut *)
-    wp; ecall (_keccakf1600_proof param_4 ((BArray200.init_arr (W8.of_int 255)))).
-    wp; ecall (__addstate_m_proof param_3 ((BArray200.init_arr (W8.of_int 255))) param_2 param_1 param_0 param).
-    auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp).
-  seq 1 : ((valid trace___absorb_m /\ _RATE8 = __RATE8 /\ _TRAILB = __TRAILB /\ 0 < __RATE8 < 200 /\ 0 <= __TRAILB < 256 /\ 0 <= _buf /\ is_valid ptr_modulus Glob.mem_v _buf __LEN /\ 0 <= __LEN /\ 0 <= _aT < __RATE8 /\ __RATE8 <= _aT + __LEN /\ aT = 0 /\ _LEN = __LEN - (__RATE8 - _aT) /\ iTERS = _LEN %/ _RATE8 /\ 0 <= i <= iTERS /\ buf = _buf + (__RATE8 - _aT) + _RATE8 * i) /\ !((i < iTERS))).
-  + (* loop *)
-    wp; while ((valid trace___absorb_m /\ _RATE8 = __RATE8 /\ _TRAILB = __TRAILB /\ 0 < __RATE8 < 200 /\ 0 <= __TRAILB < 256 /\ 0 <= _buf /\ is_valid ptr_modulus Glob.mem_v _buf __LEN /\ 0 <= __LEN /\ 0 <= _aT < __RATE8 /\ __RATE8 <= _aT + __LEN /\ aT = 0 /\ _LEN = __LEN - (__RATE8 - _aT) /\ iTERS = _LEN %/ _RATE8 /\ 0 <= i <= iTERS /\ buf = _buf + (__RATE8 - _aT) + _RATE8 * i)).
-    + (* loop body *)
-      wp; ecall (_keccakf1600_proof param_10 ((BArray200.init_arr (W8.of_int 255)))).
-      wp; ecall (__addstate_m_proof param_9 ((BArray200.init_arr (W8.of_int 255))) param_8 param_7 param_6 param_5).
-      auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp).
-    (* before the loop *)
-    auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp).
-  seq 17 : ((valid trace___absorb_m /\ _RATE8 = __RATE8 /\ _TRAILB = __TRAILB /\ 0 < __RATE8 < 200 /\ 0 <= __TRAILB < 256 /\ 0 <= _buf /\ is_valid ptr_modulus Glob.mem_v _buf __LEN /\ 0 <= __LEN /\ aT = (_aT + __LEN) %% __RATE8 + (if __TRAILB <> 0 then 1 else 0) /\ buf = _buf + __LEN)).
-  + (* cut *)
-    wp; ecall (__addstate_m_proof param_15 ((BArray200.init_arr (W8.of_int 255))) param_14 param_13 param_12 param_11).
-    auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp).
++ seq 27 : (valid trace___absorb_m /\ _RATE8 = __RATE8 /\ _TRAILB = __TRAILB /\ 0 < __RATE8 < 200 /\
+            0 <= __TRAILB < 256 /\ 0 <= _buf /\ is_valid ptr_modulus Glob.mem_v _buf __LEN /\
+            0 <= __LEN /\ 0 <= _aT < __RATE8 /\ __RATE8 <= _aT + __LEN /\ aT = 0 /\
+            _LEN = __LEN - (__RATE8 - _aT) /\ iTERS = _LEN %/ _RATE8 /\ 0 <= i <= iTERS /\
+            buf = _buf + (__RATE8 - _aT) + _RATE8 * i).
+  + wp; ecall (_keccakf1600_proof param_4 (BArray200.init_arr (W8.of_int 255))).
+    wp; ecall (__addstate_m_proof param_3 (BArray200.init_arr (W8.of_int 255)) param_2 param_1
+               param_0 param).
+    by auto => /> *; have h0 := modz_rate __LEN __RATE8 _aT;
+       do 2! (try (split; [smt(mul_div_le mul_div_lt) | move=> *])); (try split);
+       smt(mul_div_le mul_div_lt).
+  seq 1 : (valid trace___absorb_m /\ _RATE8 = __RATE8 /\ _TRAILB = __TRAILB /\ 0 < __RATE8 < 200 /\
+           0 <= __TRAILB < 256 /\ 0 <= _buf /\ is_valid ptr_modulus Glob.mem_v _buf __LEN /\
+           0 <= __LEN /\ 0 <= _aT < __RATE8 /\ __RATE8 <= _aT + __LEN /\ aT = 0 /\
+           _LEN = __LEN - (__RATE8 - _aT) /\ iTERS = _LEN %/ _RATE8 /\ 0 <= i <= iTERS /\
+           buf = _buf + (__RATE8 - _aT) + _RATE8 * i /\ !(i < iTERS)).
+  + wp; while (valid trace___absorb_m /\ _RATE8 = __RATE8 /\ _TRAILB = __TRAILB /\
+               0 < __RATE8 < 200 /\ 0 <= __TRAILB < 256 /\ 0 <= _buf /\
+               is_valid ptr_modulus Glob.mem_v _buf __LEN /\ 0 <= __LEN /\ 0 <= _aT < __RATE8 /\
+               __RATE8 <= _aT + __LEN /\ aT = 0 /\ _LEN = __LEN - (__RATE8 - _aT) /\
+               iTERS = _LEN %/ _RATE8 /\ 0 <= i <= iTERS /\
+               buf = _buf + (__RATE8 - _aT) + _RATE8 * i).
+    + wp; ecall (_keccakf1600_proof param_10 (BArray200.init_arr (W8.of_int 255))).
+      wp; ecall (__addstate_m_proof param_9 (BArray200.init_arr (W8.of_int 255)) param_8 param_7
+                 param_6 param_5).
+      by auto => /> *; have h0 := modz_rate __LEN __RATE8 _aT;
+         do 2! (try (split; [smt(mul_div_le mul_div_lt) | move=> *])); (try split);
+         smt(mul_div_le mul_div_lt).
+    by auto => /> *; have h0 := modz_rate __LEN __RATE8 _aT; (try split);
+       smt(mul_div_le mul_div_lt).
+  seq 17 : (valid trace___absorb_m /\ _RATE8 = __RATE8 /\ _TRAILB = __TRAILB /\ 0 < __RATE8 < 200 /\
+            0 <= __TRAILB < 256 /\ 0 <= _buf /\ is_valid ptr_modulus Glob.mem_v _buf __LEN /\
+            0 <= __LEN /\ aT = (_aT + __LEN) %% __RATE8 + (if __TRAILB <> 0 then 1 else 0) /\
+            buf = _buf + __LEN).
+  + wp; ecall (__addstate_m_proof param_15 (BArray200.init_arr (W8.of_int 255)) param_14 param_13
+               param_12 param_11).
+    by auto => /> *; have h0 := modz_rate __LEN __RATE8 _aT;
+       try (split; [smt(mul_div_le mul_div_lt) | move=> *]); (try split);
+       smt(mul_div_le mul_div_lt).
   if.
-  + (* then *)
-    wp; ecall (__addratebit_proof param_17 ((BArray200.init_arr (W8.of_int 255))) param_16).
-    auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp).
-  + (* else *)
-    auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp).
-+ (* else *)
-  seq 16 : ((valid trace___absorb_m /\ _RATE8 = __RATE8 /\ _TRAILB = __TRAILB /\ 0 < __RATE8 < 200 /\ 0 <= __TRAILB < 256 /\ 0 <= _buf /\ is_valid ptr_modulus Glob.mem_v _buf __LEN /\ 0 <= __LEN /\ aT = (_aT + __LEN) %% __RATE8 + (if __TRAILB <> 0 then 1 else 0) /\ buf = _buf + __LEN)).
-  + (* cut *)
-    wp; ecall (__addstate_m_proof param_15 ((BArray200.init_arr (W8.of_int 255))) param_14 param_13 param_12 param_11).
-    auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp).
-  if.
-  + (* then *)
-    wp; ecall (__addratebit_proof param_17 ((BArray200.init_arr (W8.of_int 255))) param_16).
-    auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp).
-  + (* else *)
-    auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp).
+  + wp; ecall (__addratebit_proof param_17 (BArray200.init_arr (W8.of_int 255)) param_16).
+    by auto => /> *; have h0 := modz_rate __LEN __RATE8 _aT;
+       try (split; [smt(mul_div_le mul_div_lt) | move=> *]); (try split);
+       smt(mul_div_le mul_div_lt).
+  by auto => /> *; have h0 := modz_rate __LEN __RATE8 _aT; (try split); smt(mul_div_le mul_div_lt).
+seq 16 : (valid trace___absorb_m /\ _RATE8 = __RATE8 /\ _TRAILB = __TRAILB /\ 0 < __RATE8 < 200 /\
+          0 <= __TRAILB < 256 /\ 0 <= _buf /\ is_valid ptr_modulus Glob.mem_v _buf __LEN /\
+          0 <= __LEN /\ aT = (_aT + __LEN) %% __RATE8 + (if __TRAILB <> 0 then 1 else 0) /\
+          buf = _buf + __LEN).
++ wp; ecall (__addstate_m_proof param_15 (BArray200.init_arr (W8.of_int 255)) param_14 param_13
+             param_12 param_11).
+  by auto => /> *; have h0 := modz_rate __LEN __RATE8 _aT;
+     try (split; [smt(mul_div_le mul_div_lt) | move=> *]); (try split); smt(mul_div_le mul_div_lt).
+if.
++ wp; ecall (__addratebit_proof param_17 (BArray200.init_arr (W8.of_int 255)) param_16).
+  by auto => /> *; have h0 := modz_rate __LEN __RATE8 _aT;
+     try (split; [smt(mul_div_le mul_div_lt) | move=> *]); (try split); smt(mul_div_le mul_div_lt).
+by auto => /> *; have h0 := modz_rate __LEN __RATE8 _aT; (try split); smt(mul_div_le mul_div_lt).
 qed.
 
 lemma __dumpstate_m_proof _buf __LEN _st _b_st :
-      (__dumpstate_m_spec _buf __LEN _st _b_st).
+  __dumpstate_m_spec _buf __LEN _st _b_st.
 proof.
+hint +safety.
 rewrite /__dumpstate_m_spec; proc.
 inline M.__HAS_FEATURE.
 sp 12.
-seq 1 : ((valid trace___dumpstate_m /\ _LEN = __LEN /\ 0 <= __LEN <= 200 /\ 0 <= _buf /\ is_valid ptr_modulus Glob.mem_v _buf __LEN /\ buf = _buf + 8 * (_LEN %/ 8))).
-+ (* join *)
-  if.
-  + (* then *)
-    wp; while ((valid trace___dumpstate_m /\ _LEN = __LEN /\ 0 <= __LEN <= 200 /\ 0 <= _buf /\ is_valid ptr_modulus Glob.mem_v _buf __LEN /\ inc = _LEN %/ 32 /\ 0 <= j <= inc /\ buf = _buf + 32 * j)).
-    + (* loop body *)
-      auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(chunks8 divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(chunks8 divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp).
-    (* before the loop *)
-    auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(chunks8 divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(chunks8 divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp).
-  + (* else *)
-    wp; while ((valid trace___dumpstate_m /\ _LEN = __LEN /\ 0 <= __LEN <= 200 /\ 0 <= _buf /\ is_valid ptr_modulus Glob.mem_v _buf __LEN /\ 0 <= i <= _LEN %/ 8 /\ buf = _buf + 8 * i)).
-    + (* loop body *)
-      auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(chunks8 divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(chunks8 divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp).
-    (* before the loop *)
-    auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(chunks8 divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(chunks8 divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp).
+seq 1 : (valid trace___dumpstate_m /\ _LEN = __LEN /\ 0 <= __LEN <= 200 /\ 0 <= _buf /\
+         is_valid ptr_modulus Glob.mem_v _buf __LEN /\ buf = _buf + 8 * (_LEN %/ 8)).
++ if.
+  + wp; while (valid trace___dumpstate_m /\ _LEN = __LEN /\ 0 <= __LEN <= 200 /\ 0 <= _buf /\
+               is_valid ptr_modulus Glob.mem_v _buf __LEN /\ inc = _LEN %/ 32 /\ 0 <= j <= inc /\
+               buf = _buf + 32 * j).
+    + by auto => /> *; (try split); smt(chunks8).
+    by auto => /> *; (try split); move=> *; (try split); smt(chunks8).
+  wp; while (valid trace___dumpstate_m /\ _LEN = __LEN /\ 0 <= __LEN <= 200 /\ 0 <= _buf /\
+             is_valid ptr_modulus Glob.mem_v _buf __LEN /\ 0 <= i <= _LEN %/ 8 /\
+             buf = _buf + 8 * i).
+  + by auto => /> *; (try split); smt(chunks8).
+  by auto => /> *; (try split); smt(chunks8).
 if.
-+ (* then *)
-  wp; ecall (__m_ilen_write_upto8_proof param_3 param_2 param_1).
-  auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(chunks8 divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(chunks8 divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp).
-+ (* else *)
-  auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(chunks8 divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(chunks8 divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp).
++ wp; ecall (__m_ilen_write_upto8_proof param_3 param_2 param_1).
+  by auto => /> *; try (split; [smt(chunks8) | move=> *]); (try split); smt(chunks8).
+by auto => /> *; (try split); smt(chunks8).
 qed.
 
 lemma __squeeze_m_proof _st _b_st _buf __LEN __RATE8 :
-      (__squeeze_m_spec _st _b_st _buf __LEN __RATE8).
+  __squeeze_m_spec _st _b_st _buf __LEN __RATE8.
 proof.
+hint +safety.
 rewrite /__squeeze_m_spec; proc.
-seq 14 : ((valid trace___squeeze_m /\ _LEN = __LEN /\ _RATE8 = __RATE8 /\ 0 <= __LEN /\ 0 < __RATE8 < 200 /\ 0 <= _buf /\ is_valid ptr_modulus Glob.mem_v _buf __LEN /\ 0 <= i <= _LEN %/ _RATE8 /\ buf = _buf + _RATE8 * i) /\ !((i < (_LEN %/ _RATE8)))).
-+ (* loop *)
-  wp; while ((valid trace___squeeze_m /\ _LEN = __LEN /\ _RATE8 = __RATE8 /\ 0 <= __LEN /\ 0 < __RATE8 < 200 /\ 0 <= _buf /\ is_valid ptr_modulus Glob.mem_v _buf __LEN /\ 0 <= i <= _LEN %/ _RATE8 /\ buf = _buf + _RATE8 * i)).
-  + (* loop body *)
-    wp; ecall (__dumpstate_m_proof param_2 param_1 param_0 ((BArray200.init_arr (W8.of_int 255)))).
-    wp; ecall (_keccakf1600_proof param ((BArray200.init_arr (W8.of_int 255)))).
-    auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp).
-  (* before the loop *)
-  auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp).
+seq 14 : (valid trace___squeeze_m /\ _LEN = __LEN /\ _RATE8 = __RATE8 /\ 0 <= __LEN /\
+          0 < __RATE8 < 200 /\ 0 <= _buf /\ is_valid ptr_modulus Glob.mem_v _buf __LEN /\
+          0 <= i <= _LEN %/ _RATE8 /\ buf = _buf + _RATE8 * i /\ !(i < (_LEN %/ _RATE8))).
++ wp; while (valid trace___squeeze_m /\ _LEN = __LEN /\ _RATE8 = __RATE8 /\ 0 <= __LEN /\
+             0 < __RATE8 < 200 /\ 0 <= _buf /\ is_valid ptr_modulus Glob.mem_v _buf __LEN /\
+             0 <= i <= _LEN %/ _RATE8 /\ buf = _buf + _RATE8 * i).
+  + wp; ecall (__dumpstate_m_proof param_2 param_1 param_0 (BArray200.init_arr (W8.of_int 255))).
+    wp; ecall (_keccakf1600_proof param (BArray200.init_arr (W8.of_int 255))).
+    by auto => /> *; do 2! (try (split; [smt(mul_div_le mul_div_lt modz_rate) | move=> *]));
+       (try split); smt(mul_div_le mul_div_lt modz_rate).
+  by auto => /> *; (try split); smt(mul_div_le mul_div_lt modz_rate).
 if.
-+ (* then *)
-  wp; ecall (__dumpstate_m_proof param_6 param_5 param_4 ((BArray200.init_arr (W8.of_int 255)))).
-  wp; ecall (_keccakf1600_proof param_3 ((BArray200.init_arr (W8.of_int 255)))).
-  auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp).
-+ (* else *)
-  auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp).
++ wp; ecall (__dumpstate_m_proof param_6 param_5 param_4 (BArray200.init_arr (W8.of_int 255))).
+  wp; ecall (_keccakf1600_proof param_3 (BArray200.init_arr (W8.of_int 255))).
+  by auto => /> *; do 2! (try (split; [smt(mul_div_le mul_div_lt modz_rate) | move=> *]));
+     (try split); smt(mul_div_le mul_div_lt modz_rate).
+by auto => /> *; (try split); smt(mul_div_le mul_div_lt modz_rate).
 qed.
 
 (* memory streaming API *)
 
 lemma _init_updstate_proof _st _b_st _r64 _trailb :
-      (_init_updstate_spec _st _b_st _r64 _trailb).
+  _init_updstate_spec _st _b_st _r64 _trailb.
 proof.
+hint +safety.
 rewrite /_init_updstate_spec; proc.
 wp; ecall (__state_init_proof param b_param).
-auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(SBArray208_200.is_init_cell_get SBArray208_200.is_init_cell_set BArray200.get_of_list nth_map nth_iota size_map size_iota divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(SBArray208_200.is_init_cell_get SBArray208_200.is_init_cell_set BArray200.get_of_list nth_map nth_iota size_map size_iota divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp).
+by auto => /> *; try (split; [smt(BI208.is_init_set64d_in BI208.is_init_set64d_out) | move=> *]);
+   (try split); smt(BI208.is_init_set64d_in BI208.is_init_set64d_out).
 qed.
 
-lemma _finish_updstate_proof _st _b_st : (_finish_updstate_spec _st _b_st).
+lemma _finish_updstate_proof _st _b_st :
+  _finish_updstate_spec _st _b_st.
 proof.
+hint +safety.
 rewrite /_finish_updstate_spec; proc.
 wp; ecall (_ststatus_data_proof param).
-auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp).
+by auto => /> *;
+   try (split; [smt(BI208.is_init_set32d_in BI208.is_init_set32d_out BI208.is_init_set8_in
+                    BI208.is_init_set8_out) | move=> *]);
+   (try split);
+   smt(BI208.is_init_set32d_in BI208.is_init_set32d_out BI208.is_init_set8_in
+       BI208.is_init_set8_out).
 qed.
 
 lemma ststatus_updstate_proof _status _b_status _st _b_st :
-      (ststatus_updstate_spec _status _b_status _st _b_st).
+  ststatus_updstate_spec _status _b_status _st _b_st.
 proof.
+hint +safety.
 rewrite /ststatus_updstate_spec; proc.
 wp; ecall (_ststatus_data_proof param).
-auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp).
+by auto => /> *; try (split; [smt(BI3.is_init_set8_in BI3.is_init_set8_out) | move=> *]);
+   (try split); smt(BI3.is_init_set8_in BI3.is_init_set8_out).
 qed.
 
 lemma init_updstate_proof _st _b_st _r64 _trailb :
-      (init_updstate_spec _st _b_st _r64 _trailb).
+  init_updstate_spec _st _b_st _r64 _trailb.
 proof.
+hint +safety.
 rewrite /init_updstate_spec; proc.
 wp; ecall (_init_updstate_proof param_1 b_param param_0 param).
-auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp).
+by auto => /> *; try (split; [smt() | move=> *]); (try split); smt().
 qed.
 
-lemma finish_updstate_proof _st _b_st : (finish_updstate_spec _st _b_st).
+lemma finish_updstate_proof _st _b_st :
+  finish_updstate_spec _st _b_st.
 proof.
+hint +safety.
 rewrite /finish_updstate_spec; proc.
-wp; ecall (_finish_updstate_proof param ((BArray208.init_arr (W8.of_int 255)))).
-auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp).
+wp; ecall (_finish_updstate_proof param (BArray208.init_arr (W8.of_int 255))).
+by auto => /> *; try (split; [smt() | move=> *]); (try split); smt().
 qed.
 
 lemma _add_m_updstate_proof _st _b_st _at _buf _upto :
-      (_add_m_updstate_spec _st _b_st _at _buf _upto).
+  _add_m_updstate_spec _st _b_st _at _buf _upto.
 proof.
+hint +safety.
 rewrite /_add_m_updstate_spec; proc.
 inline M.__HAS_FEATURE.
 sp 17.
-seq 2 : ((valid trace__add_m_updstate /\ upto = _upto /\ 0 <= _at <= _upto <= 200 /\ 0 <= _buf /\ is_valid ptr_modulus Glob.mem_v _buf (_upto - _at) /\ _at <= at <= upto /\ buf = _buf + (at - _at) /\ (at %% 8 = 0 \/ at = upto) /\ newat = at)).
-+ (* join *)
-  if.
-  + (* then *)
-    wp; ecall (__m_rlen_read_upto8_proof param_2 param_1).
-    auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(and7_to_uint and7_nz int_shr3 int_shl3 divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(and7_to_uint and7_nz int_shr3 int_shl3 divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp).
-  + (* else *)
-    auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(and7_to_uint and7_nz int_shr3 int_shl3 divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(and7_to_uint and7_nz int_shr3 int_shl3 divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp).
-seq 1 : ((valid trace__add_m_updstate /\ upto = _upto /\ 0 <= _at <= _upto <= 200 /\ 0 <= _buf /\ is_valid ptr_modulus Glob.mem_v _buf (_upto - _at) /\ _at <= at <= upto /\ buf = _buf + (at - _at) /\ (at %% 8 = 0 \/ at = upto) /\ upto < at + 8)).
-+ (* join *)
-  if.
-  + (* then *)
-    wp; while ((valid trace__add_m_updstate /\ upto = _upto /\ 0 <= _at <= _upto <= 200 /\ 0 <= _buf /\ is_valid ptr_modulus Glob.mem_v _buf (_upto - _at) /\ _at <= at <= upto /\ buf = _buf + (at - _at) /\ (at %% 8 = 0 \/ at = upto) /\ newat = at + 32)).
-    + (* loop body *)
-      auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(and7_to_uint and7_nz int_shr3 int_shl3 divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(and7_to_uint and7_nz int_shr3 int_shl3 divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp).
-    (* before the loop *)
-    auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(and7_to_uint and7_nz int_shr3 int_shl3 divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(and7_to_uint and7_nz int_shr3 int_shl3 divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp).
-  + (* else *)
-    wp; while ((valid trace__add_m_updstate /\ upto = _upto /\ 0 <= _at <= _upto <= 200 /\ 0 <= _buf /\ is_valid ptr_modulus Glob.mem_v _buf (_upto - _at) /\ _at <= at <= upto /\ buf = _buf + (at - _at) /\ (at %% 8 = 0 \/ at = upto) /\ newat = at + 8)).
-    + (* loop body *)
-      auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(and7_to_uint and7_nz int_shr3 int_shl3 divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(and7_to_uint and7_nz int_shr3 int_shl3 divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp).
-    (* before the loop *)
-    auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(and7_to_uint and7_nz int_shr3 int_shl3 divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(and7_to_uint and7_nz int_shr3 int_shl3 divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp).
+seq 2 : (valid trace__add_m_updstate /\ upto = _upto /\ 0 <= _at <= _upto <= 200 /\ 0 <= _buf /\
+         is_valid ptr_modulus Glob.mem_v _buf (_upto - _at) /\ _at <= at <= upto /\
+         buf = _buf + (at - _at) /\ (at %% 8 = 0 \/ at = upto) /\ newat = at).
++ if.
+  + wp; ecall (__m_rlen_read_upto8_proof param_2 param_1).
+    by auto => /> *;
+       try (split; [smt(BI200.is_init_set128d_in BI200.is_init_set128d_out BI200.is_init_set256d_in
+                        BI200.is_init_set256d_out BI200.is_init_set64d_in BI200.is_init_set64d_out)
+                        | move=> *]);
+       (try split); move=> *; (try split);
+       smt(BI200.is_init_set128d_in BI200.is_init_set128d_out BI200.is_init_set256d_in
+           BI200.is_init_set256d_out BI200.is_init_set64d_in BI200.is_init_set64d_out).
+  by auto => /> *; (try split);
+     smt(BI200.is_init_set128d_in BI200.is_init_set128d_out BI200.is_init_set256d_in
+         BI200.is_init_set256d_out BI200.is_init_set64d_in BI200.is_init_set64d_out).
+seq 1 : (valid trace__add_m_updstate /\ upto = _upto /\ 0 <= _at <= _upto <= 200 /\ 0 <= _buf /\
+         is_valid ptr_modulus Glob.mem_v _buf (_upto - _at) /\ _at <= at <= upto /\
+         buf = _buf + (at - _at) /\ (at %% 8 = 0 \/ at = upto) /\ upto < at + 8).
++ if.
+  + wp; while (valid trace__add_m_updstate /\ upto = _upto /\ 0 <= _at <= _upto <= 200 /\
+               0 <= _buf /\ is_valid ptr_modulus Glob.mem_v _buf (_upto - _at) /\
+               _at <= at <= upto /\ buf = _buf + (at - _at) /\ (at %% 8 = 0 \/ at = upto) /\
+               newat = at + 32).
+    + by auto => /> *; (try split);
+         smt(BI200.is_init_set128d_in BI200.is_init_set128d_out BI200.is_init_set256d_in
+             BI200.is_init_set256d_out BI200.is_init_set64d_in BI200.is_init_set64d_out).
+    by auto => /> *; (try split); move=> *; (try split);
+       smt(BI200.is_init_set128d_in BI200.is_init_set128d_out BI200.is_init_set256d_in
+           BI200.is_init_set256d_out BI200.is_init_set64d_in BI200.is_init_set64d_out).
+  wp; while (valid trace__add_m_updstate /\ upto = _upto /\ 0 <= _at <= _upto <= 200 /\ 0 <= _buf /\
+             is_valid ptr_modulus Glob.mem_v _buf (_upto - _at) /\ _at <= at <= upto /\
+             buf = _buf + (at - _at) /\ (at %% 8 = 0 \/ at = upto) /\ newat = at + 8).
+  + by auto => /> *; (try split);
+       smt(BI200.is_init_set128d_in BI200.is_init_set128d_out BI200.is_init_set256d_in
+           BI200.is_init_set256d_out BI200.is_init_set64d_in BI200.is_init_set64d_out).
+  by auto => /> *; (try split);
+     smt(BI200.is_init_set128d_in BI200.is_init_set128d_out BI200.is_init_set256d_in
+         BI200.is_init_set256d_out BI200.is_init_set64d_in BI200.is_init_set64d_out).
 if.
-+ (* then *)
-  wp; ecall (__m_rlen_read_upto8_proof param_4 param_3).
-  auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(and7_to_uint and7_nz int_shr3 int_shl3 divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(and7_to_uint and7_nz int_shr3 int_shl3 divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp).
-+ (* else *)
-  auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(and7_to_uint and7_nz int_shr3 int_shl3 divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(and7_to_uint and7_nz int_shr3 int_shl3 divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp).
++ wp; ecall (__m_rlen_read_upto8_proof param_4 param_3).
+  by auto => /> *;
+     try (split; [smt(BI200.is_init_set128d_in BI200.is_init_set128d_out BI200.is_init_set256d_in
+                      BI200.is_init_set256d_out BI200.is_init_set64d_in BI200.is_init_set64d_out) |
+                      move=> *]);
+     (try split);
+     smt(BI200.is_init_set128d_in BI200.is_init_set128d_out BI200.is_init_set256d_in
+         BI200.is_init_set256d_out BI200.is_init_set64d_in BI200.is_init_set64d_out).
+by auto => /> *; (try split);
+   smt(BI200.is_init_set128d_in BI200.is_init_set128d_out BI200.is_init_set256d_in
+       BI200.is_init_set256d_out BI200.is_init_set64d_in BI200.is_init_set64d_out).
 qed.
 
 lemma _absorb_m_updstate_proof _st _b_st _buf _len :
-      (_absorb_m_updstate_spec _st _b_st _buf _len).
+  _absorb_m_updstate_spec _st _b_st _buf _len.
 proof.
+hint +safety.
 rewrite /_absorb_m_updstate_spec; proc.
-seq 30 : ((valid trace__absorb_m_updstate /\ 0 < r8 <= 200 /\ 0 <= at < r8 /\ at <= len /\ 0 <= _buf <= buf /\ is_valid ptr_modulus Glob.mem_v _buf _len /\ buf + (len - at) = _buf + _len /\ BArray208.is_init b_st 0 208 /\ BArray200.is_init b_stk 0 200)).
-+ (* cut *)
-  wp; ecall (_ststatus_data_proof param).
-  auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(SBArray208_200.is_init_cell_get SBArray208_200.is_init_cell_set BArray200.get_of_list nth_map nth_iota size_map size_iota divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(SBArray208_200.is_init_cell_get SBArray208_200.is_init_cell_set BArray200.get_of_list nth_map nth_iota size_map size_iota divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp).
-wp; ecall (_add_m_updstate_proof param_8 b_param param_7 param_6 param_5).
-wp; while ((valid trace__absorb_m_updstate /\ 0 < r8 <= 200 /\ 0 <= at < r8 /\ at <= len /\ 0 <= _buf <= buf /\ is_valid ptr_modulus Glob.mem_v _buf _len /\ buf + (len - at) = _buf + _len /\ BArray208.is_init b_st 0 208 /\ BArray200.is_init b_stk 0 200)).
-+ (* loop body *)
-  wp; ecall (_keccakf1600_proof param_4 ((BArray200.init_arr (W8.of_int 255)))).
-  wp; ecall (_add_m_updstate_proof param_3 b_param_0 param_2 param_1 param_0).
-  auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(SBArray208_200.is_init_cell_get SBArray208_200.is_init_cell_set BArray200.get_of_list nth_map nth_iota size_map size_iota divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(SBArray208_200.is_init_cell_get SBArray208_200.is_init_cell_set BArray200.get_of_list nth_map nth_iota size_map size_iota divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp).
-(* before the loop *)
-auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(SBArray208_200.is_init_cell_get SBArray208_200.is_init_cell_set BArray200.get_of_list nth_map nth_iota size_map size_iota divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(SBArray208_200.is_init_cell_get SBArray208_200.is_init_cell_set BArray200.get_of_list nth_map nth_iota size_map size_iota divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp).
+inline M.__KECCAK_F.
+seq 42 : (valid trace__absorb_m_updstate /\ 0 < r8 <= 200 /\ 0 <= at < r8 /\ at <= len /\
+          0 <= _buf <= buf /\ is_valid ptr_modulus Glob.mem_v _buf _len /\
+          buf + (len - at) = _buf + _len /\ BArray208.is_init b_st 0 208 /\
+          BArray200.is_init b_stk 0 200).
++ wp; ecall (_ststatus_data_proof param_0).
+  by auto => /> *; try (split; [smt(BI208.is_init_set8_in BI208.is_init_set8_out) | move=> *]);
+     (try split); smt(BI208.is_init_set8_in BI208.is_init_set8_out).
+wp; ecall (_add_m_updstate_proof param_10 b_param param_9 param_8 param_7).
+wp; while (valid trace__absorb_m_updstate /\ 0 < r8 <= 200 /\ 0 <= at < r8 /\ at <= len /\
+           0 <= _buf <= buf /\ is_valid ptr_modulus Glob.mem_v _buf _len /\
+           buf + (len - at) = _buf + _len /\ BArray208.is_init b_st 0 208 /\
+           BArray200.is_init b_stk 0 200).
++ seq 17 : (valid trace__absorb_m_updstate /\ 0 < r8 <= 200 /\ at = r8 /\ r8 <= len /\
+            0 <= _buf <= buf /\ is_valid ptr_modulus Glob.mem_v _buf _len /\
+            buf + (len - at) = _buf + _len /\ BArray208.is_init b_st 0 208 /\
+            BArray200.is_init b_stk 0 200).
+  + wp; ecall (_add_m_updstate_proof param_4 b_param_0 param_3 param_2 param_1).
+    by auto => /> *; try (split; [smt(BI208.is_init_set8_in BI208.is_init_set8_out) | move=> *]);
+       (try split); smt(BI208.is_init_set8_in BI208.is_init_set8_out).
+  if.
+  + wp; ecall (_keccakf1600_proof param_5 (BArray200.init_arr (W8.of_int 255))).
+    by auto => /> *; try (split; [smt(BI208.is_init_set8_in BI208.is_init_set8_out) | move=> *]);
+       (try split); smt(BI208.is_init_set8_in BI208.is_init_set8_out).
+  wp; ecall (_keccakf1600_proof param_6 (BArray200.init_arr (W8.of_int 255))).
+  by auto => /> *; try (split; [smt(BI208.is_init_set8_in BI208.is_init_set8_out) | move=> *]);
+     (try split); smt(BI208.is_init_set8_in BI208.is_init_set8_out).
+by auto => /> *; try (split; [smt(BI208.is_init_set8_in BI208.is_init_set8_out) | move=> *]);
+   (try split); smt(BI208.is_init_set8_in BI208.is_init_set8_out).
 qed.
 
 lemma _dump_m_updstate_proof _buf _st _b_st _at _upto :
-      (_dump_m_updstate_spec _buf _st _b_st _at _upto).
+  _dump_m_updstate_spec _buf _st _b_st _at _upto.
 proof.
+hint +safety.
 rewrite /_dump_m_updstate_spec; proc.
 inline M.__HAS_FEATURE.
 sp 17.
-seq 2 : ((valid trace__dump_m_updstate /\ upto = _upto /\ 0 <= _at <= _upto <= 200 /\ 0 <= _buf /\ is_valid ptr_modulus Glob.mem_v _buf (_upto - _at) /\ _at <= at <= upto /\ buf = _buf + (at - _at) /\ (at %% 8 = 0 \/ at = upto) /\ newat = at)).
-+ (* join *)
-  if.
-  + (* then *)
-    wp; ecall (__m_rlen_write_upto8_proof param_3 param_2 param_1).
-    auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(and7_to_uint and7_nz int_shr3 int_shl3 divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(and7_to_uint and7_nz int_shr3 int_shl3 divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp).
-  + (* else *)
-    auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(and7_to_uint and7_nz int_shr3 int_shl3 divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(and7_to_uint and7_nz int_shr3 int_shl3 divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp).
-seq 1 : ((valid trace__dump_m_updstate /\ upto = _upto /\ 0 <= _at <= _upto <= 200 /\ 0 <= _buf /\ is_valid ptr_modulus Glob.mem_v _buf (_upto - _at) /\ _at <= at <= upto /\ buf = _buf + (at - _at) /\ (at %% 8 = 0 \/ at = upto) /\ upto < at + 8)).
-+ (* join *)
-  if.
-  + (* then *)
-    wp; while ((valid trace__dump_m_updstate /\ upto = _upto /\ 0 <= _at <= _upto <= 200 /\ 0 <= _buf /\ is_valid ptr_modulus Glob.mem_v _buf (_upto - _at) /\ _at <= at <= upto /\ buf = _buf + (at - _at) /\ (at %% 8 = 0 \/ at = upto) /\ newat = at + 32)).
-    + (* loop body *)
-      auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(and7_to_uint and7_nz int_shr3 int_shl3 divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(and7_to_uint and7_nz int_shr3 int_shl3 divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp).
-    (* before the loop *)
-    auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(and7_to_uint and7_nz int_shr3 int_shl3 divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(and7_to_uint and7_nz int_shr3 int_shl3 divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp).
-  + (* else *)
-    wp; while ((valid trace__dump_m_updstate /\ upto = _upto /\ 0 <= _at <= _upto <= 200 /\ 0 <= _buf /\ is_valid ptr_modulus Glob.mem_v _buf (_upto - _at) /\ _at <= at <= upto /\ buf = _buf + (at - _at) /\ (at %% 8 = 0 \/ at = upto) /\ newat = at + 8)).
-    + (* loop body *)
-      auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(and7_to_uint and7_nz int_shr3 int_shl3 divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(and7_to_uint and7_nz int_shr3 int_shl3 divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp).
-    (* before the loop *)
-    auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(and7_to_uint and7_nz int_shr3 int_shl3 divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(and7_to_uint and7_nz int_shr3 int_shl3 divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp).
+seq 2 : (valid trace__dump_m_updstate /\ upto = _upto /\ 0 <= _at <= _upto <= 200 /\ 0 <= _buf /\
+         is_valid ptr_modulus Glob.mem_v _buf (_upto - _at) /\ _at <= at <= upto /\
+         buf = _buf + (at - _at) /\ (at %% 8 = 0 \/ at = upto) /\ newat = at).
++ if.
+  + wp; ecall (__m_rlen_write_upto8_proof param_3 param_2 param_1).
+    by auto => /> *; try (split; [smt() | move=> *]); (try split); move=> *; (try split); smt().
+  by auto => /> *; (try split); smt().
+seq 1 : (valid trace__dump_m_updstate /\ upto = _upto /\ 0 <= _at <= _upto <= 200 /\ 0 <= _buf /\
+         is_valid ptr_modulus Glob.mem_v _buf (_upto - _at) /\ _at <= at <= upto /\
+         buf = _buf + (at - _at) /\ (at %% 8 = 0 \/ at = upto) /\ upto < at + 8).
++ if.
+  + wp; while (valid trace__dump_m_updstate /\ upto = _upto /\ 0 <= _at <= _upto <= 200 /\
+               0 <= _buf /\ is_valid ptr_modulus Glob.mem_v _buf (_upto - _at) /\
+               _at <= at <= upto /\ buf = _buf + (at - _at) /\ (at %% 8 = 0 \/ at = upto) /\
+               newat = at + 32).
+    + by auto => /> *; (try split); smt().
+    by auto => /> *; (try split); move=> *; (try split); smt().
+  wp; while (valid trace__dump_m_updstate /\ upto = _upto /\ 0 <= _at <= _upto <= 200 /\
+             0 <= _buf /\ is_valid ptr_modulus Glob.mem_v _buf (_upto - _at) /\ _at <= at <= upto /\
+             buf = _buf + (at - _at) /\ (at %% 8 = 0 \/ at = upto) /\ newat = at + 8).
+  + by auto => /> *; (try split); smt().
+  by auto => /> *; (try split); smt().
 if.
-+ (* then *)
-  wp; ecall (__m_rlen_write_upto8_proof param_6 param_5 param_4).
-  auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(and7_to_uint and7_nz int_shr3 int_shl3 divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(and7_to_uint and7_nz int_shr3 int_shl3 divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp).
-+ (* else *)
-  auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(and7_to_uint and7_nz int_shr3 int_shl3 divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(and7_to_uint and7_nz int_shr3 int_shl3 divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp).
++ wp; ecall (__m_rlen_write_upto8_proof param_6 param_5 param_4).
+  by auto => /> *; try (split; [smt() | move=> *]); (try split); smt().
+by auto => /> *; (try split); smt().
 qed.
 
 lemma _squeeze_m_updstate_proof _st _b_st _buf _len :
-      (_squeeze_m_updstate_spec _st _b_st _buf _len).
+  _squeeze_m_updstate_spec _st _b_st _buf _len.
 proof.
+hint +safety.
 rewrite /_squeeze_m_updstate_spec; proc.
-seq 29 : ((valid trace__squeeze_m_updstate /\ 0 < r8 <= 200 /\ 0 <= at < r8 /\ buf = _buf /\ len = _len /\ 0 <= _len <= 18446744073709551360 /\ 0 <= _buf /\ is_valid ptr_modulus Glob.mem_v _buf _len /\ BArray208.is_init b_st 0 208 /\ BArray200.is_init b_stk 0 200)).
-+ (* cut *)
-  wp; ecall (_ststatus_data_proof param).
-  auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(SBArray208_200.is_init_cell_get SBArray208_200.is_init_cell_set BArray200.get_of_list nth_map nth_iota size_map size_iota divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(SBArray208_200.is_init_cell_get SBArray208_200.is_init_cell_set BArray200.get_of_list nth_map nth_iota size_map size_iota divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp).
-seq 3 : ((valid trace__squeeze_m_updstate /\ 0 < r8 <= 200 /\ 0 <= at < r8 /\ at <= len /\ 0 <= _buf <= buf /\ is_valid ptr_modulus Glob.mem_v _buf _len /\ buf + (len - at) = _buf + _len /\ BArray208.is_init b_st 0 208 /\ BArray200.is_init b_stk 0 200)).
-+ (* join *)
+inline M.__KECCAK_F.
+seq 46 : (valid trace__squeeze_m_updstate /\ 0 < r8 <= 200 /\ 0 <= at < r8 /\ buf = _buf /\
+          len = _len /\ 0 <= _len <= 18446744073709551360 /\ 0 <= _buf /\
+          is_valid ptr_modulus Glob.mem_v _buf _len /\ BArray208.is_init b_st 0 208 /\
+          BArray200.is_init b_stk 0 200).
++ wp; ecall (_ststatus_data_proof param_0).
+  by auto => /> *; try (split; [smt(BI208.is_init_set8_in BI208.is_init_set8_out) | move=> *]);
+     (try split); smt(BI208.is_init_set8_in BI208.is_init_set8_out).
+seq 3 : (valid trace__squeeze_m_updstate /\ 0 < r8 <= 200 /\ 0 <= at < r8 /\ at <= len /\
+         0 <= _buf <= buf /\ is_valid ptr_modulus Glob.mem_v _buf _len /\
+         buf + (len - at) = _buf + _len /\ BArray208.is_init b_st 0 208 /\
+         BArray200.is_init b_stk 0 200).
++ if.
+  + if.
+    + wp; ecall (_keccakf1600_proof param_1 b_param_3).
+      by auto => /> *; try (split; [smt(BI208.is_init_set8_in BI208.is_init_set8_out) | move=> *]);
+         (try split); smt(BI208.is_init_set8_in BI208.is_init_set8_out).
+    wp; ecall (_keccakf1600_proof param_2 b_param_4).
+    by auto => /> *; try (split; [smt(BI208.is_init_set8_in BI208.is_init_set8_out) | move=> *]);
+       (try split); smt(BI208.is_init_set8_in BI208.is_init_set8_out).
+  by auto => /> *; (try split); smt(BI208.is_init_set8_in BI208.is_init_set8_out).
+wp; ecall (_dump_m_updstate_proof param_12 param_11 b_param param_10 param_9).
+wp; while (valid trace__squeeze_m_updstate /\ 0 < r8 <= 200 /\ 0 <= at < r8 /\ at <= len /\
+           0 <= _buf <= buf /\ is_valid ptr_modulus Glob.mem_v _buf _len /\
+           buf + (len - at) = _buf + _len /\ BArray208.is_init b_st 0 208 /\
+           BArray200.is_init b_stk 0 200).
++ seq 12 : (valid trace__squeeze_m_updstate /\ 0 < r8 <= 200 /\ at = r8 /\ r8 < len /\
+            0 <= _buf <= buf /\ is_valid ptr_modulus Glob.mem_v _buf _len /\
+            buf + (len - at) = _buf + _len /\ BArray208.is_init b_st 0 208 /\
+            BArray200.is_init b_stk 0 200).
+  + wp; ecall (_dump_m_updstate_proof param_6 param_5 b_param_2 param_4 param_3).
+    by auto => /> *; try (split; [smt(BI208.is_init_set8_in BI208.is_init_set8_out) | move=> *]);
+       (try split); smt(BI208.is_init_set8_in BI208.is_init_set8_out).
   if.
-  + (* then *)
-    wp; ecall (_keccakf1600_proof param_0 b_param_2).
-    auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(SBArray208_200.is_init_cell_get SBArray208_200.is_init_cell_set BArray200.get_of_list nth_map nth_iota size_map size_iota divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(SBArray208_200.is_init_cell_get SBArray208_200.is_init_cell_set BArray200.get_of_list nth_map nth_iota size_map size_iota divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp).
-  + (* else *)
-    auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(SBArray208_200.is_init_cell_get SBArray208_200.is_init_cell_set BArray200.get_of_list nth_map nth_iota size_map size_iota divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(SBArray208_200.is_init_cell_get SBArray208_200.is_init_cell_set BArray200.get_of_list nth_map nth_iota size_map size_iota divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp).
-wp; ecall (_dump_m_updstate_proof param_9 param_8 b_param param_7 param_6).
-wp; while ((valid trace__squeeze_m_updstate /\ 0 < r8 <= 200 /\ 0 <= at < r8 /\ at <= len /\ 0 <= _buf <= buf /\ is_valid ptr_modulus Glob.mem_v _buf _len /\ buf + (len - at) = _buf + _len /\ BArray208.is_init b_st 0 208 /\ BArray200.is_init b_stk 0 200)).
-+ (* loop body *)
-  wp; ecall (_keccakf1600_proof param_5 b_param_0).
-  wp; ecall (_dump_m_updstate_proof param_4 param_3 b_param_1 param_2 param_1).
-  auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(SBArray208_200.is_init_cell_get SBArray208_200.is_init_cell_set BArray200.get_of_list nth_map nth_iota size_map size_iota divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(SBArray208_200.is_init_cell_get SBArray208_200.is_init_cell_set BArray200.get_of_list nth_map nth_iota size_map size_iota divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp).
-(* before the loop *)
-auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(SBArray208_200.is_init_cell_get SBArray208_200.is_init_cell_set BArray200.get_of_list nth_map nth_iota size_map size_iota divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(SBArray208_200.is_init_cell_get SBArray208_200.is_init_cell_set BArray200.get_of_list nth_map nth_iota size_map size_iota divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp).
+  + wp; ecall (_keccakf1600_proof param_7 b_param_0).
+    by auto => /> *; try (split; [smt(BI208.is_init_set8_in BI208.is_init_set8_out) | move=> *]);
+       (try split); smt(BI208.is_init_set8_in BI208.is_init_set8_out).
+  wp; ecall (_keccakf1600_proof param_8 b_param_1).
+  by auto => /> *; try (split; [smt(BI208.is_init_set8_in BI208.is_init_set8_out) | move=> *]);
+     (try split); smt(BI208.is_init_set8_in BI208.is_init_set8_out).
+by auto => /> *; try (split; [smt(BI208.is_init_set8_in BI208.is_init_set8_out) | move=> *]);
+   (try split); smt(BI208.is_init_set8_in BI208.is_init_set8_out).
 qed.
 
 lemma absorb_m_updstate_proof _st _b_st _buf _len :
-      (absorb_m_updstate_spec _st _b_st _buf _len).
+  absorb_m_updstate_spec _st _b_st _buf _len.
 proof.
+hint +safety.
 rewrite /absorb_m_updstate_spec; proc.
-wp; ecall (_absorb_m_updstate_proof param_1 ((BArray208.init_arr (W8.of_int 255))) param_0 param).
-auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp).
+wp; ecall (_absorb_m_updstate_proof param_1 (BArray208.init_arr (W8.of_int 255)) param_0 param).
+by auto => /> *; try (split; [smt() | move=> *]); (try split); smt().
 qed.
 
 lemma squeeze_m_updstate_proof _st _b_st _buf _len :
-      (squeeze_m_updstate_spec _st _b_st _buf _len).
+  squeeze_m_updstate_spec _st _b_st _buf _len.
 proof.
+hint +safety.
 rewrite /squeeze_m_updstate_spec; proc.
-wp; ecall (_squeeze_m_updstate_proof param_1 ((BArray208.init_arr (W8.of_int 255))) param_0 param).
-auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp).
+wp; ecall (_squeeze_m_updstate_proof param_1 (BArray208.init_arr (W8.of_int 255)) param_0 param).
+by auto => /> *; try (split; [smt() | move=> *]); (try split); smt().
+qed.
+
+lemma _absorb_m_state_proof _st _b_st _r8 _at _buf _len :
+  _absorb_m_state_spec _st _b_st _r8 _at _buf _len.
+proof.
+hint +safety.
+rewrite /_absorb_m_state_spec; proc.
+inline M.__KECCAK_F.
+wp; ecall (_add_m_updstate_proof param_9 (BArray200.init_arr (W8.of_int 255)) param_8 param_7
+           param_6).
+wp; while (valid trace__absorb_m_state /\ 0 < r8 <= 200 /\ 0 <= at < r8 /\ at <= len /\
+           0 <= _buf <= buf /\ is_valid ptr_modulus Glob.mem_v _buf _len /\
+           buf + (len - at) = _buf + _len).
++ seq 16 : (valid trace__absorb_m_state /\ 0 < r8 <= 200 /\ at = r8 /\ r8 <= len /\
+            0 <= _buf <= buf /\ is_valid ptr_modulus Glob.mem_v _buf _len /\
+            buf + (len - at) = _buf + _len).
+  + wp; ecall (_add_m_updstate_proof param_3 (BArray200.init_arr (W8.of_int 255)) param_2 param_1
+               param_0).
+    by auto => /> *; try (split; [smt() | move=> *]); (try split); smt().
+  if.
+  + wp; ecall (_keccakf1600_proof param_4 (BArray200.init_arr (W8.of_int 255))).
+    by auto => /> *; try (split; [smt() | move=> *]); (try split); smt().
+  wp; ecall (_keccakf1600_proof param_5 (BArray200.init_arr (W8.of_int 255))).
+  by auto => /> *; try (split; [smt() | move=> *]); (try split); smt().
+by auto => /> *; try (split; [smt() | move=> *]); (try split); smt().
+qed.
+
+lemma _finish_state_proof _st _b_st _r8 _at _trailb :
+  _finish_state_spec _st _b_st _r8 _at _trailb.
+proof.
+hint +safety.
+rewrite /_finish_state_spec; proc.
+by auto => /> *; (try split); smt(BI200.is_init_set8_in BI200.is_init_set8_out).
 qed.
 
 (* -------------------------------------------------------------------- *)
@@ -349,15 +521,16 @@ abstract theory KeccakArrayRefSafety.
 op _ASIZE: int.
 
 axiom _ASIZE_ge0: 0 <= _ASIZE.
+hint simplify _ASIZE_ge0.
 axiom _ASIZE_u64: _ASIZE < W64.modulus.
 
 (* the ui64 range conditions of the model are stated with the literal 2^64-1 *)
 lemma _ASIZE_max: _ASIZE <= 18446744073709551615.
 proof. smt(_ASIZE_u64 pow2_64). qed.
 
+(* `size` is kept as an alias of _ASIZE: ByteArrayInit refers to it *)
 clone import ByteArray as A
- with op size <- _ASIZE
-      proof ge0_size by exact _ASIZE_ge0.
+ with op size <= _ASIZE.
 
 clone import ReadWriteArraySafety as RW
  with op _ASIZE <- _ASIZE,
@@ -369,8 +542,7 @@ clone import ReadWriteArraySafety as RW
    _ASIZE = 999), with BArray999 replaced by A and 999 by _ASIZE,
    the subreadwrite callees taken from RW.MM,
    the size-independent callees taken from Keccak1600_Jazz_safety.M, and
-   their safety specifications restated over MM. Generated by
-   scripts/asize_transform.py --safety; checked by
+   their safety specifications restated over MM; checked by
    ../extracted/Keccak1600_fixedsizes_ref_checkXtr.ec. *)
 
 module MM = {
@@ -1491,135 +1663,223 @@ op __squeeze_spec _st _b_st _buf _b_buf __RATE8 =
    (valid res.`5))].
 
 lemma __addstate_proof _st _b_st _aT _buf _b_buf _offset __LEN __TRAILB :
-      (__addstate_spec _st _b_st _aT _buf _b_buf _offset __LEN __TRAILB).
+  __addstate_spec _st _b_st _aT _buf _b_buf _offset __LEN __TRAILB.
 proof.
+hint +safety.
 rewrite /__addstate_spec; proc.
 inline M.__HAS_FEATURE.
 sp 18.
-seq 1 : ((valid trace___addstate /\ 0 <= _LEN <= __LEN /\ 0 <= _TRAILB < 256 /\ 0 <= aT /\ 0 <= _offset /\ _offset + __LEN <= _ASIZE /\ A.is_init b_buf _offset __LEN /\ aT + _LEN + (if _TRAILB <> 0 then 1 else 0) = _aT + __LEN + (if __TRAILB <> 0 then 1 else 0) /\ aT + _LEN + (if _TRAILB <> 0 then 1 else 0) <= 200 /\ (aT %% 8 = 0 \/ (_LEN = 0 /\ _TRAILB = 0)) /\ offset = _offset /\ dELTA = __LEN - _LEN)).
-+ (* join *)
-  if.
-  + (* then *)
-    wp; ecall (RW.__a_ilen_read_upto8_at_proof param_7 b_param_0 param_6 param_5 param_4 param_3 param_2 param_1).
-    auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(chunks8 divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp _ASIZE_ge0 _ASIZE_max)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(chunks8 divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp _ASIZE_ge0 _ASIZE_max).
-  + (* else *)
-    auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(chunks8 divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp _ASIZE_ge0 _ASIZE_max)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(chunks8 divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp _ASIZE_ge0 _ASIZE_max).
-seq 3 : ((valid trace___addstate /\ 0 <= _LEN <= __LEN /\ 0 <= _TRAILB < 256 /\ 0 <= aT /\ 0 <= _offset /\ _offset + __LEN <= _ASIZE /\ A.is_init b_buf _offset __LEN /\ aT + _LEN + (if _TRAILB <> 0 then 1 else 0) = _aT + __LEN + (if __TRAILB <> 0 then 1 else 0) /\ aT + _LEN + (if _TRAILB <> 0 then 1 else 0) <= 200 /\ (aT %% 8 = 0 \/ (_LEN = 0 /\ _TRAILB = 0)) /\ _offset <= offset /\ 0 <= dELTA /\ offset + dELTA = _offset + (__LEN - _LEN) /\ _LEN < 8)).
-+ (* join *)
-  if.
-  + (* then *)
-    wp; while ((valid trace___addstate /\ 0 <= _LEN <= __LEN /\ 0 <= _TRAILB < 256 /\ 0 <= aT /\ 0 <= _offset /\ _offset + __LEN <= _ASIZE /\ A.is_init b_buf _offset __LEN /\ aT + _LEN + (if _TRAILB <> 0 then 1 else 0) = _aT + __LEN + (if __TRAILB <> 0 then 1 else 0) /\ aT + _LEN + (if _TRAILB <> 0 then 1 else 0) <= 200 /\ (aT %% 8 = 0 \/ (_LEN = 0 /\ _TRAILB = 0)) /\ offset = _offset /\ inc = _LEN %/ 32 /\ 0 <= i <= inc /\ dELTA = __LEN - _LEN + 32 * i)).
-    + (* loop body *)
-      auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(chunks8 divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp _ASIZE_ge0 _ASIZE_max)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(chunks8 divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp _ASIZE_ge0 _ASIZE_max).
-    (* before the loop *)
-    auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(chunks8 divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp _ASIZE_ge0 _ASIZE_max)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(chunks8 divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp _ASIZE_ge0 _ASIZE_max).
-  + (* else *)
-    wp; while ((valid trace___addstate /\ 0 <= _LEN <= __LEN /\ 0 <= _TRAILB < 256 /\ 0 <= aT /\ 0 <= _offset /\ _offset + __LEN <= _ASIZE /\ A.is_init b_buf _offset __LEN /\ aT + _LEN + (if _TRAILB <> 0 then 1 else 0) = _aT + __LEN + (if __TRAILB <> 0 then 1 else 0) /\ aT + _LEN + (if _TRAILB <> 0 then 1 else 0) <= 200 /\ (aT %% 8 = 0 \/ (_LEN = 0 /\ _TRAILB = 0)) /\ dELTA = 0 /\ aT %/ 8 <= at <= aT %/ 8 + _LEN %/ 8 /\ offset = _offset + (__LEN - _LEN) + 8 * (at - aT %/ 8))).
-    + (* loop body *)
-      auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(chunks8 divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp _ASIZE_ge0 _ASIZE_max)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(chunks8 divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp _ASIZE_ge0 _ASIZE_max).
-    (* before the loop *)
-    auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(chunks8 divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp _ASIZE_ge0 _ASIZE_max)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(chunks8 divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp _ASIZE_ge0 _ASIZE_max).
+seq 1 : (valid trace___addstate /\ 0 <= _LEN <= __LEN /\ 0 <= _TRAILB < 256 /\ 0 <= aT /\
+         0 <= _offset /\ _offset + __LEN <= _ASIZE /\ A.is_init b_buf _offset __LEN /\
+         aT + _LEN + (if _TRAILB <> 0 then 1 else 0) = _aT + __LEN + (if __TRAILB <> 0 then 1 else 0) /\
+         aT + _LEN + (if _TRAILB <> 0 then 1 else 0) <= 200 /\
+         (aT %% 8 = 0 \/ (_LEN = 0 /\ _TRAILB = 0)) /\ offset = _offset /\ dELTA = __LEN - _LEN).
++ if.
+  + wp; ecall (RW.__a_ilen_read_upto8_at_proof param_7 b_param_0 param_6 param_5 param_4 param_3
+               param_2 param_1).
+    by auto => /> *;
+       try (split; [smt(chunks8 _ASIZE_ge0 _ASIZE_max BI200.is_init_set128d_in
+                        BI200.is_init_set128d_out BI200.is_init_set256d_in BI200.is_init_set256d_out
+                        BI200.is_init_set64d_in BI200.is_init_set64d_out) | move=> *]);
+       (try split);
+       smt(chunks8 _ASIZE_ge0 _ASIZE_max BI200.is_init_set128d_in BI200.is_init_set128d_out
+           BI200.is_init_set256d_in BI200.is_init_set256d_out BI200.is_init_set64d_in
+           BI200.is_init_set64d_out).
+  by auto => /> *; (try split);
+     smt(chunks8 _ASIZE_ge0 _ASIZE_max BI200.is_init_set128d_in BI200.is_init_set128d_out
+         BI200.is_init_set256d_in BI200.is_init_set256d_out BI200.is_init_set64d_in
+         BI200.is_init_set64d_out).
+seq 3 : (valid trace___addstate /\ 0 <= _LEN <= __LEN /\ 0 <= _TRAILB < 256 /\ 0 <= aT /\
+         0 <= _offset /\ _offset + __LEN <= _ASIZE /\ A.is_init b_buf _offset __LEN /\
+         aT + _LEN + (if _TRAILB <> 0 then 1 else 0) = _aT + __LEN + (if __TRAILB <> 0 then 1 else 0) /\
+         aT + _LEN + (if _TRAILB <> 0 then 1 else 0) <= 200 /\
+         (aT %% 8 = 0 \/ (_LEN = 0 /\ _TRAILB = 0)) /\ _offset <= offset /\ 0 <= dELTA /\
+         offset + dELTA = _offset + (__LEN - _LEN) /\ _LEN < 8).
++ if.
+  + wp; while (valid trace___addstate /\ 0 <= _LEN <= __LEN /\ 0 <= _TRAILB < 256 /\ 0 <= aT /\
+               0 <= _offset /\ _offset + __LEN <= _ASIZE /\ A.is_init b_buf _offset __LEN /\
+               aT + _LEN + (if _TRAILB <> 0 then 1 else 0) = _aT + __LEN + (if __TRAILB <> 0 then 1 else 0) /\
+               aT + _LEN + (if _TRAILB <> 0 then 1 else 0) <= 200 /\
+               (aT %% 8 = 0 \/ (_LEN = 0 /\ _TRAILB = 0)) /\ offset = _offset /\ inc = _LEN %/ 32 /\
+               0 <= i <= inc /\ dELTA = __LEN - _LEN + 32 * i).
+    + by auto => /> *; (try split);
+         smt(chunks8 _ASIZE_ge0 _ASIZE_max BI200.is_init_set128d_in BI200.is_init_set128d_out
+             BI200.is_init_set256d_in BI200.is_init_set256d_out BI200.is_init_set64d_in
+             BI200.is_init_set64d_out).
+    by auto => /> *; (try split); move=> *; (try split);
+       smt(chunks8 _ASIZE_ge0 _ASIZE_max BI200.is_init_set128d_in BI200.is_init_set128d_out
+           BI200.is_init_set256d_in BI200.is_init_set256d_out BI200.is_init_set64d_in
+           BI200.is_init_set64d_out).
+  wp; while (valid trace___addstate /\ 0 <= _LEN <= __LEN /\ 0 <= _TRAILB < 256 /\ 0 <= aT /\
+             0 <= _offset /\ _offset + __LEN <= _ASIZE /\ A.is_init b_buf _offset __LEN /\
+             aT + _LEN + (if _TRAILB <> 0 then 1 else 0) = _aT + __LEN + (if __TRAILB <> 0 then 1 else 0) /\
+             aT + _LEN + (if _TRAILB <> 0 then 1 else 0) <= 200 /\
+             (aT %% 8 = 0 \/ (_LEN = 0 /\ _TRAILB = 0)) /\ dELTA = 0 /\
+             aT %/ 8 <= at <= aT %/ 8 + _LEN %/ 8 /\
+             offset = _offset + (__LEN - _LEN) + 8 * (at - aT %/ 8)).
+  + by auto => /> *; (try split);
+       smt(chunks8 _ASIZE_ge0 _ASIZE_max BI200.is_init_set128d_in BI200.is_init_set128d_out
+           BI200.is_init_set256d_in BI200.is_init_set256d_out BI200.is_init_set64d_in
+           BI200.is_init_set64d_out).
+  by auto => /> *; (try split);
+     smt(chunks8 _ASIZE_ge0 _ASIZE_max BI200.is_init_set128d_in BI200.is_init_set128d_out
+         BI200.is_init_set256d_in BI200.is_init_set256d_out BI200.is_init_set64d_in
+         BI200.is_init_set64d_out).
 if.
-+ (* then *)
-  wp; ecall (RW.__a_ilen_read_upto8_at_proof param_14 b_param param_13 param_12 param_11 param_10 param_9 param_8).
-  auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(chunks8 divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp _ASIZE_ge0 _ASIZE_max)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(chunks8 divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp _ASIZE_ge0 _ASIZE_max).
-+ (* else *)
-  auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(chunks8 divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp _ASIZE_ge0 _ASIZE_max)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(chunks8 divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp _ASIZE_ge0 _ASIZE_max).
++ wp; ecall (RW.__a_ilen_read_upto8_at_proof param_14 b_param param_13 param_12 param_11 param_10
+             param_9 param_8).
+  by auto => /> *;
+     try (split; [smt(chunks8 _ASIZE_ge0 _ASIZE_max BI200.is_init_set128d_in
+                      BI200.is_init_set128d_out BI200.is_init_set256d_in BI200.is_init_set256d_out
+                      BI200.is_init_set64d_in BI200.is_init_set64d_out) | move=> *]);
+     (try split);
+     smt(chunks8 _ASIZE_ge0 _ASIZE_max BI200.is_init_set128d_in BI200.is_init_set128d_out
+         BI200.is_init_set256d_in BI200.is_init_set256d_out BI200.is_init_set64d_in
+         BI200.is_init_set64d_out).
+by auto => /> *; (try split);
+   smt(chunks8 _ASIZE_ge0 _ASIZE_max BI200.is_init_set128d_in BI200.is_init_set128d_out
+       BI200.is_init_set256d_in BI200.is_init_set256d_out BI200.is_init_set64d_in
+       BI200.is_init_set64d_out).
 qed.
 
 lemma __absorb_proof _st _b_st _aT _buf _b_buf __TRAILB __RATE8 :
-      (__absorb_spec _st _b_st _aT _buf _b_buf __TRAILB __RATE8).
+  __absorb_spec _st _b_st _aT _buf _b_buf __TRAILB __RATE8.
 proof.
+hint +safety.
 rewrite /__absorb_spec; proc.
 sp 25.
 if.
-+ (* then *)
-  seq 28 : ((valid trace___absorb /\ _RATE8 = __RATE8 /\ _TRAILB = __TRAILB /\ 0 < __RATE8 < 200 /\ 0 <= __TRAILB < 256 /\ 0 <= _aT < __RATE8 /\ __RATE8 <= _aT + _ASIZE /\ aT = 0 /\ _LEN = _ASIZE - (__RATE8 - _aT) /\ iTERS = _LEN %/ _RATE8 /\ 0 <= i <= iTERS /\ offset = (__RATE8 - _aT) + _RATE8 * i)).
-  + (* cut *)
-    wp; ecall (_keccakf1600_proof param_5 ((BArray200.init_arr (W8.of_int 255)))).
-    wp; ecall (__addstate_proof param_4 ((BArray200.init_arr (W8.of_int 255))) param_3 param_2 ((A.init_arr (W8.of_int 255))) param_1 param_0 param).
-    auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp _ASIZE_ge0 _ASIZE_max)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp _ASIZE_ge0 _ASIZE_max).
-  seq 1 : ((valid trace___absorb /\ _RATE8 = __RATE8 /\ _TRAILB = __TRAILB /\ 0 < __RATE8 < 200 /\ 0 <= __TRAILB < 256 /\ 0 <= _aT < __RATE8 /\ __RATE8 <= _aT + _ASIZE /\ aT = 0 /\ _LEN = _ASIZE - (__RATE8 - _aT) /\ iTERS = _LEN %/ _RATE8 /\ 0 <= i <= iTERS /\ offset = (__RATE8 - _aT) + _RATE8 * i) /\ !((i < iTERS))).
-  + (* loop *)
-    wp; while ((valid trace___absorb /\ _RATE8 = __RATE8 /\ _TRAILB = __TRAILB /\ 0 < __RATE8 < 200 /\ 0 <= __TRAILB < 256 /\ 0 <= _aT < __RATE8 /\ __RATE8 <= _aT + _ASIZE /\ aT = 0 /\ _LEN = _ASIZE - (__RATE8 - _aT) /\ iTERS = _LEN %/ _RATE8 /\ 0 <= i <= iTERS /\ offset = (__RATE8 - _aT) + _RATE8 * i)).
-    + (* loop body *)
-      wp; ecall (_keccakf1600_proof param_12 ((BArray200.init_arr (W8.of_int 255)))).
-      wp; ecall (__addstate_proof param_11 ((BArray200.init_arr (W8.of_int 255))) param_10 param_9 ((A.init_arr (W8.of_int 255))) param_8 param_7 param_6).
-      auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp _ASIZE_ge0 _ASIZE_max)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp _ASIZE_ge0 _ASIZE_max).
-    (* before the loop *)
-    auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp _ASIZE_ge0 _ASIZE_max)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp _ASIZE_ge0 _ASIZE_max).
-  seq 17 : ((valid trace___absorb /\ _RATE8 = __RATE8 /\ _TRAILB = __TRAILB /\ 0 < __RATE8 < 200 /\ 0 <= __TRAILB < 256 /\ aT = (_aT + _ASIZE) %% __RATE8 + (if __TRAILB <> 0 then 1 else 0))).
-  + (* cut *)
-    wp; ecall (__addstate_proof param_18 ((BArray200.init_arr (W8.of_int 255))) param_17 param_16 ((A.init_arr (W8.of_int 255))) param_15 param_14 param_13).
-    auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp _ASIZE_ge0 _ASIZE_max)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp _ASIZE_ge0 _ASIZE_max).
++ seq 28 : (valid trace___absorb /\ _RATE8 = __RATE8 /\ _TRAILB = __TRAILB /\ 0 < __RATE8 < 200 /\
+            0 <= __TRAILB < 256 /\ 0 <= _aT < __RATE8 /\ __RATE8 <= _aT + _ASIZE /\ aT = 0 /\
+            _LEN = _ASIZE - (__RATE8 - _aT) /\ iTERS = _LEN %/ _RATE8 /\ 0 <= i <= iTERS /\
+            offset = (__RATE8 - _aT) + _RATE8 * i).
+  + wp; ecall (_keccakf1600_proof param_5 (BArray200.init_arr (W8.of_int 255))).
+    wp; ecall (__addstate_proof param_4 (BArray200.init_arr (W8.of_int 255)) param_3 param_2
+               (A.init_arr (W8.of_int 255)) param_1 param_0 param).
+    by auto => /> *; have h0 := modz_rate _ASIZE __RATE8 _aT;
+       do 2! (try (split; [smt(mul_div_le mul_div_lt _ASIZE_ge0 _ASIZE_max) | move=> *]));
+       (try split); smt(mul_div_le mul_div_lt _ASIZE_ge0 _ASIZE_max).
+  seq 1 : (valid trace___absorb /\ _RATE8 = __RATE8 /\ _TRAILB = __TRAILB /\ 0 < __RATE8 < 200 /\
+           0 <= __TRAILB < 256 /\ 0 <= _aT < __RATE8 /\ __RATE8 <= _aT + _ASIZE /\ aT = 0 /\
+           _LEN = _ASIZE - (__RATE8 - _aT) /\ iTERS = _LEN %/ _RATE8 /\ 0 <= i <= iTERS /\
+           offset = (__RATE8 - _aT) + _RATE8 * i /\ !(i < iTERS)).
+  + wp; while (valid trace___absorb /\ _RATE8 = __RATE8 /\ _TRAILB = __TRAILB /\
+               0 < __RATE8 < 200 /\ 0 <= __TRAILB < 256 /\ 0 <= _aT < __RATE8 /\
+               __RATE8 <= _aT + _ASIZE /\ aT = 0 /\ _LEN = _ASIZE - (__RATE8 - _aT) /\
+               iTERS = _LEN %/ _RATE8 /\ 0 <= i <= iTERS /\ offset = (__RATE8 - _aT) + _RATE8 * i).
+    + wp; ecall (_keccakf1600_proof param_12 (BArray200.init_arr (W8.of_int 255))).
+      wp; ecall (__addstate_proof param_11 (BArray200.init_arr (W8.of_int 255)) param_10 param_9
+                 (A.init_arr (W8.of_int 255)) param_8 param_7 param_6).
+      by auto => /> *; have h0 := modz_rate _ASIZE __RATE8 _aT;
+         do 2! (try (split; [smt(mul_div_le mul_div_lt _ASIZE_ge0 _ASIZE_max) | move=> *]));
+         (try split); smt(mul_div_le mul_div_lt _ASIZE_ge0 _ASIZE_max).
+    by auto => /> *; have h0 := modz_rate _ASIZE __RATE8 _aT; (try split);
+       smt(mul_div_le mul_div_lt _ASIZE_ge0 _ASIZE_max).
+  seq 17 : (valid trace___absorb /\ _RATE8 = __RATE8 /\ _TRAILB = __TRAILB /\ 0 < __RATE8 < 200 /\
+            0 <= __TRAILB < 256 /\ aT = (_aT + _ASIZE) %% __RATE8 + (if __TRAILB <> 0 then 1 else 0)).
+  + wp; ecall (__addstate_proof param_18 (BArray200.init_arr (W8.of_int 255)) param_17 param_16
+               (A.init_arr (W8.of_int 255)) param_15 param_14 param_13).
+    by auto => /> *; have h0 := modz_rate _ASIZE __RATE8 _aT;
+       try (split; [smt(mul_div_le mul_div_lt _ASIZE_ge0 _ASIZE_max) | move=> *]); (try split);
+       smt(mul_div_le mul_div_lt _ASIZE_ge0 _ASIZE_max).
   if.
-  + (* then *)
-    wp; ecall (__addratebit_proof param_20 ((BArray200.init_arr (W8.of_int 255))) param_19).
-    auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp _ASIZE_ge0 _ASIZE_max)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp _ASIZE_ge0 _ASIZE_max).
-  + (* else *)
-    auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp _ASIZE_ge0 _ASIZE_max)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp _ASIZE_ge0 _ASIZE_max).
-+ (* else *)
-  seq 16 : ((valid trace___absorb /\ _RATE8 = __RATE8 /\ _TRAILB = __TRAILB /\ 0 < __RATE8 < 200 /\ 0 <= __TRAILB < 256 /\ aT = (_aT + _ASIZE) %% __RATE8 + (if __TRAILB <> 0 then 1 else 0))).
-  + (* cut *)
-    wp; ecall (__addstate_proof param_18 ((BArray200.init_arr (W8.of_int 255))) param_17 param_16 ((A.init_arr (W8.of_int 255))) param_15 param_14 param_13).
-    auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp _ASIZE_ge0 _ASIZE_max)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp _ASIZE_ge0 _ASIZE_max).
-  if.
-  + (* then *)
-    wp; ecall (__addratebit_proof param_20 ((BArray200.init_arr (W8.of_int 255))) param_19).
-    auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp _ASIZE_ge0 _ASIZE_max)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp _ASIZE_ge0 _ASIZE_max).
-  + (* else *)
-    auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp _ASIZE_ge0 _ASIZE_max)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp _ASIZE_ge0 _ASIZE_max).
+  + wp; ecall (__addratebit_proof param_20 (BArray200.init_arr (W8.of_int 255)) param_19).
+    by auto => /> *; have h0 := modz_rate _ASIZE __RATE8 _aT;
+       try (split; [smt(mul_div_le mul_div_lt _ASIZE_ge0 _ASIZE_max) | move=> *]); (try split);
+       smt(mul_div_le mul_div_lt _ASIZE_ge0 _ASIZE_max).
+  by auto => /> *; have h0 := modz_rate _ASIZE __RATE8 _aT; (try split);
+     smt(mul_div_le mul_div_lt _ASIZE_ge0 _ASIZE_max).
+seq 16 : (valid trace___absorb /\ _RATE8 = __RATE8 /\ _TRAILB = __TRAILB /\ 0 < __RATE8 < 200 /\
+          0 <= __TRAILB < 256 /\ aT = (_aT + _ASIZE) %% __RATE8 + (if __TRAILB <> 0 then 1 else 0)).
++ wp; ecall (__addstate_proof param_18 (BArray200.init_arr (W8.of_int 255)) param_17 param_16
+             (A.init_arr (W8.of_int 255)) param_15 param_14 param_13).
+  by auto => /> *; have h0 := modz_rate _ASIZE __RATE8 _aT;
+     try (split; [smt(mul_div_le mul_div_lt _ASIZE_ge0 _ASIZE_max) | move=> *]); (try split);
+     smt(mul_div_le mul_div_lt _ASIZE_ge0 _ASIZE_max).
+if.
++ wp; ecall (__addratebit_proof param_20 (BArray200.init_arr (W8.of_int 255)) param_19).
+  by auto => /> *; have h0 := modz_rate _ASIZE __RATE8 _aT;
+     try (split; [smt(mul_div_le mul_div_lt _ASIZE_ge0 _ASIZE_max) | move=> *]); (try split);
+     smt(mul_div_le mul_div_lt _ASIZE_ge0 _ASIZE_max).
+by auto => /> *; have h0 := modz_rate _ASIZE __RATE8 _aT; (try split);
+   smt(mul_div_le mul_div_lt _ASIZE_ge0 _ASIZE_max).
 qed.
 
 lemma __dumpstate_proof _buf _b_buf _offset __LEN _st _b_st :
-      (__dumpstate_spec _buf _b_buf _offset __LEN _st _b_st).
+  __dumpstate_spec _buf _b_buf _offset __LEN _st _b_st.
 proof.
+hint +safety.
 rewrite /__dumpstate_spec; proc.
 inline M.__HAS_FEATURE.
 sp 17.
-seq 1 : ((valid trace___dumpstate /\ _LEN = __LEN /\ 0 <= __LEN <= 200 /\ 0 <= _offset /\ _offset + __LEN <= _ASIZE /\ _offset <= offset /\ 0 <= dELTA /\ offset + dELTA = _offset + 8 * (_LEN %/ 8) /\ A.is_init b_buf 0 (offset + dELTA))).
-+ (* join *)
-  if.
-  + (* then *)
-    wp; while ((valid trace___dumpstate /\ _LEN = __LEN /\ 0 <= __LEN <= 200 /\ 0 <= _offset /\ _offset + __LEN <= _ASIZE /\ offset = _offset /\ inc = _LEN %/ 32 /\ 0 <= j <= inc /\ dELTA = 32 * j /\ A.is_init b_buf 0 (_offset + dELTA))).
-    + (* loop body *)
-      auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(chunks8 divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp _ASIZE_ge0 _ASIZE_max)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(chunks8 divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp _ASIZE_ge0 _ASIZE_max).
-    (* before the loop *)
-    auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(chunks8 divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp _ASIZE_ge0 _ASIZE_max)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(chunks8 divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp _ASIZE_ge0 _ASIZE_max).
-  + (* else *)
-    wp; while ((valid trace___dumpstate /\ _LEN = __LEN /\ 0 <= __LEN <= 200 /\ 0 <= _offset /\ _offset + __LEN <= _ASIZE /\ dELTA = 0 /\ 0 <= i <= _LEN %/ 8 /\ offset = _offset + 8 * i /\ A.is_init b_buf 0 offset)).
-    + (* loop body *)
-      auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(chunks8 divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp _ASIZE_ge0 _ASIZE_max)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(chunks8 divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp _ASIZE_ge0 _ASIZE_max).
-    (* before the loop *)
-    auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(chunks8 divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp _ASIZE_ge0 _ASIZE_max)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(chunks8 divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp _ASIZE_ge0 _ASIZE_max).
+seq 1 : (valid trace___dumpstate /\ _LEN = __LEN /\ 0 <= __LEN <= 200 /\ 0 <= _offset /\
+         _offset + __LEN <= _ASIZE /\ _offset <= offset /\ 0 <= dELTA /\
+         offset + dELTA = _offset + 8 * (_LEN %/ 8) /\ A.is_init b_buf 0 (offset + dELTA)).
++ if.
+  + wp; while (valid trace___dumpstate /\ _LEN = __LEN /\ 0 <= __LEN <= 200 /\ 0 <= _offset /\
+               _offset + __LEN <= _ASIZE /\ offset = _offset /\ inc = _LEN %/ 32 /\ 0 <= j <= inc /\
+               dELTA = 32 * j /\ A.is_init b_buf 0 (_offset + dELTA)).
+    + by auto => /> *; (try split);
+         smt(chunks8 _ASIZE_ge0 _ASIZE_max BI_ASIZE.is_init_set128d_in BI_ASIZE.is_init_set128d_out
+             BI_ASIZE.is_init_set256d_in BI_ASIZE.is_init_set256d_out BI_ASIZE.is_init_set64d_in
+             BI_ASIZE.is_init_set64d_out).
+    by auto => /> *; (try split); move=> *; (try split);
+       smt(chunks8 _ASIZE_ge0 _ASIZE_max BI_ASIZE.is_init_set128d_in BI_ASIZE.is_init_set128d_out
+           BI_ASIZE.is_init_set256d_in BI_ASIZE.is_init_set256d_out BI_ASIZE.is_init_set64d_in
+           BI_ASIZE.is_init_set64d_out).
+  wp; while (valid trace___dumpstate /\ _LEN = __LEN /\ 0 <= __LEN <= 200 /\ 0 <= _offset /\
+             _offset + __LEN <= _ASIZE /\ dELTA = 0 /\ 0 <= i <= _LEN %/ 8 /\
+             offset = _offset + 8 * i /\ A.is_init b_buf 0 offset).
+  + by auto => /> *; (try split);
+       smt(chunks8 _ASIZE_ge0 _ASIZE_max BI_ASIZE.is_init_set128d_in BI_ASIZE.is_init_set128d_out
+           BI_ASIZE.is_init_set256d_in BI_ASIZE.is_init_set256d_out BI_ASIZE.is_init_set64d_in
+           BI_ASIZE.is_init_set64d_out).
+  by auto => /> *; (try split);
+     smt(chunks8 _ASIZE_ge0 _ASIZE_max BI_ASIZE.is_init_set128d_in BI_ASIZE.is_init_set128d_out
+         BI_ASIZE.is_init_set256d_in BI_ASIZE.is_init_set256d_out BI_ASIZE.is_init_set64d_in
+         BI_ASIZE.is_init_set64d_out).
 if.
-+ (* then *)
-  wp; ecall (RW.__a_ilen_write_upto8_proof param_5 b_param param_4 param_3 param_2 param_1).
-  auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(chunks8 divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp _ASIZE_ge0 _ASIZE_max)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(chunks8 divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp _ASIZE_ge0 _ASIZE_max).
-+ (* else *)
-  auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(chunks8 divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp _ASIZE_ge0 _ASIZE_max)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(chunks8 divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp _ASIZE_ge0 _ASIZE_max).
++ wp; ecall (RW.__a_ilen_write_upto8_proof param_5 b_param param_4 param_3 param_2 param_1).
+  by auto => /> *;
+     try (split; [smt(chunks8 _ASIZE_ge0 _ASIZE_max BI_ASIZE.is_init_set128d_in
+                      BI_ASIZE.is_init_set128d_out BI_ASIZE.is_init_set256d_in
+                      BI_ASIZE.is_init_set256d_out BI_ASIZE.is_init_set64d_in
+                      BI_ASIZE.is_init_set64d_out) | move=> *]);
+     (try split);
+     smt(chunks8 _ASIZE_ge0 _ASIZE_max BI_ASIZE.is_init_set128d_in BI_ASIZE.is_init_set128d_out
+         BI_ASIZE.is_init_set256d_in BI_ASIZE.is_init_set256d_out BI_ASIZE.is_init_set64d_in
+         BI_ASIZE.is_init_set64d_out).
+by auto => /> *; (try split);
+   smt(chunks8 _ASIZE_ge0 _ASIZE_max BI_ASIZE.is_init_set128d_in BI_ASIZE.is_init_set128d_out
+       BI_ASIZE.is_init_set256d_in BI_ASIZE.is_init_set256d_out BI_ASIZE.is_init_set64d_in
+       BI_ASIZE.is_init_set64d_out).
 qed.
 
 lemma __squeeze_proof _st _b_st _buf _b_buf __RATE8 :
-      (__squeeze_spec _st _b_st _buf _b_buf __RATE8).
+  __squeeze_spec _st _b_st _buf _b_buf __RATE8.
 proof.
+hint +safety.
 rewrite /__squeeze_spec; proc.
-seq 22 : ((valid trace___squeeze /\ _RATE8 = __RATE8 /\ 0 < __RATE8 < 200 /\ 0 <= i <= _ASIZE %/ _RATE8 /\ offset = _RATE8 * i /\ A.is_init b_buf 0 offset) /\ !((i < (_ASIZE %/ _RATE8)))).
-+ (* loop *)
-  wp; while ((valid trace___squeeze /\ _RATE8 = __RATE8 /\ 0 < __RATE8 < 200 /\ 0 <= i <= _ASIZE %/ _RATE8 /\ offset = _RATE8 * i /\ A.is_init b_buf 0 offset)).
-  + (* loop body *)
-    wp; ecall (__dumpstate_proof param_3 b_param_0 param_2 param_1 param_0 ((BArray200.init_arr (W8.of_int 255)))).
-    wp; ecall (_keccakf1600_proof param ((BArray200.init_arr (W8.of_int 255)))).
-    auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp _ASIZE_ge0 _ASIZE_max)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp _ASIZE_ge0 _ASIZE_max).
-  (* before the loop *)
-  auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp _ASIZE_ge0 _ASIZE_max)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp _ASIZE_ge0 _ASIZE_max).
+seq 22 : (valid trace___squeeze /\ _RATE8 = __RATE8 /\ 0 < __RATE8 < 200 /\
+          0 <= i <= _ASIZE %/ _RATE8 /\ offset = _RATE8 * i /\ A.is_init b_buf 0 offset /\
+          !(i < (_ASIZE %/ _RATE8))).
++ wp; while (valid trace___squeeze /\ _RATE8 = __RATE8 /\ 0 < __RATE8 < 200 /\
+             0 <= i <= _ASIZE %/ _RATE8 /\ offset = _RATE8 * i /\ A.is_init b_buf 0 offset).
+  + wp; ecall (__dumpstate_proof param_3 b_param_0 param_2 param_1 param_0
+               (BArray200.init_arr (W8.of_int 255))).
+    wp; ecall (_keccakf1600_proof param (BArray200.init_arr (W8.of_int 255))).
+    by auto => /> *;
+       do 2! (try (split; [smt(mul_div_le mul_div_lt modz_rate _ASIZE_ge0 _ASIZE_max) | move=> *]));
+       (try split); smt(mul_div_le mul_div_lt modz_rate _ASIZE_ge0 _ASIZE_max).
+  by auto => /> *; (try split); smt(mul_div_le mul_div_lt modz_rate _ASIZE_ge0 _ASIZE_max).
 if.
-+ (* then *)
-  wp; ecall (__dumpstate_proof param_8 b_param param_7 param_6 param_5 ((BArray200.init_arr (W8.of_int 255)))).
-  wp; ecall (_keccakf1600_proof param_4 ((BArray200.init_arr (W8.of_int 255)))).
-  auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp _ASIZE_ge0 _ASIZE_max)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp _ASIZE_ge0 _ASIZE_max).
-+ (* else *)
-  auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp _ASIZE_ge0 _ASIZE_max)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp _ASIZE_ge0 _ASIZE_max).
++ wp; ecall (__dumpstate_proof param_8 b_param param_7 param_6 param_5
+             (BArray200.init_arr (W8.of_int 255))).
+  wp; ecall (_keccakf1600_proof param_4 (BArray200.init_arr (W8.of_int 255))).
+  by auto => /> *;
+     do 2! (try (split; [smt(mul_div_le mul_div_lt modz_rate _ASIZE_ge0 _ASIZE_max) | move=> *]));
+     (try split); smt(mul_div_le mul_div_lt modz_rate _ASIZE_ge0 _ASIZE_max).
+by auto => /> *; (try split); smt(mul_div_le mul_div_lt modz_rate _ASIZE_ge0 _ASIZE_max).
 qed.
 
 end KeccakArrayRefSafety.
@@ -1632,15 +1892,16 @@ abstract theory KeccakUpdstateRefSafety.
 op _ASIZE: int.
 
 axiom _ASIZE_ge0: 0 <= _ASIZE.
+hint simplify _ASIZE_ge0.
 axiom _ASIZE_u64: _ASIZE < W64.modulus.
 
 (* the ui64 range conditions of the model are stated with the literal 2^64-1 *)
 lemma _ASIZE_max: _ASIZE <= 18446744073709551615.
 proof. smt(_ASIZE_u64 pow2_64). qed.
 
+(* `size` is kept as an alias of _ASIZE: ByteArrayInit refers to it *)
 clone import ByteArray as A
- with op size <- _ASIZE
-      proof ge0_size by exact _ASIZE_ge0.
+ with op size <= _ASIZE.
 
 clone import ReadWriteArraySafety as RW
  with op _ASIZE <- _ASIZE,
@@ -1652,8 +1913,7 @@ clone import ReadWriteArraySafety as RW
    _ASIZE = 999), with BArray999 replaced by A and 999 by _ASIZE,
    the subreadwrite callees taken from RW.MM,
    the size-independent callees taken from Keccak1600_Jazz_safety.M, and
-   their safety specifications restated over MM. Generated by
-   scripts/asize_transform.py --safety; checked by
+   their safety specifications restated over MM; checked by
    ../extracted/Keccak1600_updstate_ref_checkXtr.ec. *)
 
 module MM = {
@@ -1981,41 +2241,49 @@ module MM = {
     var aux_0:BArray200.t;
     var aux_1:int;
     var aux_2:int;
+    var kECCAK_F:int;
+    var sPILL:bool;
     var ststatus:W64.t;
     var stk:BArray200.t;
     var r8:int;
     var at:int;
     var off:int;
-    var param:W64.t;
+    var param:int;
     var result:int;
+    var param_0:W64.t;
     var result_0:int;
-    var result_1:W8.t;
-    var param_0:int;
+    var result_1:int;
+    var result_2:W8.t;
     var param_1:int;
-    var param_2:A.t;
-    var param_3:int;
-    var param_4:BArray200.t;
-    var result_2:int;
-    var result_3:int;
-    var result_4:BArray200.t;
+    var param_2:int;
+    var param_3:A.t;
+    var param_4:int;
     var param_5:BArray200.t;
+    var result_3:int;
+    var result_4:int;
     var result_5:BArray200.t;
-    var param_6:int;
-    var param_7:int;
-    var param_8:A.t;
+    var param_6:BArray200.t;
+    var result_6:BArray200.t;
+    var param_7:BArray200.t;
+    var result_7:BArray200.t;
+    var param_8:int;
     var param_9:int;
-    var param_10:BArray200.t;
-    var result_6:int;
-    var result_7:int;
-    var result_8:BArray200.t;
+    var param_10:A.t;
+    var param_11:int;
+    var param_12:BArray200.t;
+    var result_8:int;
+    var result_9:int;
+    var result_10:BArray200.t;
     var b_stk:BArray200.t;
     var b_result:BArray200.t;
     var b_param:A.t;
     var b_param_0:BArray200.t;
     var b_result_0:BArray200.t;
     var b_result_1:BArray200.t;
+    var b_result_2:BArray200.t;
     var b_param_1:A.t;
     var b_param_2:BArray200.t;
+    var  _0:W64.t;
     var trace__absorb_updstate:trace;
     b_param <- witness;
     b_param_0 <- witness;
@@ -2024,15 +2292,18 @@ module MM = {
     b_result <- witness;
     b_result_0 <- witness;
     b_result_1 <- witness;
+    b_result_2 <- witness;
     b_stk <- witness;
-    param_2 <- witness;
-    param_4 <- witness;
+    param_3 <- witness;
     param_5 <- witness;
-    param_8 <- witness;
+    param_6 <- witness;
+    param_7 <- witness;
     param_10 <- witness;
-    result_4 <- witness;
+    param_12 <- witness;
     result_5 <- witness;
-    result_8 <- witness;
+    result_6 <- witness;
+    result_7 <- witness;
+    result_10 <- witness;
     stk <- witness;
     trace__absorb_updstate <- [];
     trace__absorb_updstate <-
@@ -2044,24 +2315,31 @@ module MM = {
     trace__absorb_updstate <-
     (trace__absorb_updstate ++
     [(Assert, ((0 <= len) /\ (len <= 18446744073709551615)))]);
+    param <- 514;
+    (result, tmp__trace) <@ M.__KECCAK_F (param);
+    trace__absorb_updstate <- (trace__absorb_updstate ++ tmp__trace);
+    kECCAK_F <- result;
+    sPILL <- (kECCAK_F <> 3);
     ststatus <- (BArray208.get64 st 25);
-    param <- ststatus;
-    (result_1, result_0, result, tmp__trace) <@ M._ststatus_data (param);
+    (* Erased call to declassify *)
+     _0 <- (init_msf);
+    param_0 <- ststatus;
+    (result_2, result_1, result_0, tmp__trace) <@ M._ststatus_data (param_0);
     trace__absorb_updstate <- (trace__absorb_updstate ++ tmp__trace);
     trace__absorb_updstate <-
     (trace__absorb_updstate ++
     [(Assert,
-     (((((0 < result_0) /\ (result_0 <= 200)) /\ ((result_0 %% 8) = 0)) /\
-      (0 <= result)) /\
-     (result < result_0)))]);
+     (((((0 < result_1) /\ (result_1 <= 200)) /\ ((result_1 %% 8) = 0)) /\
+      (0 <= result_0)) /\
+     (result_0 < result_1)))]);
+    trace__absorb_updstate <-
+    (trace__absorb_updstate ++
+    [(Assert, ((0 <= result_1) /\ (result_1 <= 18446744073709551615)))]);
     trace__absorb_updstate <-
     (trace__absorb_updstate ++
     [(Assert, ((0 <= result_0) /\ (result_0 <= 18446744073709551615)))]);
-    trace__absorb_updstate <-
-    (trace__absorb_updstate ++
-    [(Assert, ((0 <= result) /\ (result <= 18446744073709551615)))]);
-    r8 <- result_0;
-    at <- result;
+    r8 <- result_1;
+    at <- result_0;
     b_stk <- (SBArray208_200.get_sub64 b_st 0);
     stk <- (SBArray208_200.get_sub64 st 0);
     (* Erased call to spill *)
@@ -2072,50 +2350,64 @@ module MM = {
     len <- (len + at);
     while ((r8 <= len)) {
       b_param_2 <- b_stk;
-      param_4 <- stk;
-      param_3 <- at;
+      param_5 <- stk;
+      param_4 <- at;
       b_param_1 <- b_buf;
-      param_2 <- buf;
-      param_1 <- off;
-      param_0 <- r8;
-      (aux, aux_0, aux_1, aux_2, tmp__trace) <@ _add_updstate (param_4,
-      b_param_2, param_3, param_2, b_param_1, param_1, param_0);
-      result_4 <- aux;
-      b_result_1 <- aux_0;
-      result_3 <- aux_1;
-      result_2 <- aux_2;
+      param_3 <- buf;
+      param_2 <- off;
+      param_1 <- r8;
+      (aux, aux_0, aux_1, aux_2, tmp__trace) <@ _add_updstate (param_5,
+      b_param_2, param_4, param_3, b_param_1, param_2, param_1);
+      result_5 <- aux;
+      b_result_2 <- aux_0;
+      result_4 <- aux_1;
+      result_3 <- aux_2;
       trace__absorb_updstate <- (trace__absorb_updstate ++ tmp__trace);
       trace__absorb_updstate <-
       (trace__absorb_updstate ++
       [(Assert,
-       (((0 <= (param_0 - param_3)) /\
-        ((param_0 - param_3) <= 18446744073709551615)) /\
-       (((0 <= (param_1 + (param_0 - param_3))) /\
-        ((param_1 + (param_0 - param_3)) <= 18446744073709551615)) /\
-       (((BArray200.is_init b_result_1 0 200) /\ (result_3 = param_0)) /\
-       (result_2 = (param_1 + (param_0 - param_3)))))))]);
+       (((0 <= (param_1 - param_4)) /\
+        ((param_1 - param_4) <= 18446744073709551615)) /\
+       (((0 <= (param_2 + (param_1 - param_4))) /\
+        ((param_2 + (param_1 - param_4)) <= 18446744073709551615)) /\
+       (((BArray200.is_init b_result_2 0 200) /\ (result_4 = param_1)) /\
+       (result_3 = (param_2 + (param_1 - param_4)))))))]);
+      trace__absorb_updstate <-
+      (trace__absorb_updstate ++
+      [(Assert, ((0 <= result_4) /\ (result_4 <= 18446744073709551615)))]);
       trace__absorb_updstate <-
       (trace__absorb_updstate ++
       [(Assert, ((0 <= result_3) /\ (result_3 <= 18446744073709551615)))]);
-      trace__absorb_updstate <-
-      (trace__absorb_updstate ++
-      [(Assert, ((0 <= result_2) /\ (result_2 <= 18446744073709551615)))]);
-      stk <- result_4;
-      at <- result_3;
-      off <- result_2;
-      (* Erased call to spill *)
-      param_5 <- stk;
-      (aux, aux_0, tmp__trace) <@ M._keccakf1600 (param_5,
-      (BArray200.init_arr (W8.of_int 255)));
-      result_5 <- aux;
-      b_result_0 <- aux_0;
-      trace__absorb_updstate <- (trace__absorb_updstate ++ tmp__trace);
-      trace__absorb_updstate <-
-      (trace__absorb_updstate ++
-      [(Assert, (BArray200.is_init b_result_0 0 200))]);
-      b_stk <- (BArray200.init_arr (W8.of_int 255));
       stk <- result_5;
-      (* Erased call to unspill *)
+      at <- result_4;
+      off <- result_3;
+      if (sPILL) {
+        (* Erased call to spill *)
+        param_6 <- stk;
+        (aux, aux_0, tmp__trace) <@ M._keccakf1600 (param_6,
+        (BArray200.init_arr (W8.of_int 255)));
+        result_6 <- aux;
+        b_result_0 <- aux_0;
+        trace__absorb_updstate <- (trace__absorb_updstate ++ tmp__trace);
+        trace__absorb_updstate <-
+        (trace__absorb_updstate ++
+        [(Assert, (BArray200.is_init b_result_0 0 200))]);
+        b_stk <- (BArray200.init_arr (W8.of_int 255));
+        stk <- result_6;
+        (* Erased call to unspill *)
+      } else {
+        param_7 <- stk;
+        (aux, aux_0, tmp__trace) <@ M._keccakf1600 (param_7,
+        (BArray200.init_arr (W8.of_int 255)));
+        result_7 <- aux;
+        b_result_1 <- aux_0;
+        trace__absorb_updstate <- (trace__absorb_updstate ++ tmp__trace);
+        trace__absorb_updstate <-
+        (trace__absorb_updstate ++
+        [(Assert, (BArray200.is_init b_result_1 0 200))]);
+        b_stk <- (BArray200.init_arr (W8.of_int 255));
+        stk <- result_7;
+      }
       trace__absorb_updstate <-
       (trace__absorb_updstate ++
       [(Assert, ((0 <= (len - r8)) /\ ((len - r8) <= 18446744073709551615)))]);
@@ -2125,36 +2417,36 @@ module MM = {
     len <- len;
     (* Erased call to unspill *)
     b_param_0 <- b_stk;
-    param_10 <- stk;
-    param_9 <- at;
+    param_12 <- stk;
+    param_11 <- at;
     b_param <- b_buf;
-    param_8 <- buf;
-    param_7 <- off;
-    param_6 <- len;
-    (aux, aux_0, aux_1, aux_2, tmp__trace) <@ _add_updstate (param_10,
-    b_param_0, param_9, param_8, b_param, param_7, param_6);
-    result_8 <- aux;
+    param_10 <- buf;
+    param_9 <- off;
+    param_8 <- len;
+    (aux, aux_0, aux_1, aux_2, tmp__trace) <@ _add_updstate (param_12,
+    b_param_0, param_11, param_10, b_param, param_9, param_8);
+    result_10 <- aux;
     b_result <- aux_0;
-    result_7 <- aux_1;
-    result_6 <- aux_2;
+    result_9 <- aux_1;
+    result_8 <- aux_2;
     trace__absorb_updstate <- (trace__absorb_updstate ++ tmp__trace);
     trace__absorb_updstate <-
     (trace__absorb_updstate ++
     [(Assert,
-     (((0 <= (param_6 - param_9)) /\
-      ((param_6 - param_9) <= 18446744073709551615)) /\
-     (((0 <= (param_7 + (param_6 - param_9))) /\
-      ((param_7 + (param_6 - param_9)) <= 18446744073709551615)) /\
-     (((BArray200.is_init b_result 0 200) /\ (result_7 = param_6)) /\
-     (result_6 = (param_7 + (param_6 - param_9)))))))]);
+     (((0 <= (param_8 - param_11)) /\
+      ((param_8 - param_11) <= 18446744073709551615)) /\
+     (((0 <= (param_9 + (param_8 - param_11))) /\
+      ((param_9 + (param_8 - param_11)) <= 18446744073709551615)) /\
+     (((BArray200.is_init b_result 0 200) /\ (result_9 = param_8)) /\
+     (result_8 = (param_9 + (param_8 - param_11)))))))]);
     trace__absorb_updstate <-
     (trace__absorb_updstate ++
-    [(Assert, ((0 <= result_7) /\ (result_7 <= 18446744073709551615)))]);
+    [(Assert, ((0 <= result_9) /\ (result_9 <= 18446744073709551615)))]);
     trace__absorb_updstate <-
     (trace__absorb_updstate ++
-    [(Assert, ((0 <= result_6) /\ (result_6 <= 18446744073709551615)))]);
-    stk <- result_8;
-    at <- result_7;
+    [(Assert, ((0 <= result_8) /\ (result_8 <= 18446744073709551615)))]);
+    stk <- result_10;
+    at <- result_9;
     b_st <-
     (SBArray208_200.set_sub64 b_st 0 (BArray200.init_arr (W8.of_int 255)));
     st <- (SBArray208_200.set_sub64 st 0 stk);
@@ -2524,46 +2816,59 @@ module MM = {
                                                         A.t * trace = {
     var aux:BArray200.t;
     var aux_0:BArray200.t;
+    var kECCAK_F:int;
+    var sPILL:bool;
     var ststatus:W64.t;
     var stk:BArray200.t;
     var r8:int;
     var at:int;
     var off:int;
-    var param:W64.t;
+    var param:int;
     var result:int;
+    var param_0:W64.t;
     var result_0:int;
-    var result_1:W8.t;
-    var param_0:BArray200.t;
-    var result_2:BArray200.t;
-    var param_1:int;
-    var param_2:int;
-    var param_3:BArray200.t;
+    var result_1:int;
+    var result_2:W8.t;
+    var param_1:BArray200.t;
+    var result_3:BArray200.t;
+    var param_2:BArray200.t;
+    var result_4:BArray200.t;
+    var param_3:int;
     var param_4:int;
-    var param_5:A.t;
-    var result_3:int;
-    var result_4:int;
-    var result_5:A.t;
-    var param_6:BArray200.t;
-    var result_6:BArray200.t;
-    var param_7:int;
-    var param_8:int;
+    var param_5:BArray200.t;
+    var param_6:int;
+    var param_7:A.t;
+    var result_5:int;
+    var result_6:int;
+    var result_7:A.t;
+    var param_8:BArray200.t;
+    var result_8:BArray200.t;
     var param_9:BArray200.t;
+    var result_9:BArray200.t;
     var param_10:int;
-    var param_11:A.t;
-    var result_7:int;
-    var result_8:int;
-    var result_9:A.t;
+    var param_11:int;
+    var param_12:BArray200.t;
+    var param_13:int;
+    var param_14:A.t;
+    var result_10:int;
+    var result_11:int;
+    var result_12:A.t;
     var b_stk:BArray200.t;
     var b_result:A.t;
     var b_param:BArray200.t;
     var b_param_0:A.t;
     var b_result_0:BArray200.t;
     var b_param_1:BArray200.t;
-    var b_result_1:A.t;
+    var b_result_1:BArray200.t;
     var b_param_2:BArray200.t;
-    var b_param_3:A.t;
-    var b_result_2:BArray200.t;
-    var b_param_4:BArray200.t;
+    var b_result_2:A.t;
+    var b_param_3:BArray200.t;
+    var b_param_4:A.t;
+    var b_result_3:BArray200.t;
+    var b_param_5:BArray200.t;
+    var b_result_4:BArray200.t;
+    var b_param_6:BArray200.t;
+    var  _0:W64.t;
     var trace__squeeze_updstate:trace;
     b_param <- witness;
     b_param_0 <- witness;
@@ -2571,21 +2876,29 @@ module MM = {
     b_param_2 <- witness;
     b_param_3 <- witness;
     b_param_4 <- witness;
+    b_param_5 <- witness;
+    b_param_6 <- witness;
     b_result <- witness;
     b_result_0 <- witness;
     b_result_1 <- witness;
     b_result_2 <- witness;
+    b_result_3 <- witness;
+    b_result_4 <- witness;
     b_stk <- witness;
-    param_0 <- witness;
-    param_3 <- witness;
+    param_1 <- witness;
+    param_2 <- witness;
     param_5 <- witness;
-    param_6 <- witness;
+    param_7 <- witness;
+    param_8 <- witness;
     param_9 <- witness;
-    param_11 <- witness;
-    result_2 <- witness;
-    result_5 <- witness;
-    result_6 <- witness;
+    param_12 <- witness;
+    param_14 <- witness;
+    result_3 <- witness;
+    result_4 <- witness;
+    result_7 <- witness;
+    result_8 <- witness;
     result_9 <- witness;
+    result_12 <- witness;
     stk <- witness;
     trace__squeeze_updstate <- [];
     trace__squeeze_updstate <-
@@ -2596,41 +2909,62 @@ module MM = {
     trace__squeeze_updstate <-
     (trace__squeeze_updstate ++
     [(Assert, ((0 <= len) /\ (len <= 18446744073709551615)))]);
+    param <- 514;
+    (result, tmp__trace) <@ M.__KECCAK_F (param);
+    trace__squeeze_updstate <- (trace__squeeze_updstate ++ tmp__trace);
+    kECCAK_F <- result;
+    sPILL <- (kECCAK_F <> 3);
     ststatus <- (BArray208.get64 st 25);
-    param <- ststatus;
-    (result_1, result_0, result, tmp__trace) <@ M._ststatus_data (param);
+    (* Erased call to declassify *)
+     _0 <- (init_msf);
+    param_0 <- ststatus;
+    (result_2, result_1, result_0, tmp__trace) <@ M._ststatus_data (param_0);
     trace__squeeze_updstate <- (trace__squeeze_updstate ++ tmp__trace);
     trace__squeeze_updstate <-
     (trace__squeeze_updstate ++
     [(Assert,
-     (((((0 < result_0) /\ (result_0 <= 200)) /\ ((result_0 %% 8) = 0)) /\
-      (0 <= result)) /\
-     (result < result_0)))]);
+     (((((0 < result_1) /\ (result_1 <= 200)) /\ ((result_1 %% 8) = 0)) /\
+      (0 <= result_0)) /\
+     (result_0 < result_1)))]);
+    trace__squeeze_updstate <-
+    (trace__squeeze_updstate ++
+    [(Assert, ((0 <= result_1) /\ (result_1 <= 18446744073709551615)))]);
     trace__squeeze_updstate <-
     (trace__squeeze_updstate ++
     [(Assert, ((0 <= result_0) /\ (result_0 <= 18446744073709551615)))]);
-    trace__squeeze_updstate <-
-    (trace__squeeze_updstate ++
-    [(Assert, ((0 <= result) /\ (result <= 18446744073709551615)))]);
-    r8 <- result_0;
-    at <- result;
+    r8 <- result_1;
+    at <- result_0;
     b_stk <- (SBArray208_200.get_sub64 b_st 0);
     stk <- (SBArray208_200.get_sub64 st 0);
     (* Erased call to spill *)
     if ((at = 0)) {
-      (* Erased call to spill *)
-      b_param_4 <- b_stk;
-      param_0 <- stk;
-      (aux, aux_0, tmp__trace) <@ M._keccakf1600 (param_0, b_param_4);
-      result_2 <- aux;
-      b_result_2 <- aux_0;
-      trace__squeeze_updstate <- (trace__squeeze_updstate ++ tmp__trace);
-      trace__squeeze_updstate <-
-      (trace__squeeze_updstate ++
-      [(Assert, (BArray200.is_init b_result_2 0 200))]);
-      b_stk <- (BArray200.init_arr (W8.of_int 255));
-      stk <- result_2;
-      (* Erased call to unspill *)
+      if (sPILL) {
+        (* Erased call to spill *)
+        b_param_5 <- b_stk;
+        param_1 <- stk;
+        (aux, aux_0, tmp__trace) <@ M._keccakf1600 (param_1, b_param_5);
+        result_3 <- aux;
+        b_result_3 <- aux_0;
+        trace__squeeze_updstate <- (trace__squeeze_updstate ++ tmp__trace);
+        trace__squeeze_updstate <-
+        (trace__squeeze_updstate ++
+        [(Assert, (BArray200.is_init b_result_3 0 200))]);
+        b_stk <- (BArray200.init_arr (W8.of_int 255));
+        stk <- result_3;
+        (* Erased call to unspill *)
+      } else {
+        b_param_6 <- b_stk;
+        param_2 <- stk;
+        (aux, aux_0, tmp__trace) <@ M._keccakf1600 (param_2, b_param_6);
+        result_4 <- aux;
+        b_result_4 <- aux_0;
+        trace__squeeze_updstate <- (trace__squeeze_updstate ++ tmp__trace);
+        trace__squeeze_updstate <-
+        (trace__squeeze_updstate ++
+        [(Assert, (BArray200.is_init b_result_4 0 200))]);
+        b_stk <- (BArray200.init_arr (W8.of_int 255));
+        stk <- result_4;
+      }
       at <- 0;
     } else {
       
@@ -2641,53 +2975,67 @@ module MM = {
     [(Assert, ((0 <= (len + at)) /\ ((len + at) <= 18446744073709551615)))]);
     len <- (len + at);
     while ((r8 < len)) {
-      b_param_3 <- b_buf;
-      param_5 <- buf;
-      param_4 <- off;
-      b_param_2 <- b_stk;
-      param_3 <- stk;
-      param_2 <- at;
-      param_1 <- r8;
-      (result_5, b_result_1, result_4, result_3, tmp__trace) <@ _dump_updstate (
-      param_5, b_param_3, param_4, param_3, b_param_2, param_2, param_1);
+      b_param_4 <- b_buf;
+      param_7 <- buf;
+      param_6 <- off;
+      b_param_3 <- b_stk;
+      param_5 <- stk;
+      param_4 <- at;
+      param_3 <- r8;
+      (result_7, b_result_2, result_6, result_5, tmp__trace) <@ _dump_updstate (
+      param_7, b_param_4, param_6, param_5, b_param_3, param_4, param_3);
       trace__squeeze_updstate <- (trace__squeeze_updstate ++ tmp__trace);
       trace__squeeze_updstate <-
       (trace__squeeze_updstate ++
       [(Assert,
-       (((0 <= (param_1 - param_2)) /\
-        ((param_1 - param_2) <= 18446744073709551615)) /\
-       (((0 <= (param_4 + (param_1 - param_2))) /\
-        ((param_4 + (param_1 - param_2)) <= 18446744073709551615)) /\
-       (((0 <= (param_1 - param_2)) /\
-        ((param_1 - param_2) <= 18446744073709551615)) /\
-       (((0 <= (param_4 + (param_1 - param_2))) /\
-        ((param_4 + (param_1 - param_2)) <= 18446744073709551615)) /\
-       (((A.is_init b_result_1 0 (param_4 + (param_1 - param_2))) /\
-        (result_4 = (param_4 + (param_1 - param_2)))) /\
-       (result_3 = param_1)))))))]);
+       (((0 <= (param_3 - param_4)) /\
+        ((param_3 - param_4) <= 18446744073709551615)) /\
+       (((0 <= (param_6 + (param_3 - param_4))) /\
+        ((param_6 + (param_3 - param_4)) <= 18446744073709551615)) /\
+       (((0 <= (param_3 - param_4)) /\
+        ((param_3 - param_4) <= 18446744073709551615)) /\
+       (((0 <= (param_6 + (param_3 - param_4))) /\
+        ((param_6 + (param_3 - param_4)) <= 18446744073709551615)) /\
+       (((A.is_init b_result_2 0 (param_6 + (param_3 - param_4))) /\
+        (result_6 = (param_6 + (param_3 - param_4)))) /\
+       (result_5 = param_3)))))))]);
       trace__squeeze_updstate <-
       (trace__squeeze_updstate ++
-      [(Assert, ((0 <= result_4) /\ (result_4 <= 18446744073709551615)))]);
+      [(Assert, ((0 <= result_6) /\ (result_6 <= 18446744073709551615)))]);
       trace__squeeze_updstate <-
       (trace__squeeze_updstate ++
-      [(Assert, ((0 <= result_3) /\ (result_3 <= 18446744073709551615)))]);
-      b_buf <- b_result_1;
-      buf <- result_5;
-      off <- result_4;
-      at <- result_3;
-      (* Erased call to spill *)
-      b_param_1 <- b_stk;
-      param_6 <- stk;
-      (aux, aux_0, tmp__trace) <@ M._keccakf1600 (param_6, b_param_1);
-      result_6 <- aux;
-      b_result_0 <- aux_0;
-      trace__squeeze_updstate <- (trace__squeeze_updstate ++ tmp__trace);
-      trace__squeeze_updstate <-
-      (trace__squeeze_updstate ++
-      [(Assert, (BArray200.is_init b_result_0 0 200))]);
-      b_stk <- (BArray200.init_arr (W8.of_int 255));
-      stk <- result_6;
-      (* Erased call to unspill *)
+      [(Assert, ((0 <= result_5) /\ (result_5 <= 18446744073709551615)))]);
+      b_buf <- b_result_2;
+      buf <- result_7;
+      off <- result_6;
+      at <- result_5;
+      if (sPILL) {
+        (* Erased call to spill *)
+        b_param_1 <- b_stk;
+        param_8 <- stk;
+        (aux, aux_0, tmp__trace) <@ M._keccakf1600 (param_8, b_param_1);
+        result_8 <- aux;
+        b_result_0 <- aux_0;
+        trace__squeeze_updstate <- (trace__squeeze_updstate ++ tmp__trace);
+        trace__squeeze_updstate <-
+        (trace__squeeze_updstate ++
+        [(Assert, (BArray200.is_init b_result_0 0 200))]);
+        b_stk <- (BArray200.init_arr (W8.of_int 255));
+        stk <- result_8;
+        (* Erased call to unspill *)
+      } else {
+        b_param_2 <- b_stk;
+        param_9 <- stk;
+        (aux, aux_0, tmp__trace) <@ M._keccakf1600 (param_9, b_param_2);
+        result_9 <- aux;
+        b_result_1 <- aux_0;
+        trace__squeeze_updstate <- (trace__squeeze_updstate ++ tmp__trace);
+        trace__squeeze_updstate <-
+        (trace__squeeze_updstate ++
+        [(Assert, (BArray200.is_init b_result_1 0 200))]);
+        b_stk <- (BArray200.init_arr (W8.of_int 255));
+        stk <- result_9;
+      }
       trace__squeeze_updstate <-
       (trace__squeeze_updstate ++
       [(Assert, ((0 <= (len - r8)) /\ ((len - r8) <= 18446744073709551615)))]);
@@ -2696,38 +3044,38 @@ module MM = {
     }
     len <- len;
     b_param_0 <- b_buf;
-    param_11 <- buf;
-    param_10 <- off;
+    param_14 <- buf;
+    param_13 <- off;
     b_param <- b_stk;
-    param_9 <- stk;
-    param_8 <- at;
-    param_7 <- len;
-    (result_9, b_result, result_8, result_7, tmp__trace) <@ _dump_updstate (
-    param_11, b_param_0, param_10, param_9, b_param, param_8, param_7);
+    param_12 <- stk;
+    param_11 <- at;
+    param_10 <- len;
+    (result_12, b_result, result_11, result_10, tmp__trace) <@ _dump_updstate (
+    param_14, b_param_0, param_13, param_12, b_param, param_11, param_10);
     trace__squeeze_updstate <- (trace__squeeze_updstate ++ tmp__trace);
     trace__squeeze_updstate <-
     (trace__squeeze_updstate ++
     [(Assert,
-     (((0 <= (param_7 - param_8)) /\
-      ((param_7 - param_8) <= 18446744073709551615)) /\
-     (((0 <= (param_10 + (param_7 - param_8))) /\
-      ((param_10 + (param_7 - param_8)) <= 18446744073709551615)) /\
-     (((0 <= (param_7 - param_8)) /\
-      ((param_7 - param_8) <= 18446744073709551615)) /\
-     (((0 <= (param_10 + (param_7 - param_8))) /\
-      ((param_10 + (param_7 - param_8)) <= 18446744073709551615)) /\
-     (((A.is_init b_result 0 (param_10 + (param_7 - param_8))) /\
-      (result_8 = (param_10 + (param_7 - param_8)))) /\
-     (result_7 = param_7)))))))]);
+     (((0 <= (param_10 - param_11)) /\
+      ((param_10 - param_11) <= 18446744073709551615)) /\
+     (((0 <= (param_13 + (param_10 - param_11))) /\
+      ((param_13 + (param_10 - param_11)) <= 18446744073709551615)) /\
+     (((0 <= (param_10 - param_11)) /\
+      ((param_10 - param_11) <= 18446744073709551615)) /\
+     (((0 <= (param_13 + (param_10 - param_11))) /\
+      ((param_13 + (param_10 - param_11)) <= 18446744073709551615)) /\
+     (((A.is_init b_result 0 (param_13 + (param_10 - param_11))) /\
+      (result_11 = (param_13 + (param_10 - param_11)))) /\
+     (result_10 = param_10)))))))]);
     trace__squeeze_updstate <-
     (trace__squeeze_updstate ++
-    [(Assert, ((0 <= result_8) /\ (result_8 <= 18446744073709551615)))]);
+    [(Assert, ((0 <= result_11) /\ (result_11 <= 18446744073709551615)))]);
     trace__squeeze_updstate <-
     (trace__squeeze_updstate ++
-    [(Assert, ((0 <= result_7) /\ (result_7 <= 18446744073709551615)))]);
+    [(Assert, ((0 <= result_10) /\ (result_10 <= 18446744073709551615)))]);
     b_buf <- b_result;
-    buf <- result_9;
-    at <- result_7;
+    buf <- result_12;
+    at <- result_10;
     (* Erased call to unspill *)
     b_st <- (SBArray208_200.set_sub64 b_st 0 b_stk);
     st <- (SBArray208_200.set_sub64 st 0 stk);
@@ -2737,6 +3085,233 @@ module MM = {
     b_st <- (BArray208.set8d b_st 200 (W8.of_int 255));
     st <- (BArray208.set8d st 200 (truncateu8 (W64.of_int at)));
     return (st, b_st, buf, b_buf, trace__squeeze_updstate);
+  }
+  proc _squeeze_state (st:BArray200.t, b_st:BArray200.t, r8:int, at:int,
+                       buf:A.t, b_buf:A.t, len:int) : 
+  BArray200.t * BArray200.t * A.t * A.t * int * trace = {
+    var aux:BArray200.t;
+    var aux_0:BArray200.t;
+    var kECCAK_F:int;
+    var sPILL:bool;
+    var off:int;
+    var param:int;
+    var result:int;
+    var param_0:BArray200.t;
+    var result_0:BArray200.t;
+    var param_1:BArray200.t;
+    var result_1:BArray200.t;
+    var param_2:int;
+    var param_3:int;
+    var param_4:BArray200.t;
+    var param_5:int;
+    var param_6:A.t;
+    var result_2:int;
+    var result_3:int;
+    var result_4:A.t;
+    var param_7:BArray200.t;
+    var result_5:BArray200.t;
+    var param_8:BArray200.t;
+    var result_6:BArray200.t;
+    var param_9:int;
+    var param_10:int;
+    var param_11:BArray200.t;
+    var param_12:int;
+    var param_13:A.t;
+    var result_7:int;
+    var result_8:int;
+    var result_9:A.t;
+    var b_result:A.t;
+    var b_param:A.t;
+    var b_result_0:BArray200.t;
+    var b_result_1:BArray200.t;
+    var b_result_2:A.t;
+    var b_param_0:A.t;
+    var b_result_3:BArray200.t;
+    var b_result_4:BArray200.t;
+    var trace__squeeze_state:trace;
+    b_param <- witness;
+    b_param_0 <- witness;
+    b_result <- witness;
+    b_result_0 <- witness;
+    b_result_1 <- witness;
+    b_result_2 <- witness;
+    b_result_3 <- witness;
+    b_result_4 <- witness;
+    param_0 <- witness;
+    param_1 <- witness;
+    param_4 <- witness;
+    param_6 <- witness;
+    param_7 <- witness;
+    param_8 <- witness;
+    param_11 <- witness;
+    param_13 <- witness;
+    result_0 <- witness;
+    result_1 <- witness;
+    result_4 <- witness;
+    result_5 <- witness;
+    result_6 <- witness;
+    result_9 <- witness;
+    trace__squeeze_state <- [];
+    trace__squeeze_state <-
+    (trace__squeeze_state ++
+    [(Assert,
+     ((((((((BArray200.is_init b_st 0 200) /\ (0 < r8)) /\ (r8 <= 200)) /\
+         (0 <= at)) /\
+        (at <= r8)) /\
+       (0 <= len)) /\
+      (len <= _ASIZE)) /\
+     (len <= 18446744073709551360)))]);
+    trace__squeeze_state <-
+    (trace__squeeze_state ++
+    [(Assert, ((0 <= r8) /\ (r8 <= 18446744073709551615)))]);
+    trace__squeeze_state <-
+    (trace__squeeze_state ++
+    [(Assert, ((0 <= at) /\ (at <= 18446744073709551615)))]);
+    trace__squeeze_state <-
+    (trace__squeeze_state ++
+    [(Assert, ((0 <= len) /\ (len <= 18446744073709551615)))]);
+    param <- 514;
+    (result, tmp__trace) <@ M.__KECCAK_F (param);
+    trace__squeeze_state <- (trace__squeeze_state ++ tmp__trace);
+    kECCAK_F <- result;
+    sPILL <- (kECCAK_F <> 3);
+    if ((at = 0)) {
+      if (sPILL) {
+        (* Erased call to spill *)
+        param_0 <- st;
+        (aux, aux_0, tmp__trace) <@ M._keccakf1600 (param_0,
+        (BArray200.init_arr (W8.of_int 255)));
+        result_0 <- aux;
+        b_result_3 <- aux_0;
+        trace__squeeze_state <- (trace__squeeze_state ++ tmp__trace);
+        trace__squeeze_state <-
+        (trace__squeeze_state ++
+        [(Assert, (BArray200.is_init b_result_3 0 200))]);
+        st <- result_0;
+        (* Erased call to unspill *)
+      } else {
+        param_1 <- st;
+        (aux, aux_0, tmp__trace) <@ M._keccakf1600 (param_1,
+        (BArray200.init_arr (W8.of_int 255)));
+        result_1 <- aux;
+        b_result_4 <- aux_0;
+        trace__squeeze_state <- (trace__squeeze_state ++ tmp__trace);
+        trace__squeeze_state <-
+        (trace__squeeze_state ++
+        [(Assert, (BArray200.is_init b_result_4 0 200))]);
+        st <- result_1;
+      }
+      at <- 0;
+    } else {
+      
+    }
+    off <- 0;
+    trace__squeeze_state <-
+    (trace__squeeze_state ++
+    [(Assert, ((0 <= (len + at)) /\ ((len + at) <= 18446744073709551615)))]);
+    len <- (len + at);
+    while ((r8 < len)) {
+      b_param_0 <- b_buf;
+      param_6 <- buf;
+      param_5 <- off;
+      param_4 <- st;
+      param_3 <- at;
+      param_2 <- r8;
+      (result_4, b_result_2, result_3, result_2, tmp__trace) <@ _dump_updstate (
+      param_6, b_param_0, param_5, param_4,
+      (BArray200.init_arr (W8.of_int 255)), param_3, param_2);
+      trace__squeeze_state <- (trace__squeeze_state ++ tmp__trace);
+      trace__squeeze_state <-
+      (trace__squeeze_state ++
+      [(Assert,
+       (((0 <= (param_2 - param_3)) /\
+        ((param_2 - param_3) <= 18446744073709551615)) /\
+       (((0 <= (param_5 + (param_2 - param_3))) /\
+        ((param_5 + (param_2 - param_3)) <= 18446744073709551615)) /\
+       (((0 <= (param_2 - param_3)) /\
+        ((param_2 - param_3) <= 18446744073709551615)) /\
+       (((0 <= (param_5 + (param_2 - param_3))) /\
+        ((param_5 + (param_2 - param_3)) <= 18446744073709551615)) /\
+       (((A.is_init b_result_2 0 (param_5 + (param_2 - param_3))) /\
+        (result_3 = (param_5 + (param_2 - param_3)))) /\
+       (result_2 = param_2)))))))]);
+      trace__squeeze_state <-
+      (trace__squeeze_state ++
+      [(Assert, ((0 <= result_3) /\ (result_3 <= 18446744073709551615)))]);
+      trace__squeeze_state <-
+      (trace__squeeze_state ++
+      [(Assert, ((0 <= result_2) /\ (result_2 <= 18446744073709551615)))]);
+      b_buf <- b_result_2;
+      buf <- result_4;
+      off <- result_3;
+      at <- result_2;
+      if (sPILL) {
+        (* Erased call to spill *)
+        param_7 <- st;
+        (aux, aux_0, tmp__trace) <@ M._keccakf1600 (param_7,
+        (BArray200.init_arr (W8.of_int 255)));
+        result_5 <- aux;
+        b_result_0 <- aux_0;
+        trace__squeeze_state <- (trace__squeeze_state ++ tmp__trace);
+        trace__squeeze_state <-
+        (trace__squeeze_state ++
+        [(Assert, (BArray200.is_init b_result_0 0 200))]);
+        st <- result_5;
+        (* Erased call to unspill *)
+      } else {
+        param_8 <- st;
+        (aux, aux_0, tmp__trace) <@ M._keccakf1600 (param_8,
+        (BArray200.init_arr (W8.of_int 255)));
+        result_6 <- aux;
+        b_result_1 <- aux_0;
+        trace__squeeze_state <- (trace__squeeze_state ++ tmp__trace);
+        trace__squeeze_state <-
+        (trace__squeeze_state ++
+        [(Assert, (BArray200.is_init b_result_1 0 200))]);
+        st <- result_6;
+      }
+      trace__squeeze_state <-
+      (trace__squeeze_state ++
+      [(Assert, ((0 <= (len - r8)) /\ ((len - r8) <= 18446744073709551615)))]);
+      len <- (len - r8);
+      at <- 0;
+    }
+    len <- len;
+    b_param <- b_buf;
+    param_13 <- buf;
+    param_12 <- off;
+    param_11 <- st;
+    param_10 <- at;
+    param_9 <- len;
+    (result_9, b_result, result_8, result_7, tmp__trace) <@ _dump_updstate (
+    param_13, b_param, param_12, param_11,
+    (BArray200.init_arr (W8.of_int 255)), param_10, param_9);
+    trace__squeeze_state <- (trace__squeeze_state ++ tmp__trace);
+    trace__squeeze_state <-
+    (trace__squeeze_state ++
+    [(Assert,
+     (((0 <= (param_9 - param_10)) /\
+      ((param_9 - param_10) <= 18446744073709551615)) /\
+     (((0 <= (param_12 + (param_9 - param_10))) /\
+      ((param_12 + (param_9 - param_10)) <= 18446744073709551615)) /\
+     (((0 <= (param_9 - param_10)) /\
+      ((param_9 - param_10) <= 18446744073709551615)) /\
+     (((0 <= (param_12 + (param_9 - param_10))) /\
+      ((param_12 + (param_9 - param_10)) <= 18446744073709551615)) /\
+     (((A.is_init b_result 0 (param_12 + (param_9 - param_10))) /\
+      (result_8 = (param_12 + (param_9 - param_10)))) /\
+     (result_7 = param_9)))))))]);
+    trace__squeeze_state <-
+    (trace__squeeze_state ++
+    [(Assert, ((0 <= result_8) /\ (result_8 <= 18446744073709551615)))]);
+    trace__squeeze_state <-
+    (trace__squeeze_state ++
+    [(Assert, ((0 <= result_7) /\ (result_7 <= 18446744073709551615)))]);
+    b_buf <- b_result;
+    buf <- result_9;
+    at <- result_7;
+    b_st <- (BArray200.init_arr (W8.of_int 255));
+    return (st, b_st, buf, b_buf, at, trace__squeeze_state);
   }
   proc absorb_updstate (st:BArray208.t, b_st:BArray208.t, buf:A.t,
                         b_buf:A.t, len:int) : BArray208.t *
@@ -3038,6 +3613,47 @@ op _squeeze_updstate_spec _st _b_st _buf _b_buf _len =
     ((BArray208.is_init res.`2 0 208) /\ (A.is_init res.`4 0 _len))) /\
    (valid res.`5))].
 
+op _squeeze_state_spec _st _b_st _r8 _at _buf _b_buf _len =
+   hoare [MM._squeeze_state :
+   (((_len = len) /\
+    ((_b_buf = b_buf) /\
+    ((_buf = buf) /\
+    ((_at = at) /\ ((_r8 = r8) /\ ((_b_st = b_st) /\ (_st = st))))))) /\
+   ((true /\ (true /\ ((0 <= _len) /\ (_len <= 18446744073709551615)))) /\
+   ((true /\ (true /\ ((0 <= _at) /\ (_at <= 18446744073709551615)))) /\
+   ((true /\ (true /\ ((0 <= _r8) /\ (_r8 <= 18446744073709551615)))) /\
+   (true /\
+   (true /\
+   (true /\
+   (true /\
+   (true /\
+   (true /\
+   (true /\
+   (true /\
+   (((0 <= 0) /\ (0 <= 18446744073709551615)) /\
+   (((0 <= 200) /\ (200 <= 18446744073709551615)) /\
+   (((0 <= 0) /\ (0 <= 18446744073709551615)) /\
+   (((0 <= 0) /\ (0 <= 18446744073709551615)) /\
+   (((0 <= _ASIZE) /\ (_ASIZE <= 18446744073709551615)) /\
+   (((0 <= 18446744073709551360) /\
+    (18446744073709551360 <= 18446744073709551615)) /\
+   ((((((((BArray200.is_init _b_st 0 200) /\ (0 < _r8)) /\ (_r8 <= 200)) /\
+       (0 <= _at)) /\
+      (_at <= _r8)) /\
+     (0 <= _len)) /\
+    (_len <= _ASIZE)) /\
+   (_len <= 18446744073709551360)))))))))))))))))))) ==>
+   (((true /\ (true /\ ((0 <= res.`5) /\ (res.`5 <= 18446744073709551615)))) /\
+    (true /\
+    (true /\
+    (true /\
+    (true /\
+    (((0 <= 0) /\ (0 <= 18446744073709551615)) /\
+    ((((BArray200.is_init res.`2 0 200) /\ (A.is_init res.`4 0 _len)) /\
+     (0 <= res.`5)) /\
+    (res.`5 <= _r8)))))))) /\
+   (valid res.`6))].
+
 op absorb_updstate_spec _st _b_st _buf _b_buf _len =
    hoare [MM.absorb_updstate :
    (((_len = len) /\
@@ -3075,137 +3691,307 @@ op squeeze_updstate_spec _st _b_st _buf _b_buf _len =
    (valid res.`5))].
 
 lemma _add_updstate_proof _st _b_st _at _buf _b_buf _off _upto :
-      (_add_updstate_spec _st _b_st _at _buf _b_buf _off _upto).
+  _add_updstate_spec _st _b_st _at _buf _b_buf _off _upto.
 proof.
+hint +safety.
 rewrite /_add_updstate_spec; proc.
 inline M.__HAS_FEATURE.
 sp 21.
-seq 2 : ((valid trace__add_updstate /\ upto = _upto /\ 0 <= _at <= _upto <= 200 /\ 0 <= _off /\ _off + (_upto - _at) <= _ASIZE /\ A.is_init b_buf _off (_upto - _at) /\ _at <= at <= upto /\ off = _off + (at - _at) /\ (at %% 8 = 0 \/ at = upto) /\ newat = at)).
-+ (* join *)
-  if.
-  + (* then *)
-    wp; ecall (RW.__a_rlen_read_upto8_proof param_3 b_param_0 param_2 param_1).
-    auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(and7_to_uint and7_nz int_shr3 int_shl3 divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp _ASIZE_ge0 _ASIZE_max)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(and7_to_uint and7_nz int_shr3 int_shl3 divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp _ASIZE_ge0 _ASIZE_max).
-  + (* else *)
-    auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(and7_to_uint and7_nz int_shr3 int_shl3 divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp _ASIZE_ge0 _ASIZE_max)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(and7_to_uint and7_nz int_shr3 int_shl3 divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp _ASIZE_ge0 _ASIZE_max).
-seq 1 : ((valid trace__add_updstate /\ upto = _upto /\ 0 <= _at <= _upto <= 200 /\ 0 <= _off /\ _off + (_upto - _at) <= _ASIZE /\ A.is_init b_buf _off (_upto - _at) /\ _at <= at <= upto /\ off = _off + (at - _at) /\ (at %% 8 = 0 \/ at = upto) /\ upto < at + 8)).
-+ (* join *)
-  if.
-  + (* then *)
-    wp; while ((valid trace__add_updstate /\ upto = _upto /\ 0 <= _at <= _upto <= 200 /\ 0 <= _off /\ _off + (_upto - _at) <= _ASIZE /\ A.is_init b_buf _off (_upto - _at) /\ _at <= at <= upto /\ off = _off + (at - _at) /\ (at %% 8 = 0 \/ at = upto) /\ newat = at + 32)).
-    + (* loop body *)
-      auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(and7_to_uint and7_nz int_shr3 int_shl3 divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp _ASIZE_ge0 _ASIZE_max)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(and7_to_uint and7_nz int_shr3 int_shl3 divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp _ASIZE_ge0 _ASIZE_max).
-    (* before the loop *)
-    auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(and7_to_uint and7_nz int_shr3 int_shl3 divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp _ASIZE_ge0 _ASIZE_max)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(and7_to_uint and7_nz int_shr3 int_shl3 divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp _ASIZE_ge0 _ASIZE_max).
-  + (* else *)
-    wp; while ((valid trace__add_updstate /\ upto = _upto /\ 0 <= _at <= _upto <= 200 /\ 0 <= _off /\ _off + (_upto - _at) <= _ASIZE /\ A.is_init b_buf _off (_upto - _at) /\ _at <= at <= upto /\ off = _off + (at - _at) /\ (at %% 8 = 0 \/ at = upto) /\ newat = at + 8)).
-    + (* loop body *)
-      auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(and7_to_uint and7_nz int_shr3 int_shl3 divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp _ASIZE_ge0 _ASIZE_max)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(and7_to_uint and7_nz int_shr3 int_shl3 divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp _ASIZE_ge0 _ASIZE_max).
-    (* before the loop *)
-    auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(and7_to_uint and7_nz int_shr3 int_shl3 divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp _ASIZE_ge0 _ASIZE_max)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(and7_to_uint and7_nz int_shr3 int_shl3 divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp _ASIZE_ge0 _ASIZE_max).
+seq 2 : (valid trace__add_updstate /\ upto = _upto /\ 0 <= _at <= _upto <= 200 /\ 0 <= _off /\
+         _off + (_upto - _at) <= _ASIZE /\ A.is_init b_buf _off (_upto - _at) /\
+         _at <= at <= upto /\ off = _off + (at - _at) /\ (at %% 8 = 0 \/ at = upto) /\ newat = at).
++ if.
+  + wp; ecall (RW.__a_rlen_read_upto8_proof param_3 b_param_0 param_2 param_1).
+    by auto => /> *;
+       try (split; [smt(_ASIZE_ge0 _ASIZE_max BI200.is_init_set128d_in BI200.is_init_set128d_out
+                        BI200.is_init_set256d_in BI200.is_init_set256d_out BI200.is_init_set64d_in
+                        BI200.is_init_set64d_out) | move=> *]);
+       (try split); move=> *; (try split);
+       smt(_ASIZE_ge0 _ASIZE_max BI200.is_init_set128d_in BI200.is_init_set128d_out
+           BI200.is_init_set256d_in BI200.is_init_set256d_out BI200.is_init_set64d_in
+           BI200.is_init_set64d_out).
+  by auto => /> *; (try split);
+     smt(_ASIZE_ge0 _ASIZE_max BI200.is_init_set128d_in BI200.is_init_set128d_out
+         BI200.is_init_set256d_in BI200.is_init_set256d_out BI200.is_init_set64d_in
+         BI200.is_init_set64d_out).
+seq 1 : (valid trace__add_updstate /\ upto = _upto /\ 0 <= _at <= _upto <= 200 /\ 0 <= _off /\
+         _off + (_upto - _at) <= _ASIZE /\ A.is_init b_buf _off (_upto - _at) /\
+         _at <= at <= upto /\ off = _off + (at - _at) /\ (at %% 8 = 0 \/ at = upto) /\
+         upto < at + 8).
++ if.
+  + wp; while (valid trace__add_updstate /\ upto = _upto /\ 0 <= _at <= _upto <= 200 /\ 0 <= _off /\
+               _off + (_upto - _at) <= _ASIZE /\ A.is_init b_buf _off (_upto - _at) /\
+               _at <= at <= upto /\ off = _off + (at - _at) /\ (at %% 8 = 0 \/ at = upto) /\
+               newat = at + 32).
+    + by auto => /> *; (try split);
+         smt(_ASIZE_ge0 _ASIZE_max BI200.is_init_set128d_in BI200.is_init_set128d_out
+             BI200.is_init_set256d_in BI200.is_init_set256d_out BI200.is_init_set64d_in
+             BI200.is_init_set64d_out).
+    by auto => /> *; (try split); move=> *; (try split);
+       smt(_ASIZE_ge0 _ASIZE_max BI200.is_init_set128d_in BI200.is_init_set128d_out
+           BI200.is_init_set256d_in BI200.is_init_set256d_out BI200.is_init_set64d_in
+           BI200.is_init_set64d_out).
+  wp; while (valid trace__add_updstate /\ upto = _upto /\ 0 <= _at <= _upto <= 200 /\ 0 <= _off /\
+             _off + (_upto - _at) <= _ASIZE /\ A.is_init b_buf _off (_upto - _at) /\
+             _at <= at <= upto /\ off = _off + (at - _at) /\ (at %% 8 = 0 \/ at = upto) /\
+             newat = at + 8).
+  + by auto => /> *; (try split);
+       smt(_ASIZE_ge0 _ASIZE_max BI200.is_init_set128d_in BI200.is_init_set128d_out
+           BI200.is_init_set256d_in BI200.is_init_set256d_out BI200.is_init_set64d_in
+           BI200.is_init_set64d_out).
+  by auto => /> *; (try split);
+     smt(_ASIZE_ge0 _ASIZE_max BI200.is_init_set128d_in BI200.is_init_set128d_out
+         BI200.is_init_set256d_in BI200.is_init_set256d_out BI200.is_init_set64d_in
+         BI200.is_init_set64d_out).
 if.
-+ (* then *)
-  wp; ecall (RW.__a_rlen_read_upto8_proof param_6 b_param param_5 param_4).
-  auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(and7_to_uint and7_nz int_shr3 int_shl3 divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp _ASIZE_ge0 _ASIZE_max)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(and7_to_uint and7_nz int_shr3 int_shl3 divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp _ASIZE_ge0 _ASIZE_max).
-+ (* else *)
-  auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(and7_to_uint and7_nz int_shr3 int_shl3 divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp _ASIZE_ge0 _ASIZE_max)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(and7_to_uint and7_nz int_shr3 int_shl3 divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp _ASIZE_ge0 _ASIZE_max).
++ wp; ecall (RW.__a_rlen_read_upto8_proof param_6 b_param param_5 param_4).
+  by auto => /> *;
+     try (split; [smt(_ASIZE_ge0 _ASIZE_max BI200.is_init_set128d_in BI200.is_init_set128d_out
+                      BI200.is_init_set256d_in BI200.is_init_set256d_out BI200.is_init_set64d_in
+                      BI200.is_init_set64d_out) | move=> *]);
+     (try split);
+     smt(_ASIZE_ge0 _ASIZE_max BI200.is_init_set128d_in BI200.is_init_set128d_out
+         BI200.is_init_set256d_in BI200.is_init_set256d_out BI200.is_init_set64d_in
+         BI200.is_init_set64d_out).
+by auto => /> *; (try split);
+   smt(_ASIZE_ge0 _ASIZE_max BI200.is_init_set128d_in BI200.is_init_set128d_out
+       BI200.is_init_set256d_in BI200.is_init_set256d_out BI200.is_init_set64d_in
+       BI200.is_init_set64d_out).
 qed.
 
 lemma _absorb_updstate_proof _st _b_st _buf _b_buf _len :
-      (_absorb_updstate_spec _st _b_st _buf _b_buf _len).
+  _absorb_updstate_spec _st _b_st _buf _b_buf _len.
 proof.
+hint +safety.
 rewrite /_absorb_updstate_spec; proc.
-seq 34 : ((valid trace__absorb_updstate /\ 0 < r8 <= 200 /\ 0 <= at < r8 /\ at <= len /\ 0 <= off /\ off + (len - at) = _len /\ 0 <= _len <= _ASIZE /\ A.is_init b_buf 0 _len /\ BArray208.is_init b_st 0 208 /\ BArray200.is_init b_stk 0 200)).
-+ (* cut *)
-  wp; ecall (_ststatus_data_proof param).
-  auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(SBArray208_200.is_init_cell_get SBArray208_200.is_init_cell_set BArray200.get_of_list nth_map nth_iota size_map size_iota divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp _ASIZE_ge0 _ASIZE_max)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(SBArray208_200.is_init_cell_get SBArray208_200.is_init_cell_set BArray200.get_of_list nth_map nth_iota size_map size_iota divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp _ASIZE_ge0 _ASIZE_max).
-wp; ecall (_add_updstate_proof param_10 b_param_0 param_9 param_8 b_param param_7 param_6).
-wp; while ((valid trace__absorb_updstate /\ 0 < r8 <= 200 /\ 0 <= at < r8 /\ at <= len /\ 0 <= off /\ off + (len - at) = _len /\ 0 <= _len <= _ASIZE /\ A.is_init b_buf 0 _len /\ BArray208.is_init b_st 0 208 /\ BArray200.is_init b_stk 0 200)).
-+ (* loop body *)
-  wp; ecall (_keccakf1600_proof param_5 ((BArray200.init_arr (W8.of_int 255)))).
-  wp; ecall (_add_updstate_proof param_4 b_param_2 param_3 param_2 b_param_1 param_1 param_0).
-  auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(SBArray208_200.is_init_cell_get SBArray208_200.is_init_cell_set BArray200.get_of_list nth_map nth_iota size_map size_iota divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp _ASIZE_ge0 _ASIZE_max)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(SBArray208_200.is_init_cell_get SBArray208_200.is_init_cell_set BArray200.get_of_list nth_map nth_iota size_map size_iota divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp _ASIZE_ge0 _ASIZE_max).
-(* before the loop *)
-auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(SBArray208_200.is_init_cell_get SBArray208_200.is_init_cell_set BArray200.get_of_list nth_map nth_iota size_map size_iota divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp _ASIZE_ge0 _ASIZE_max)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(SBArray208_200.is_init_cell_get SBArray208_200.is_init_cell_set BArray200.get_of_list nth_map nth_iota size_map size_iota divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp _ASIZE_ge0 _ASIZE_max).
+inline M.__KECCAK_F.
+seq 46 : (valid trace__absorb_updstate /\ 0 < r8 <= 200 /\ 0 <= at < r8 /\ at <= len /\ 0 <= off /\
+          off + (len - at) = _len /\ 0 <= _len <= _ASIZE /\ A.is_init b_buf 0 _len /\
+          BArray208.is_init b_st 0 208 /\ BArray200.is_init b_stk 0 200).
++ wp; ecall (_ststatus_data_proof param_0).
+  by auto => /> *;
+     try (split; [smt(_ASIZE_ge0 _ASIZE_max BI208.is_init_set8_in BI208.is_init_set8_out) | move=>
+                      *]);
+     (try split); smt(_ASIZE_ge0 _ASIZE_max BI208.is_init_set8_in BI208.is_init_set8_out).
+wp; ecall (_add_updstate_proof param_12 b_param_0 param_11 param_10 b_param param_9 param_8).
+wp; while (valid trace__absorb_updstate /\ 0 < r8 <= 200 /\ 0 <= at < r8 /\ at <= len /\ 0 <= off /\
+           off + (len - at) = _len /\ 0 <= _len <= _ASIZE /\ A.is_init b_buf 0 _len /\
+           BArray208.is_init b_st 0 208 /\ BArray200.is_init b_stk 0 200).
++ seq 19 : (valid trace__absorb_updstate /\ 0 < r8 <= 200 /\ at = r8 /\ r8 <= len /\ 0 <= off /\
+            off + (len - at) = _len /\ 0 <= _len <= _ASIZE /\ A.is_init b_buf 0 _len /\
+            BArray208.is_init b_st 0 208 /\ BArray200.is_init b_stk 0 200).
+  + wp; ecall (_add_updstate_proof param_5 b_param_2 param_4 param_3 b_param_1 param_2 param_1).
+    by auto => /> *;
+       try (split; [smt(_ASIZE_ge0 _ASIZE_max BI208.is_init_set8_in BI208.is_init_set8_out) | move=>
+                        *]);
+       (try split); smt(_ASIZE_ge0 _ASIZE_max BI208.is_init_set8_in BI208.is_init_set8_out).
+  if.
+  + wp; ecall (_keccakf1600_proof param_6 (BArray200.init_arr (W8.of_int 255))).
+    by auto => /> *;
+       try (split; [smt(_ASIZE_ge0 _ASIZE_max BI208.is_init_set8_in BI208.is_init_set8_out) | move=>
+                        *]);
+       (try split); smt(_ASIZE_ge0 _ASIZE_max BI208.is_init_set8_in BI208.is_init_set8_out).
+  wp; ecall (_keccakf1600_proof param_7 (BArray200.init_arr (W8.of_int 255))).
+  by auto => /> *;
+     try (split; [smt(_ASIZE_ge0 _ASIZE_max BI208.is_init_set8_in BI208.is_init_set8_out) | move=>
+                      *]);
+     (try split); smt(_ASIZE_ge0 _ASIZE_max BI208.is_init_set8_in BI208.is_init_set8_out).
+by auto => /> *;
+   try (split; [smt(_ASIZE_ge0 _ASIZE_max BI208.is_init_set8_in BI208.is_init_set8_out) | move=>
+                    *]);
+   (try split); smt(_ASIZE_ge0 _ASIZE_max BI208.is_init_set8_in BI208.is_init_set8_out).
 qed.
 
 lemma _dump_updstate_proof _buf _b_buf _off _st _b_st _at _upto :
-      (_dump_updstate_spec _buf _b_buf _off _st _b_st _at _upto).
+  _dump_updstate_spec _buf _b_buf _off _st _b_st _at _upto.
 proof.
+hint +safety.
 rewrite /_dump_updstate_spec; proc.
 inline M.__HAS_FEATURE.
 sp 25.
-seq 2 : ((valid trace__dump_updstate /\ upto = _upto /\ 0 <= _at <= _upto <= 200 /\ 0 <= _off /\ _off + (_upto - _at) <= _ASIZE /\ _at <= at <= upto /\ off = _off + (at - _at) /\ (at %% 8 = 0 \/ at = upto) /\ A.is_init b_buf 0 off /\ newat = at)).
-+ (* join *)
-  if.
-  + (* then *)
-    wp; ecall (RW.__a_rlen_write_upto8_proof param_4 b_param_0 param_3 param_2 param_1).
-    auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(and7_to_uint and7_nz int_shr3 int_shl3 divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp _ASIZE_ge0 _ASIZE_max)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(and7_to_uint and7_nz int_shr3 int_shl3 divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp _ASIZE_ge0 _ASIZE_max).
-  + (* else *)
-    auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(and7_to_uint and7_nz int_shr3 int_shl3 divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp _ASIZE_ge0 _ASIZE_max)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(and7_to_uint and7_nz int_shr3 int_shl3 divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp _ASIZE_ge0 _ASIZE_max).
-seq 1 : ((valid trace__dump_updstate /\ upto = _upto /\ 0 <= _at <= _upto <= 200 /\ 0 <= _off /\ _off + (_upto - _at) <= _ASIZE /\ _at <= at <= upto /\ off = _off + (at - _at) /\ (at %% 8 = 0 \/ at = upto) /\ A.is_init b_buf 0 off /\ upto < at + 8)).
-+ (* join *)
-  if.
-  + (* then *)
-    wp; while ((valid trace__dump_updstate /\ upto = _upto /\ 0 <= _at <= _upto <= 200 /\ 0 <= _off /\ _off + (_upto - _at) <= _ASIZE /\ _at <= at <= upto /\ off = _off + (at - _at) /\ (at %% 8 = 0 \/ at = upto) /\ A.is_init b_buf 0 off /\ newat = at + 32)).
-    + (* loop body *)
-      auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(and7_to_uint and7_nz int_shr3 int_shl3 divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp _ASIZE_ge0 _ASIZE_max)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(and7_to_uint and7_nz int_shr3 int_shl3 divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp _ASIZE_ge0 _ASIZE_max).
-    (* before the loop *)
-    auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(and7_to_uint and7_nz int_shr3 int_shl3 divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp _ASIZE_ge0 _ASIZE_max)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(and7_to_uint and7_nz int_shr3 int_shl3 divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp _ASIZE_ge0 _ASIZE_max).
-  + (* else *)
-    wp; while ((valid trace__dump_updstate /\ upto = _upto /\ 0 <= _at <= _upto <= 200 /\ 0 <= _off /\ _off + (_upto - _at) <= _ASIZE /\ _at <= at <= upto /\ off = _off + (at - _at) /\ (at %% 8 = 0 \/ at = upto) /\ A.is_init b_buf 0 off /\ newat = at + 8)).
-    + (* loop body *)
-      auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(and7_to_uint and7_nz int_shr3 int_shl3 divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp _ASIZE_ge0 _ASIZE_max)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(and7_to_uint and7_nz int_shr3 int_shl3 divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp _ASIZE_ge0 _ASIZE_max).
-    (* before the loop *)
-    auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(and7_to_uint and7_nz int_shr3 int_shl3 divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp _ASIZE_ge0 _ASIZE_max)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(and7_to_uint and7_nz int_shr3 int_shl3 divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp _ASIZE_ge0 _ASIZE_max).
+seq 2 : (valid trace__dump_updstate /\ upto = _upto /\ 0 <= _at <= _upto <= 200 /\ 0 <= _off /\
+         _off + (_upto - _at) <= _ASIZE /\ _at <= at <= upto /\ off = _off + (at - _at) /\
+         (at %% 8 = 0 \/ at = upto) /\ A.is_init b_buf 0 off /\ newat = at).
++ if.
+  + wp; ecall (RW.__a_rlen_write_upto8_proof param_4 b_param_0 param_3 param_2 param_1).
+    by auto => /> *;
+       try (split; [smt(_ASIZE_ge0 _ASIZE_max BI_ASIZE.is_init_set128d_in
+                        BI_ASIZE.is_init_set128d_out BI_ASIZE.is_init_set256d_in
+                        BI_ASIZE.is_init_set256d_out BI_ASIZE.is_init_set64d_in
+                        BI_ASIZE.is_init_set64d_out) | move=> *]);
+       (try split); move=> *; (try split);
+       smt(_ASIZE_ge0 _ASIZE_max BI_ASIZE.is_init_set128d_in BI_ASIZE.is_init_set128d_out
+           BI_ASIZE.is_init_set256d_in BI_ASIZE.is_init_set256d_out BI_ASIZE.is_init_set64d_in
+           BI_ASIZE.is_init_set64d_out).
+  by auto => /> *; (try split);
+     smt(_ASIZE_ge0 _ASIZE_max BI_ASIZE.is_init_set128d_in BI_ASIZE.is_init_set128d_out
+         BI_ASIZE.is_init_set256d_in BI_ASIZE.is_init_set256d_out BI_ASIZE.is_init_set64d_in
+         BI_ASIZE.is_init_set64d_out).
+seq 1 : (valid trace__dump_updstate /\ upto = _upto /\ 0 <= _at <= _upto <= 200 /\ 0 <= _off /\
+         _off + (_upto - _at) <= _ASIZE /\ _at <= at <= upto /\ off = _off + (at - _at) /\
+         (at %% 8 = 0 \/ at = upto) /\ A.is_init b_buf 0 off /\ upto < at + 8).
++ if.
+  + wp; while (valid trace__dump_updstate /\ upto = _upto /\ 0 <= _at <= _upto <= 200 /\
+               0 <= _off /\ _off + (_upto - _at) <= _ASIZE /\ _at <= at <= upto /\
+               off = _off + (at - _at) /\ (at %% 8 = 0 \/ at = upto) /\
+               A.is_init b_buf 0 off /\ newat = at + 32).
+    + by auto => /> *; (try split);
+         smt(_ASIZE_ge0 _ASIZE_max BI_ASIZE.is_init_set128d_in BI_ASIZE.is_init_set128d_out
+             BI_ASIZE.is_init_set256d_in BI_ASIZE.is_init_set256d_out BI_ASIZE.is_init_set64d_in
+             BI_ASIZE.is_init_set64d_out).
+    by auto => /> *; (try split); move=> *; (try split);
+       smt(_ASIZE_ge0 _ASIZE_max BI_ASIZE.is_init_set128d_in BI_ASIZE.is_init_set128d_out
+           BI_ASIZE.is_init_set256d_in BI_ASIZE.is_init_set256d_out BI_ASIZE.is_init_set64d_in
+           BI_ASIZE.is_init_set64d_out).
+  wp; while (valid trace__dump_updstate /\ upto = _upto /\ 0 <= _at <= _upto <= 200 /\ 0 <= _off /\
+             _off + (_upto - _at) <= _ASIZE /\ _at <= at <= upto /\ off = _off + (at - _at) /\
+             (at %% 8 = 0 \/ at = upto) /\ A.is_init b_buf 0 off /\ newat = at + 8).
+  + by auto => /> *; (try split);
+       smt(_ASIZE_ge0 _ASIZE_max BI_ASIZE.is_init_set128d_in BI_ASIZE.is_init_set128d_out
+           BI_ASIZE.is_init_set256d_in BI_ASIZE.is_init_set256d_out BI_ASIZE.is_init_set64d_in
+           BI_ASIZE.is_init_set64d_out).
+  by auto => /> *; (try split);
+     smt(_ASIZE_ge0 _ASIZE_max BI_ASIZE.is_init_set128d_in BI_ASIZE.is_init_set128d_out
+         BI_ASIZE.is_init_set256d_in BI_ASIZE.is_init_set256d_out BI_ASIZE.is_init_set64d_in
+         BI_ASIZE.is_init_set64d_out).
 if.
-+ (* then *)
-  wp; ecall (RW.__a_rlen_write_upto8_proof param_8 b_param param_7 param_6 param_5).
-  auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(and7_to_uint and7_nz int_shr3 int_shl3 divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp _ASIZE_ge0 _ASIZE_max)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(and7_to_uint and7_nz int_shr3 int_shl3 divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp _ASIZE_ge0 _ASIZE_max).
-+ (* else *)
-  auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(and7_to_uint and7_nz int_shr3 int_shl3 divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp _ASIZE_ge0 _ASIZE_max)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(and7_to_uint and7_nz int_shr3 int_shl3 divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp _ASIZE_ge0 _ASIZE_max).
++ wp; ecall (RW.__a_rlen_write_upto8_proof param_8 b_param param_7 param_6 param_5).
+  by auto => /> *;
+     try (split; [smt(_ASIZE_ge0 _ASIZE_max BI_ASIZE.is_init_set128d_in BI_ASIZE.is_init_set128d_out
+                      BI_ASIZE.is_init_set256d_in BI_ASIZE.is_init_set256d_out
+                      BI_ASIZE.is_init_set64d_in BI_ASIZE.is_init_set64d_out) | move=> *]);
+     (try split);
+     smt(_ASIZE_ge0 _ASIZE_max BI_ASIZE.is_init_set128d_in BI_ASIZE.is_init_set128d_out
+         BI_ASIZE.is_init_set256d_in BI_ASIZE.is_init_set256d_out BI_ASIZE.is_init_set64d_in
+         BI_ASIZE.is_init_set64d_out).
+by auto => /> *; (try split);
+   smt(_ASIZE_ge0 _ASIZE_max BI_ASIZE.is_init_set128d_in BI_ASIZE.is_init_set128d_out
+       BI_ASIZE.is_init_set256d_in BI_ASIZE.is_init_set256d_out BI_ASIZE.is_init_set64d_in
+       BI_ASIZE.is_init_set64d_out).
 qed.
 
 lemma _squeeze_updstate_proof _st _b_st _buf _b_buf _len :
-      (_squeeze_updstate_spec _st _b_st _buf _b_buf _len).
+  _squeeze_updstate_spec _st _b_st _buf _b_buf _len.
 proof.
+hint +safety.
 rewrite /_squeeze_updstate_spec; proc.
-seq 36 : ((valid trace__squeeze_updstate /\ 0 < r8 <= 200 /\ 0 <= at < r8 /\ len = _len /\ 0 <= _len <= _ASIZE /\ _len <= 18446744073709551360 /\ BArray208.is_init b_st 0 208 /\ BArray200.is_init b_stk 0 200)).
-+ (* cut *)
-  wp; ecall (_ststatus_data_proof param).
-  auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(SBArray208_200.is_init_cell_get SBArray208_200.is_init_cell_set BArray200.get_of_list nth_map nth_iota size_map size_iota divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp _ASIZE_ge0 _ASIZE_max)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(SBArray208_200.is_init_cell_get SBArray208_200.is_init_cell_set BArray200.get_of_list nth_map nth_iota size_map size_iota divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp _ASIZE_ge0 _ASIZE_max).
-seq 4 : ((valid trace__squeeze_updstate /\ 0 < r8 <= 200 /\ 0 <= at < r8 /\ at <= len /\ 0 <= off /\ off + (len - at) = _len /\ 0 <= _len <= _ASIZE /\ A.is_init b_buf 0 off /\ BArray208.is_init b_st 0 208 /\ BArray200.is_init b_stk 0 200)).
-+ (* join *)
+inline M.__KECCAK_F.
+seq 53 : (valid trace__squeeze_updstate /\ 0 < r8 <= 200 /\ 0 <= at < r8 /\ len = _len /\
+          0 <= _len <= _ASIZE /\ _len <= 18446744073709551360 /\ BArray208.is_init b_st 0 208 /\
+          BArray200.is_init b_stk 0 200).
++ wp; ecall (_ststatus_data_proof param_0).
+  by auto => /> *;
+     try (split; [smt(_ASIZE_ge0 _ASIZE_max BI208.is_init_set8_in BI208.is_init_set8_out) | move=>
+                      *]);
+     (try split); smt(_ASIZE_ge0 _ASIZE_max BI208.is_init_set8_in BI208.is_init_set8_out).
+seq 4 : (valid trace__squeeze_updstate /\ 0 < r8 <= 200 /\ 0 <= at < r8 /\ at <= len /\ 0 <= off /\
+         off + (len - at) = _len /\ 0 <= _len <= _ASIZE /\ A.is_init b_buf 0 off /\
+         BArray208.is_init b_st 0 208 /\ BArray200.is_init b_stk 0 200).
++ if.
+  + if.
+    + wp; ecall (_keccakf1600_proof param_1 b_param_5).
+      by auto => /> *;
+         try (split; [smt(_ASIZE_ge0 _ASIZE_max BI208.is_init_set8_in BI208.is_init_set8_out) |
+                          move=> *]);
+         (try split); smt(_ASIZE_ge0 _ASIZE_max BI208.is_init_set8_in BI208.is_init_set8_out).
+    wp; ecall (_keccakf1600_proof param_2 b_param_6).
+    by auto => /> *;
+       try (split; [smt(_ASIZE_ge0 _ASIZE_max BI208.is_init_set8_in BI208.is_init_set8_out) | move=>
+                        *]);
+       (try split); smt(_ASIZE_ge0 _ASIZE_max BI208.is_init_set8_in BI208.is_init_set8_out).
+  by auto => /> *; (try split);
+     smt(_ASIZE_ge0 _ASIZE_max BI208.is_init_set8_in BI208.is_init_set8_out).
+wp; ecall (_dump_updstate_proof param_14 b_param_0 param_13 param_12 b_param param_11 param_10).
+wp; while (valid trace__squeeze_updstate /\ 0 < r8 <= 200 /\ 0 <= at < r8 /\ at <= len /\
+           0 <= off /\ off + (len - at) = _len /\ 0 <= _len <= _ASIZE /\
+           A.is_init b_buf 0 off /\ BArray208.is_init b_st 0 208 /\
+           BArray200.is_init b_stk 0 200).
++ seq 16 : (valid trace__squeeze_updstate /\ 0 < r8 <= 200 /\ at = r8 /\ r8 < len /\ 0 <= off /\
+            off + (len - at) = _len /\ 0 <= _len <= _ASIZE /\ A.is_init b_buf 0 off /\
+            BArray208.is_init b_st 0 208 /\ BArray200.is_init b_stk 0 200).
+  + wp; ecall (_dump_updstate_proof param_7 b_param_4 param_6 param_5 b_param_3 param_4 param_3).
+    by auto => /> *;
+       try (split; [smt(_ASIZE_ge0 _ASIZE_max BI208.is_init_set8_in BI208.is_init_set8_out) | move=>
+                        *]);
+       (try split); smt(_ASIZE_ge0 _ASIZE_max BI208.is_init_set8_in BI208.is_init_set8_out).
   if.
-  + (* then *)
-    wp; ecall (_keccakf1600_proof param_0 b_param_4).
-    auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(SBArray208_200.is_init_cell_get SBArray208_200.is_init_cell_set BArray200.get_of_list nth_map nth_iota size_map size_iota divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp _ASIZE_ge0 _ASIZE_max)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(SBArray208_200.is_init_cell_get SBArray208_200.is_init_cell_set BArray200.get_of_list nth_map nth_iota size_map size_iota divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp _ASIZE_ge0 _ASIZE_max).
-  + (* else *)
-    auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(SBArray208_200.is_init_cell_get SBArray208_200.is_init_cell_set BArray200.get_of_list nth_map nth_iota size_map size_iota divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp _ASIZE_ge0 _ASIZE_max)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(SBArray208_200.is_init_cell_get SBArray208_200.is_init_cell_set BArray200.get_of_list nth_map nth_iota size_map size_iota divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp _ASIZE_ge0 _ASIZE_max).
-wp; ecall (_dump_updstate_proof param_11 b_param_0 param_10 param_9 b_param param_8 param_7).
-wp; while ((valid trace__squeeze_updstate /\ 0 < r8 <= 200 /\ 0 <= at < r8 /\ at <= len /\ 0 <= off /\ off + (len - at) = _len /\ 0 <= _len <= _ASIZE /\ A.is_init b_buf 0 off /\ BArray208.is_init b_st 0 208 /\ BArray200.is_init b_stk 0 200)).
-+ (* loop body *)
-  wp; ecall (_keccakf1600_proof param_6 b_param_1).
-  wp; ecall (_dump_updstate_proof param_5 b_param_3 param_4 param_3 b_param_2 param_2 param_1).
-  auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(SBArray208_200.is_init_cell_get SBArray208_200.is_init_cell_set BArray200.get_of_list nth_map nth_iota size_map size_iota divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp _ASIZE_ge0 _ASIZE_max)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(SBArray208_200.is_init_cell_get SBArray208_200.is_init_cell_set BArray200.get_of_list nth_map nth_iota size_map size_iota divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp _ASIZE_ge0 _ASIZE_max).
-(* before the loop *)
-auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(SBArray208_200.is_init_cell_get SBArray208_200.is_init_cell_set BArray200.get_of_list nth_map nth_iota size_map size_iota divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp _ASIZE_ge0 _ASIZE_max)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(SBArray208_200.is_init_cell_get SBArray208_200.is_init_cell_set BArray200.get_of_list nth_map nth_iota size_map size_iota divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp _ASIZE_ge0 _ASIZE_max).
+  + wp; ecall (_keccakf1600_proof param_8 b_param_1).
+    by auto => /> *;
+       try (split; [smt(_ASIZE_ge0 _ASIZE_max BI208.is_init_set8_in BI208.is_init_set8_out) | move=>
+                        *]);
+       (try split); smt(_ASIZE_ge0 _ASIZE_max BI208.is_init_set8_in BI208.is_init_set8_out).
+  wp; ecall (_keccakf1600_proof param_9 b_param_2).
+  by auto => /> *;
+     try (split; [smt(_ASIZE_ge0 _ASIZE_max BI208.is_init_set8_in BI208.is_init_set8_out) | move=>
+                      *]);
+     (try split); smt(_ASIZE_ge0 _ASIZE_max BI208.is_init_set8_in BI208.is_init_set8_out).
+by auto => /> *;
+   try (split; [smt(_ASIZE_ge0 _ASIZE_max BI208.is_init_set8_in BI208.is_init_set8_out) | move=>
+                    *]);
+   (try split); smt(_ASIZE_ge0 _ASIZE_max BI208.is_init_set8_in BI208.is_init_set8_out).
+qed.
+
+lemma _squeeze_state_proof _st _b_st _r8 _at _buf _b_buf _len :
+  _squeeze_state_spec _st _b_st _r8 _at _buf _b_buf _len.
+proof.
+hint +safety.
+rewrite /_squeeze_state_spec; proc.
+inline M.__KECCAK_F.
+sp 35.
+seq 4 : (valid trace__squeeze_state /\ r8 = _r8 /\ 0 < r8 <= 200 /\ 0 <= at <= r8 /\ at <= len /\
+         0 <= off /\ off + (len - at) = _len /\ 0 <= _len <= _ASIZE /\ A.is_init b_buf 0 off).
++ if.
+  + if.
+    + wp; ecall (_keccakf1600_proof param_0 (BArray200.init_arr (W8.of_int 255))).
+      by auto => /> *; try (split; [smt(_ASIZE_ge0 _ASIZE_max) | move=> *]); (try split);
+         smt(_ASIZE_ge0 _ASIZE_max).
+    wp; ecall (_keccakf1600_proof param_1 (BArray200.init_arr (W8.of_int 255))).
+    by auto => /> *; try (split; [smt(_ASIZE_ge0 _ASIZE_max) | move=> *]); (try split);
+       smt(_ASIZE_ge0 _ASIZE_max).
+  by auto => /> *; (try split); smt(_ASIZE_ge0 _ASIZE_max).
+wp; ecall (_dump_updstate_proof param_13 b_param param_12 param_11
+           (BArray200.init_arr (W8.of_int 255)) param_10 param_9).
+wp; while (valid trace__squeeze_state /\ r8 = _r8 /\ 0 < r8 <= 200 /\ 0 <= at <= r8 /\ at <= len /\
+           0 <= off /\ off + (len - at) = _len /\ 0 <= _len <= _ASIZE /\
+           A.is_init b_buf 0 off).
++ seq 15 : (valid trace__squeeze_state /\ r8 = _r8 /\ 0 < r8 <= 200 /\ at = r8 /\ r8 < len /\
+            0 <= off /\ off + (len - at) = _len /\ 0 <= _len <= _ASIZE /\
+            A.is_init b_buf 0 off).
+  + wp; ecall (_dump_updstate_proof param_6 b_param_0 param_5 param_4
+               (BArray200.init_arr (W8.of_int 255)) param_3 param_2).
+    by auto => /> *; try (split; [smt(_ASIZE_ge0 _ASIZE_max) | move=> *]); (try split);
+       smt(_ASIZE_ge0 _ASIZE_max).
+  if.
+  + wp; ecall (_keccakf1600_proof param_7 (BArray200.init_arr (W8.of_int 255))).
+    by auto => /> *; try (split; [smt(_ASIZE_ge0 _ASIZE_max) | move=> *]); (try split);
+       smt(_ASIZE_ge0 _ASIZE_max).
+  wp; ecall (_keccakf1600_proof param_8 (BArray200.init_arr (W8.of_int 255))).
+  by auto => /> *; try (split; [smt(_ASIZE_ge0 _ASIZE_max) | move=> *]); (try split);
+     smt(_ASIZE_ge0 _ASIZE_max).
+by auto => /> *; try (split; [smt(_ASIZE_ge0 _ASIZE_max) | move=> *]); (try split);
+   smt(_ASIZE_ge0 _ASIZE_max).
 qed.
 
 lemma absorb_updstate_proof _st _b_st _buf _b_buf _len :
-      (absorb_updstate_spec _st _b_st _buf _b_buf _len).
+  absorb_updstate_spec _st _b_st _buf _b_buf _len.
 proof.
+hint +safety.
 rewrite /absorb_updstate_spec; proc.
-wp; ecall (_absorb_updstate_proof param_1 ((BArray208.init_arr (W8.of_int 255))) param_0 b_param param).
-auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp _ASIZE_ge0 _ASIZE_max)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp _ASIZE_ge0 _ASIZE_max).
+wp; ecall (_absorb_updstate_proof param_1 (BArray208.init_arr (W8.of_int 255)) param_0 b_param
+           param).
+by auto => /> *; try (split; [smt(_ASIZE_ge0 _ASIZE_max) | move=> *]); (try split);
+   smt(_ASIZE_ge0 _ASIZE_max).
 qed.
 
 lemma squeeze_updstate_proof _st _b_st _buf _b_buf _len :
-      (squeeze_updstate_spec _st _b_st _buf _b_buf _len).
+  squeeze_updstate_spec _st _b_st _buf _b_buf _len.
 proof.
+hint +safety.
 rewrite /squeeze_updstate_spec; proc.
-wp; ecall (_squeeze_updstate_proof param_1 ((BArray208.init_arr (W8.of_int 255))) param_0 b_param param).
-auto; rewrite /is_init /valid /=; (move=> &hr /> * || move=> &hr /> || move=> /> * || move=> />); rewrite ?List.all_cat /=; try (do 2!(split; try (move=> *; rewrite ?List.all_cat /=))); try done; (try! smt(divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp _ASIZE_ge0 _ASIZE_max)); do ?(split; try (move=> *; rewrite ?List.all_cat /=)); try done; smt(divz_eq modzDr modz_ge0 ltz_pmod W8.to_uint_cmp W64.to_uint_cmp _ASIZE_ge0 _ASIZE_max).
+wp; ecall (_squeeze_updstate_proof param_1 (BArray208.init_arr (W8.of_int 255)) param_0 b_param
+           param).
+by auto => /> *; try (split; [smt(_ASIZE_ge0 _ASIZE_max) | move=> *]); (try split);
+   smt(_ASIZE_ge0 _ASIZE_max).
 qed.
 
 end KeccakUpdstateRefSafety.
