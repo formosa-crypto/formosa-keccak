@@ -17,7 +17,7 @@ require import AllCore List Int IntDiv.
 
 from Jasmin require import JModel_x86 JByte_array.
 
-from CryptoSpecs require import JWordList.
+require import JWordList.
 from CryptoSpecs require import FIPS202_Keccakf1600.
 from CryptoSpecs require import FIPS202_SHA3_Spec Keccakf1600_Spec Keccak1600_Spec.
 
@@ -81,9 +81,8 @@ qed.
 abstract theory BAExtra.
 
 op n : int.
-axiom ge0_n : 0 <= n.
 
-clone import ByteArray as B with op size <- n proof ge0_size by exact ge0_n.
+clone import ByteArray as B with op size <- n.
 
 (* reading a word = the bytes it covers *)
 lemma u64bytes_get64d (a: B.t) o : u64bytes (B.get64d a o) = B.sub a o 8.
@@ -149,12 +148,12 @@ qed.
 
 end BAExtra.
 
-clone BAExtra as BX40  with op n <- 40,  theory B <- BArray40  proof ge0_n by done.
-clone BAExtra as BX200 with op n <- 200, theory B <- BArray200 proof ge0_n by done.
-clone BAExtra as BX208 with op n <- 208, theory B <- BArray208 proof ge0_n by done.
-clone BAExtra as BX224 with op n <- 224, theory B <- BArray224 proof ge0_n by done.
-clone BAExtra as BX800 with op n <- 800, theory B <- BArray800 proof ge0_n by done.
-clone BAExtra as BX808 with op n <- 808, theory B <- BArray808 proof ge0_n by done.
+clone BAExtra as BX40  with op n <- 40,  theory B <- BArray40 .
+clone BAExtra as BX200 with op n <- 200, theory B <- BArray200.
+clone BAExtra as BX208 with op n <- 208, theory B <- BArray208.
+clone BAExtra as BX224 with op n <- 224, theory B <- BArray224.
+clone BAExtra as BX800 with op n <- 800, theory B <- BArray800.
+clone BAExtra as BX808 with op n <- 808, theory B <- BArray808.
 
 
 (* ========================================================================= *)

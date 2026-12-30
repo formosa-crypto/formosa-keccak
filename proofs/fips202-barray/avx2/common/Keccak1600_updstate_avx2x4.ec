@@ -2,7 +2,7 @@
    Keccak1600_updstate_avx2x4.ec:
 
    Correctness of the 4-way AVX2 "updstate" (streaming) Keccak1600 procedures
-   (src/fips202/avx2/keccak1600x4_updstate{,_ASIZE}.jinc).  The 4-way state
+   (src/fips202/avx2/common/keccak1600x4_updstate{,_ASIZE}.jinc).  The 4-way state
    is W64.t Array101.t: words 0..99 hold the packed 4-way Keccak state
    (state4x, read through A101u64toA25u256) and word 100 the status word,
    with the encoding of the single-lane code (common/Keccak1600_updstate.ec).
@@ -33,13 +33,13 @@ require import Keccak1600_barrays.
 from JazzEC require import WArray200.
 from JazzEC require import Array25.
 
-from CryptoSpecs require import JWordList.
+require import JWordList.
 from CryptoSpecs require import FIPS202_Keccakf1600.
 from CryptoSpecs require import FIPS202_SHA3_Spec Keccakf1600_Spec Keccak1600_Spec.
 
-require export Keccak1600_avx2x4 Keccakf1600_avx2x4.
+from Keccak require export Keccak1600_avx2x4 Keccakf1600_avx2x4.
 require import Keccak1600_statebytes Keccak1600_subreadwrite Keccak1600_updstate.
-require import Keccak1600_fixedsizes_avx2x4.
+from Keccak require import Keccak1600_fixedsizes_avx2x4.
 
 import IntOrder.
 
@@ -323,7 +323,7 @@ hoare finish_updstate_avx2x4_spec_h _st:
   : st = _st
   ==> res = finish_updstate_avx2x4_spec _st.
 proof.
-proc; seq 2 : (st = _st /\ trailb = zeroextu64 (ststatus_trailb (ust4x_status _st)) /\ r8 = ststatus_r8 (ust4x_status _st) /\ at = ststatus_at_norm (ust4x_status _st)).
+proc; seq 3 : (st = _st /\ trailb = zeroextu64 (ststatus_trailb (ust4x_status _st)) /\ r8 = ststatus_r8 (ust4x_status _st) /\ at = ststatus_at_norm (ust4x_status _st)).
 + by inline *; auto => />; exact (ststatus_data_avx2x4P (ust4x_status _st)).
 wp; skip => &hr [#] -> -> -> -> /=.
 have S5 : forall x, (x `|>>` 3) `<<` 5 = 32 * (x %/ 8) by move=> x; rewrite /(`|>>`) /(`<<`) /= /#.
@@ -775,7 +775,7 @@ proof. by conseq add_m_updstate_avx2x4_ll (add_m_updstate_avx2x4_h _mem _st _at 
 
 lemma absorb_m_bcast_updstate_avx2x4_ll: islossless M._absorb_m_bcast_updstate_avx2x4.
 proof.
-proc; seq 5: (8 <= r8).
+proc; seq 6: (8 <= r8).
 + by wp; ecall (ststatus_data_avx2x4_bnd_h); auto.
 + by wp; call ststatus_data_avx2x4_bnd_ph; auto.
 + seq 1: true => //.
@@ -795,7 +795,7 @@ hoare absorb_m_bcast_updstate_avx2x4_h _mem _r8 _tb _l0 _l1 _l2 _l3 _buf _len:
                               (_l2 ++ memread _mem _buf _len) (_l3 ++ memread _mem _buf _len) res.
 proof.
 proc => /=; exlim st => _st.
-seq 5 : (Glob.mem = _mem /\ st = _st /\ absorbing_spec4 _r8 _tb _l0 _l1 _l2 _l3 _st /\ 0 <= _len
+seq 6 : (Glob.mem = _mem /\ st = _st /\ absorbing_spec4 _r8 _tb _l0 _l1 _l2 _l3 _st /\ 0 <= _len
          /\ r8 = _r8 /\ buf = _buf
          /\ st4x stk = A101u64toA25u256 _st /\ at = size _l0 %% _r8 /\ len = _len + at).
 + wp; ecall (ststatus_data_avx2x4_h (ust4x_status st)); auto => &hr [#] <- -> -> -> Habs H0 r [-> ->] /=.
@@ -875,7 +875,7 @@ proof. by conseq absorb_m_bcast_updstate_avx2x4_ll (absorb_m_bcast_updstate_avx2
 
 lemma absorb_m_updstate_avx2x4_ll: islossless M._absorb_m_updstate_avx2x4.
 proof.
-proc; seq 5: (8 <= r8).
+proc; seq 6: (8 <= r8).
 + by wp; ecall (ststatus_data_avx2x4_bnd_h); auto.
 + by wp; call ststatus_data_avx2x4_bnd_ph; auto.
 + seq 1: true => //.
@@ -895,7 +895,7 @@ hoare absorb_m_updstate_avx2x4_h _mem _r8 _tb _l0 _l1 _l2 _l3 _buf0 _buf1 _buf2 
                               (_l2 ++ memread _mem _buf2 _len) (_l3 ++ memread _mem _buf3 _len) res.
 proof.
 proc => /=; exlim st => _st.
-seq 5 : (Glob.mem = _mem /\ st = _st /\ absorbing_spec4 _r8 _tb _l0 _l1 _l2 _l3 _st /\ 0 <= _len
+seq 6 : (Glob.mem = _mem /\ st = _st /\ absorbing_spec4 _r8 _tb _l0 _l1 _l2 _l3 _st /\ 0 <= _len
          /\ r8 = _r8 /\ buf0 = _buf0 /\ buf1 = _buf1 /\ buf2 = _buf2 /\ buf3 = _buf3
          /\ st4x stk = A101u64toA25u256 _st /\ at = size _l0 %% _r8 /\ len = _len + at).
 + wp; ecall (ststatus_data_avx2x4_h (ust4x_status st)); auto => &hr [#] <- -> -> -> -> -> -> Habs H0 r [-> ->] /=.
@@ -1144,7 +1144,7 @@ proof. by conseq dump_m_updstate_avx2x4_ll (dump_m_updstate_avx2x4_h _mem _buf0 
 
 lemma squeeze_m_updstate_avx2x4_ll: islossless M._squeeze_m_updstate_avx2x4.
 proof.
-proc; seq 4: (8 <= r8).
+proc; seq 5: (8 <= r8).
 + by wp; ecall (ststatus_data_avx2x4_bnd_h); auto.
 + by wp; call ststatus_data_avx2x4_bnd_ph; auto.
 + seq 2: (8 <= r8) => //.
@@ -1168,7 +1168,7 @@ hoare squeeze_m_updstate_avx2x4_h _mem _r8 _s0 _k _buf0 _buf1 _buf2 _buf3 _len:
    /\ squeezing_spec4 _r8 _s0 (_k + _len) res.
 proof.
 proc => /=; exlim st => _st.
-seq 4 : (Glob.mem = _mem /\ buf0 = _buf0 /\ buf1 = _buf1 /\ buf2 = _buf2 /\ buf3 = _buf3 /\ len = _len
+seq 5 : (Glob.mem = _mem /\ buf0 = _buf0 /\ buf1 = _buf1 /\ buf2 = _buf2 /\ buf3 = _buf3 /\ len = _len
          /\ squeezing_spec4 _r8 _s0 _k _st /\ 0 < _len /\ disj4 _buf0 _buf1 _buf2 _buf3 _len
          /\ st = _st /\ r8 = _r8 /\ at = _k %% _r8 /\ (st4x stk) = iter ((_k - 1) %/ _r8 + 1) keccak_f1600_x4 _s0).
 + wp; ecall (ststatus_data_avx2x4_h (ust4x_status st)); auto => &hr [#] <- -> -> -> -> -> -> Hsq H0 D r [-> ->] /=.
@@ -1319,14 +1319,14 @@ abstract theory KeccakUpdstateAvx2x4.
 op _ASIZE: int.
 
 axiom _ASIZE_ge0: 0 <= _ASIZE.
+hint simplify _ASIZE_ge0.
 axiom _ASIZE_u64: _ASIZE < W64.modulus.
 
 (* The byte-array parameter is named BA (not A): after `import RW.` below,
    `A` resolves to the nested FX.RW.A, which has lost its type `t` through the
    two-level `theory A <- ...` substitution. *)
 clone import ByteArray as BA
- with op size <- _ASIZE
-      proof ge0_size by exact _ASIZE_ge0.
+ with op size <- _ASIZE.
 
 (* the 4-lane array layer of the fixedsizes proofs (and its ReadWriteArray) *)
 clone import KeccakArrayAvx2x4 as FX
@@ -1412,11 +1412,14 @@ module MM = {
     var r8:int;
     var at:int;
     var off:int;
-    var  _0:W64.t;
-    var  _1:int;
+    var  __:W64.t;
+    var  ___0:W64.t;
+    var  ___1:int;
     stk <- witness;
     ststatus <- (BArray808.get64 st (4 * 25));
-    ( _0, r8, at) <@ M._ststatus_data_avx2x4 (ststatus);
+    (* declassify ststatus *)
+     __ <- (SLH64.init_msf);
+    ( ___0, r8, at) <@ M._ststatus_data_avx2x4 (ststatus);
     stk <- (SBArray808_800.get_sub256 st 0);
     off <- 0;
     len <- (len + at);
@@ -1427,7 +1430,7 @@ module MM = {
       at <- 0;
     }
     len <- len;
-    (stk, at,  _1) <@ _add_bcast_updstate_avx2x4 (stk, at, buf, off, len);
+    (stk, at,  ___1) <@ _add_bcast_updstate_avx2x4 (stk, at, buf, off, len);
     st <- (SBArray808_800.set_sub256 st 0 stk);
     st <- (BArray808.set8d st (32 * 25) (truncateu8 (W64.of_int at)));
     return st;
@@ -1444,12 +1447,12 @@ module MM = {
     var len:int;
     var off2:int;
     var newat:int;
-    var  _0:int;
-    var  _1:int;
-    var  _2:int;
-    var  _3:int;
-    var  _4:int;
-    var  _5:int;
+    var  __:int;
+    var  ___0:int;
+    var  ___1:int;
+    var  ___2:int;
+    var  ___3:int;
+    var  ___4:int;
     at8 <- (W64.of_int at);
     at8 <- (at8 `&` (W64.of_int 7));
     if ((at8 <> (W64.of_int 0))) {
@@ -1459,19 +1462,19 @@ module MM = {
       at <- (at `<<` 3);
       shval <- (truncateu8 at8);
       shval <- (shval `<<` (W8.of_int 3));
-      ( _0, t64) <@ RW.MM.__a_rlen_read_upto8 (buf0, off, len);
+      ( __, t64) <@ RW.MM.__a_rlen_read_upto8 (buf0, off, len);
       sh <- shval;
       t64 <- (t64 `<<` (sh `&` (W8.of_int 63)));
       st <-
       (BArray800.set64d st ((4 * at) + 0)
       ((BArray800.get64d st ((4 * at) + 0)) `^` t64));
-      ( _1, t64) <@ RW.MM.__a_rlen_read_upto8 (buf1, off, len);
+      ( ___0, t64) <@ RW.MM.__a_rlen_read_upto8 (buf1, off, len);
       sh <- shval;
       t64 <- (t64 `<<` (sh `&` (W8.of_int 63)));
       st <-
       (BArray800.set64d st ((4 * at) + 8)
       ((BArray800.get64d st ((4 * at) + 8)) `^` t64));
-      ( _2, t64) <@ RW.MM.__a_rlen_read_upto8 (buf2, off, len);
+      ( ___1, t64) <@ RW.MM.__a_rlen_read_upto8 (buf2, off, len);
       sh <- shval;
       t64 <- (t64 `<<` (sh `&` (W8.of_int 63)));
       st <-
@@ -1522,15 +1525,15 @@ module MM = {
     if ((at < upto)) {
       upto8 <- (W64.of_int upto);
       upto8 <- (upto8 `&` (W64.of_int 7));
-      ( _3, t64) <@ RW.MM.__a_rlen_read_upto8 (buf0, off, (W64.to_uint upto8));
+      ( ___2, t64) <@ RW.MM.__a_rlen_read_upto8 (buf0, off, (W64.to_uint upto8));
       st <-
       (BArray800.set64d st ((4 * at) + 0)
       ((BArray800.get64d st ((4 * at) + 0)) `^` t64));
-      ( _4, t64) <@ RW.MM.__a_rlen_read_upto8 (buf1, off, (W64.to_uint upto8));
+      ( ___3, t64) <@ RW.MM.__a_rlen_read_upto8 (buf1, off, (W64.to_uint upto8));
       st <-
       (BArray800.set64d st ((4 * at) + 8)
       ((BArray800.get64d st ((4 * at) + 8)) `^` t64));
-      ( _5, t64) <@ RW.MM.__a_rlen_read_upto8 (buf2, off, (W64.to_uint upto8));
+      ( ___4, t64) <@ RW.MM.__a_rlen_read_upto8 (buf2, off, (W64.to_uint upto8));
       st <-
       (BArray800.set64d st ((4 * at) + 16)
       ((BArray800.get64d st ((4 * at) + 16)) `^` t64));
@@ -1552,11 +1555,14 @@ module MM = {
     var r8:int;
     var at:int;
     var off:int;
-    var  _0:W64.t;
-    var  _1:int;
+    var  __:W64.t;
+    var  ___0:W64.t;
+    var  ___1:int;
     stk <- witness;
     ststatus <- (BArray808.get64 st (4 * 25));
-    ( _0, r8, at) <@ M._ststatus_data_avx2x4 (ststatus);
+    (* declassify ststatus *)
+     __ <- (SLH64.init_msf);
+    ( ___0, r8, at) <@ M._ststatus_data_avx2x4 (ststatus);
     stk <- (SBArray808_800.get_sub256 st 0);
     (* Erased call to spill *)
     off <- 0;
@@ -1571,7 +1577,7 @@ module MM = {
       at <- 0;
     }
     len <- len;
-    (stk, at,  _1) <@ _add_updstate_avx2x4 (stk, at, buf0, buf1, buf2, 
+    (stk, at,  ___1) <@ _add_updstate_avx2x4 (stk, at, buf0, buf1, buf2,
     buf3, off, len);
     (* Erased call to unspill *)
     st <- (SBArray808_800.set_sub256 st 0 stk);
@@ -1592,12 +1598,12 @@ module MM = {
     var len:int;
     var off2:int;
     var newat:int;
-    var  _0:int;
-    var  _1:int;
-    var  _2:int;
-    var  _3:int;
-    var  _4:int;
-    var  _5:int;
+    var  __:int;
+    var  ___0:int;
+    var  ___1:int;
+    var  ___2:int;
+    var  ___3:int;
+    var  ___4:int;
     at8 <- (W64.of_int at);
     at8 <- (at8 `&` (W64.of_int 7));
     if ((at8 <> (W64.of_int 0))) {
@@ -1609,13 +1615,13 @@ module MM = {
       sh <- (sh `<<` (W8.of_int 3));
       t64 <- (BArray800.get64d st ((4 * at) + 0));
       t64 <- (t64 `>>` (sh `&` (W8.of_int 63)));
-      (buf0,  _0) <@ RW.MM.__a_rlen_write_upto8 (buf0, off, t64, len);
+      (buf0,  __) <@ RW.MM.__a_rlen_write_upto8 (buf0, off, t64, len);
       t64 <- (BArray800.get64d st ((4 * at) + 8));
       t64 <- (t64 `>>` (sh `&` (W8.of_int 63)));
-      (buf1,  _1) <@ RW.MM.__a_rlen_write_upto8 (buf1, off, t64, len);
+      (buf1,  ___0) <@ RW.MM.__a_rlen_write_upto8 (buf1, off, t64, len);
       t64 <- (BArray800.get64d st ((4 * at) + 16));
       t64 <- (t64 `>>` (sh `&` (W8.of_int 63)));
-      (buf2,  _2) <@ RW.MM.__a_rlen_write_upto8 (buf2, off, t64, len);
+      (buf2,  ___1) <@ RW.MM.__a_rlen_write_upto8 (buf2, off, t64, len);
       t64 <- (BArray800.get64d st ((4 * at) + 24));
       t64 <- (t64 `>>` (sh `&` (W8.of_int 63)));
       (buf3, off2) <@ RW.MM.__a_rlen_write_upto8 (buf3, off, t64, len);
@@ -1651,13 +1657,13 @@ module MM = {
       upto8 <- (W64.of_int upto);
       upto8 <- (upto8 `&` (W64.of_int 7));
       t64 <- (BArray800.get64d st ((4 * at) + 0));
-      (buf0,  _3) <@ RW.MM.__a_rlen_write_upto8 (buf0, off, t64,
+      (buf0,  ___2) <@ RW.MM.__a_rlen_write_upto8 (buf0, off, t64,
       (W64.to_uint upto8));
       t64 <- (BArray800.get64d st ((4 * at) + 8));
-      (buf1,  _4) <@ RW.MM.__a_rlen_write_upto8 (buf1, off, t64,
+      (buf1,  ___3) <@ RW.MM.__a_rlen_write_upto8 (buf1, off, t64,
       (W64.to_uint upto8));
       t64 <- (BArray800.get64d st ((4 * at) + 16));
-      (buf2,  _5) <@ RW.MM.__a_rlen_write_upto8 (buf2, off, t64,
+      (buf2,  ___4) <@ RW.MM.__a_rlen_write_upto8 (buf2, off, t64,
       (W64.to_uint upto8));
       t64 <- (BArray800.get64d st ((4 * at) + 24));
       (buf3, off) <@ RW.MM.__a_rlen_write_upto8 (buf3, off, t64,
@@ -1680,11 +1686,14 @@ module MM = {
     var r8:int;
     var at:int;
     var off:int;
-    var  _0:W64.t;
-    var  _1:int;
+    var  __:W64.t;
+    var  ___0:W64.t;
+    var  ___1:int;
     stk <- witness;
     ststatus <- (BArray808.get64 st (4 * 25));
-    ( _0, r8, at) <@ M._ststatus_data_avx2x4 (ststatus);
+    (* declassify ststatus *)
+     __ <- (SLH64.init_msf);
+    ( ___0, r8, at) <@ M._ststatus_data_avx2x4 (ststatus);
     stk <- (SBArray808_800.get_sub256 st 0);
     if ((at = 0)) {
       stk <@ M._keccakf1600_avx2x4 (stk);
@@ -1701,7 +1710,7 @@ module MM = {
       at <- 0;
     }
     len <- len;
-    (buf0, buf1, buf2, buf3,  _1, at) <@ _dump_updstate_avx2x4 (buf0, 
+    (buf0, buf1, buf2, buf3,  ___1, at) <@ _dump_updstate_avx2x4 (buf0, 
     buf1, buf2, buf3, off, stk, at, len);
     st <- (SBArray808_800.set_sub256 st 0 stk);
     st <- (BArray808.set8d st (32 * 25) (truncateu8 (W64.of_int at)));
@@ -2054,7 +2063,7 @@ proof. by conseq add_bcast_updstate_avx2x4_ll (add_bcast_updstate_avx2x4_h _st _
 
 lemma absorb_updstate_avx2x4_ll: islossless MM._absorb_updstate_avx2x4.
 proof.
-proc; seq 6: (8 <= r8).
+proc; seq 7: (8 <= r8).
 + by wp; ecall (ststatus_data_avx2x4_bnd_h); auto.
 + by wp; call ststatus_data_avx2x4_bnd_ph; auto.
 + seq 1: true => //.
@@ -2073,7 +2082,7 @@ hoare absorb_updstate_avx2x4_h _r8 _tb _l0 _l1 _l2 _l3 _buf0 _buf1 _buf2 _buf3 _
                              (_l2 ++ sub _buf2 0 _len) (_l3 ++ sub _buf3 0 _len) res.
 proof.
 proc => /=; exlim st => _st.
-seq 6 : (st = _st /\ absorbing_spec4 _r8 _tb _l0 _l1 _l2 _l3 _st /\ 0 <= _len <= _ASIZE
+seq 7 : (st = _st /\ absorbing_spec4 _r8 _tb _l0 _l1 _l2 _l3 _st /\ 0 <= _len <= _ASIZE
          /\ r8 = _r8 /\ buf0 = _buf0 /\ buf1 = _buf1 /\ buf2 = _buf2 /\ buf3 = _buf3
          /\ off = 0 /\ st4x stk = A101u64toA25u256 _st /\ at = size _l0 %% _r8 /\ len = _len + at).
 + wp; ecall (ststatus_data_avx2x4_h (ust4x_status st)); auto => &hr [#] <- -> -> -> -> -> Habs H0 H1 r [-> ->] /=.
@@ -2151,7 +2160,7 @@ proof. by conseq absorb_updstate_avx2x4_ll (absorb_updstate_avx2x4_h _r8 _tb _l0
 
 lemma absorb_bcast_updstate_avx2x4_ll: islossless MM._absorb_bcast_updstate_avx2x4.
 proof.
-proc; seq 6: (8 <= r8).
+proc; seq 7: (8 <= r8).
 + by wp; ecall (ststatus_data_avx2x4_bnd_h); auto.
 + by wp; call ststatus_data_avx2x4_bnd_ph; auto.
 + seq 1: true => //.
@@ -2170,7 +2179,7 @@ hoare absorb_bcast_updstate_avx2x4_h _r8 _tb _l0 _l1 _l2 _l3 _buf _len:
                              (_l2 ++ sub _buf 0 _len) (_l3 ++ sub _buf 0 _len) res.
 proof.
 proc => /=; exlim st => _st.
-seq 6 : (st = _st /\ absorbing_spec4 _r8 _tb _l0 _l1 _l2 _l3 _st /\ 0 <= _len <= _ASIZE
+seq 7 : (st = _st /\ absorbing_spec4 _r8 _tb _l0 _l1 _l2 _l3 _st /\ 0 <= _len <= _ASIZE
          /\ r8 = _r8 /\ buf = _buf
          /\ off = 0 /\ st4x stk = A101u64toA25u256 _st /\ at = size _l0 %% _r8 /\ len = _len + at).
 + wp; ecall (ststatus_data_avx2x4_h (ust4x_status st)); auto => &hr [#] <- -> -> Habs H0 H1 r [-> ->] /=.
@@ -2377,7 +2386,7 @@ proof. by conseq dump_updstate_avx2x4_ll (dump_updstate_avx2x4_h _buf0 _buf1 _bu
 
 lemma squeeze_updstate_avx2x4_ll: islossless MM._squeeze_updstate_avx2x4.
 proof.
-proc; seq 4: (8 <= r8).
+proc; seq 5: (8 <= r8).
 + by wp; ecall (ststatus_data_avx2x4_bnd_h); auto.
 + by wp; call ststatus_data_avx2x4_bnd_ph; auto.
 + seq 3: (8 <= r8) => //.
@@ -2402,7 +2411,7 @@ hoare squeeze_updstate_avx2x4_h _r8 _s0 _k _buf0 _buf1 _buf2 _buf3 _len:
    /\ squeezing_spec4 _r8 _s0 (_k + _len) res.`1.
 proof.
 proc => /=; exlim st => _st.
-seq 4 : (buf0 = _buf0 /\ buf1 = _buf1 /\ buf2 = _buf2 /\ buf3 = _buf3 /\ len = _len
+seq 5 : (buf0 = _buf0 /\ buf1 = _buf1 /\ buf2 = _buf2 /\ buf3 = _buf3 /\ len = _len
          /\ squeezing_spec4 _r8 _s0 _k _st /\ 0 < _len <= _ASIZE
          /\ st = _st /\ r8 = _r8 /\ at = _k %% _r8 /\ (st4x stk) = iter ((_k - 1) %/ _r8 + 1) keccak_f1600_x4 _s0).
 + wp; ecall (ststatus_data_avx2x4_h (ust4x_status st)); auto => &hr [#] <- -> -> -> -> -> Hsq H0 H1 r [-> ->] /=.

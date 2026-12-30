@@ -31,6 +31,9 @@ abstract theory BArrayBS.
 
   axiom gt0_size : 0 < BA.size.
 
+  lemma size_bytes (a : BA.t) : size (BA.to_list a) = BA.size.
+  proof. by rewrite BA.size_to_list; smt(gt0_size). qed.
+
   (* ------------------------------------------------------------------ *)
   op tobits (a : BA.t) : bool list =
     flatten (map W8.w2bits (BA.to_list a)).
@@ -50,8 +53,8 @@ abstract theory BArrayBS.
   lemma size_tobits (a : BA.t) : size (tobits a) = 8 * BA.size.
   proof.
   rewrite /tobits (size_flatten_ctt 8).
-  - by move=> bs /mapP [w] [_ ->]; rewrite W8.size_w2bits.
-  - by rewrite size_map BA.size_to_list.
+  - by move=> bs /mapP [w] [_ ->]; rewrite W8.size_w2bits'.
+  - by rewrite size_map size_bytes.
   qed.
 
   lemma nth_tobits (a : BA.t) (k : int) :
@@ -59,7 +62,7 @@ abstract theory BArrayBS.
   proof.
   move=> hk; rewrite /tobits (nth_flatten false 8).
   - by rewrite allP => bs /mapP [w] [_ ->].
-  rewrite (nth_map W8.zero) 1:BA.size_to_list 1:/#.
+  rewrite (nth_map W8.zero) 1:size_bytes 1:/#.
   by rewrite BA.get_to_list W8.get_w2bits.
   qed.
 
@@ -109,7 +112,7 @@ abstract theory BArrayBS.
   realize tolistP.
   proof.
   move=> a; rewrite /ofbits /tobits flattenK //.
-  - by move=> bs /mapP [w] [_ ->]; rewrite W8.size_w2bits.
+  - by move=> bs /mapP [w] [_ ->]; rewrite W8.size_w2bits'.
   rewrite -map_comp (eq_map _ idfun) => [w|]; 1: by rewrite /(\o) W8.w2bitsK.
   by rewrite map_id BA.to_listK.
   qed.
@@ -139,7 +142,7 @@ abstract theory BArrayBS.
 
   realize bvaextractP.
   proof.
-  move=> a base hb; apply: take_drop_tobits; ~-1:smt(W8.size_w2bits).
+  move=> a base hb; apply: take_drop_tobits; ~-1:smt(W8.size_w2bits').
   by move=> j hj; rewrite W8.get_w2bits (divz_small j 8) 1:/# (modz_small j 8) 1:/#.
   qed.
 
@@ -157,7 +160,7 @@ abstract theory BArrayBS.
   case: (k < base * 8 || base * 8 + 8 <= k) => hc.
   - rewrite (nth_change_dfl false) 1:size_tobits 1:// nth_tobits //.
     by rewrite ifF //; smt().
-  rewrite (nth_change_dfl false) 1:W8.size_w2bits 1:/# W8.get_w2bits.
+  rewrite (nth_change_dfl false) 1:W8.size_w2bits' 1:/# W8.get_w2bits.
   by rewrite ifT 1:/#; congr; smt(divz_eq).
   qed.
 
@@ -175,7 +178,7 @@ abstract theory BArrayBS.
     proof.
     move=> hn; apply (eq_from_nth false).
     - rewrite size_tobits (size_flatten_ctt 16).
-      + by move=> bs /mapP [w] [_ ->]; rewrite W16.size_w2bits.
+      + by move=> bs /mapP [w] [_ ->]; rewrite W16.size_w2bits'.
       by rewrite size_map size_mkseq; smt(gt0_size).
     move=> k; rewrite size_tobits => hk.
     rewrite nth_tobits // (nth_flatten false 16).
@@ -196,7 +199,7 @@ abstract theory BArrayBS.
 
     realize bvuextractP.
     proof.
-    move=> a base h0 h1; apply: take_drop_tobits; ~-1: smt(W16.size_w2bits).
+    move=> a base h0 h1; apply: take_drop_tobits; ~-1: smt(W16.size_w2bits').
     move=> j hj; rewrite W16.get_w2bits W2u8.get_bits8 1:/#.
     by rewrite BA.get16d_byte 1:/#.
     qed.
@@ -213,7 +216,7 @@ abstract theory BArrayBS.
     case: (k < base * 8 || base * 8 + 16 <= k) => hc.
     - rewrite (nth_change_dfl false) 1:size_tobits 1:// nth_tobits //.
       by rewrite ifF //; smt().
-    rewrite (nth_change_dfl false) 1:W16.size_w2bits 1:/# W16.get_w2bits.
+    rewrite (nth_change_dfl false) 1:W16.size_w2bits' 1:/# W16.get_w2bits.
     rewrite ifT 1:/# W2u8.bits8iE 1:/#; congr; smt(divz_eq).
     qed.
 
@@ -227,7 +230,7 @@ abstract theory BArrayBS.
     move=> k hk; have [hq hm] := divmod8 k 2 _ => //.
     have hF : size (flatten (map W16.w2bits l)) = 16 * size l.
     - rewrite (size_flatten_ctt 16) 2:size_map //.
-      by move=> bs /mapP [w] [_ ->]; rewrite W16.size_w2bits.
+      by move=> bs /mapP [w] [_ ->]; rewrite W16.size_w2bits'.
     rewrite nth_take 1,2:/# nth_cat hF BA.get8_of_list16.
     case: (k < 16 * size l) => hkl /=.
     - rewrite ifT; 1: smt(ltz_divLR).
@@ -253,7 +256,7 @@ abstract theory BArrayBS.
     proof.
     move=> hn; apply (eq_from_nth false).
     - rewrite size_tobits (size_flatten_ctt 32).
-      + by move=> bs /mapP [w] [_ ->]; rewrite W32.size_w2bits.
+      + by move=> bs /mapP [w] [_ ->]; rewrite W32.size_w2bits'.
       by rewrite size_map size_mkseq; smt(gt0_size).
     move=> k; rewrite size_tobits => hk.
     rewrite nth_tobits // (nth_flatten false 32).
@@ -274,7 +277,7 @@ abstract theory BArrayBS.
 
     realize bvuextractP.
     proof.
-    move=> a base h0 h1; apply: take_drop_tobits; ~-1: smt(W32.size_w2bits).
+    move=> a base h0 h1; apply: take_drop_tobits; ~-1: smt(W32.size_w2bits').
     move=> j hj; rewrite W32.get_w2bits W4u8.get_bits8 1:/#.
     by rewrite BA.get32d_byte 1:/#.
     qed.
@@ -291,7 +294,7 @@ abstract theory BArrayBS.
     case: (k < base * 8 || base * 8 + 32 <= k) => hc.
     - rewrite (nth_change_dfl false) 1:size_tobits 1:// nth_tobits //.
       by rewrite ifF //; smt().
-    rewrite (nth_change_dfl false) 1:W32.size_w2bits 1:/# W32.get_w2bits.
+    rewrite (nth_change_dfl false) 1:W32.size_w2bits' 1:/# W32.get_w2bits.
     rewrite ifT 1:/# W4u8.bits8iE 1:/#; congr; smt(divz_eq).
     qed.
 
@@ -305,7 +308,7 @@ abstract theory BArrayBS.
     move=> k hk; have [hq hm] := divmod8 k 4 _ => //.
     have hF : size (flatten (map W32.w2bits l)) = 32 * size l.
     - rewrite (size_flatten_ctt 32) 2:size_map //.
-      by move=> bs /mapP [w] [_ ->]; rewrite W32.size_w2bits.
+      by move=> bs /mapP [w] [_ ->]; rewrite W32.size_w2bits'.
     rewrite nth_take 1,2:/# nth_cat hF BA.get8_of_list32.
     case: (k < 32 * size l) => hkl /=.
     - rewrite ifT; 1: smt(ltz_divLR).
@@ -331,7 +334,7 @@ abstract theory BArrayBS.
     proof.
     move=> hn; apply (eq_from_nth false).
     - rewrite size_tobits (size_flatten_ctt 64).
-      + by move=> bs /mapP [w] [_ ->]; rewrite W64.size_w2bits.
+      + by move=> bs /mapP [w] [_ ->]; rewrite W64.size_w2bits'.
       by rewrite size_map size_mkseq; smt(gt0_size).
     move=> k; rewrite size_tobits => hk.
     rewrite nth_tobits // (nth_flatten false 64).
@@ -352,7 +355,7 @@ abstract theory BArrayBS.
 
     realize bvuextractP.
     proof.
-    move=> a base h0 h1; apply: take_drop_tobits; ~-1: smt(W64.size_w2bits).
+    move=> a base h0 h1; apply: take_drop_tobits; ~-1: smt(W64.size_w2bits').
     move=> j hj; rewrite W64.get_w2bits W8u8.get_bits8 1:/#.
     by rewrite BA.get64d_byte 1:/#.
     qed.
@@ -369,7 +372,7 @@ abstract theory BArrayBS.
     case: (k < base * 8 || base * 8 + 64 <= k) => hc.
     - rewrite (nth_change_dfl false) 1:size_tobits 1:// nth_tobits //.
       by rewrite ifF //; smt().
-    rewrite (nth_change_dfl false) 1:W64.size_w2bits 1:/# W64.get_w2bits.
+    rewrite (nth_change_dfl false) 1:W64.size_w2bits' 1:/# W64.get_w2bits.
     rewrite ifT 1:/# W8u8.bits8iE 1:/#; congr; smt(divz_eq).
     qed.
 
@@ -383,7 +386,7 @@ abstract theory BArrayBS.
     move=> k hk; have [hq hm] := divmod8 k 8 _ => //.
     have hF : size (flatten (map W64.w2bits l)) = 64 * size l.
     - rewrite (size_flatten_ctt 64) 2:size_map //.
-      by move=> bs /mapP [w] [_ ->]; rewrite W64.size_w2bits.
+      by move=> bs /mapP [w] [_ ->]; rewrite W64.size_w2bits'.
     rewrite nth_take 1,2:/# nth_cat hF BA.get8_of_list64.
     case: (k < 64 * size l) => hkl /=.
     - rewrite ifT; 1: smt(ltz_divLR).
@@ -409,7 +412,7 @@ abstract theory BArrayBS.
     proof.
     move=> hn; apply (eq_from_nth false).
     - rewrite size_tobits (size_flatten_ctt 128).
-      + by move=> bs /mapP [w] [_ ->]; rewrite W128.size_w2bits.
+      + by move=> bs /mapP [w] [_ ->]; rewrite W128.size_w2bits'.
       by rewrite size_map size_mkseq; smt(gt0_size).
     move=> k; rewrite size_tobits => hk.
     rewrite nth_tobits // (nth_flatten false 128).
@@ -430,7 +433,7 @@ abstract theory BArrayBS.
 
     realize bvuextractP.
     proof.
-    move=> a base h0 h1; apply: take_drop_tobits; ~-1: smt(W128.size_w2bits).
+    move=> a base h0 h1; apply: take_drop_tobits; ~-1: smt(W128.size_w2bits').
     move=> j hj; rewrite W128.get_w2bits W16u8.get_bits8 1:/#.
     by rewrite BA.get128d_byte 1:/#.
     qed.
@@ -447,7 +450,7 @@ abstract theory BArrayBS.
     case: (k < base * 8 || base * 8 + 128 <= k) => hc.
     - rewrite (nth_change_dfl false) 1:size_tobits 1:// nth_tobits //.
       by rewrite ifF //; smt().
-    rewrite (nth_change_dfl false) 1:W128.size_w2bits 1:/# W128.get_w2bits.
+    rewrite (nth_change_dfl false) 1:W128.size_w2bits' 1:/# W128.get_w2bits.
     rewrite ifT 1:/# W16u8.bits8iE 1:/#; congr; smt(divz_eq).
     qed.
 
@@ -461,7 +464,7 @@ abstract theory BArrayBS.
     move=> k hk; have [hq hm] := divmod8 k 16 _ => //.
     have hF : size (flatten (map W128.w2bits l)) = 128 * size l.
     - rewrite (size_flatten_ctt 128) 2:size_map //.
-      by move=> bs /mapP [w] [_ ->]; rewrite W128.size_w2bits.
+      by move=> bs /mapP [w] [_ ->]; rewrite W128.size_w2bits'.
     rewrite nth_take 1,2:/# nth_cat hF BA.get8_of_list128.
     case: (k < 128 * size l) => hkl /=.
     - rewrite ifT; 1: smt(ltz_divLR).
@@ -487,7 +490,7 @@ abstract theory BArrayBS.
     proof.
     move=> hn; apply (eq_from_nth false).
     - rewrite size_tobits (size_flatten_ctt 256).
-      + by move=> bs /mapP [w] [_ ->]; rewrite W256.size_w2bits.
+      + by move=> bs /mapP [w] [_ ->]; rewrite W256.size_w2bits'.
       by rewrite size_map size_mkseq; smt(gt0_size).
     move=> k; rewrite size_tobits => hk.
     rewrite nth_tobits // (nth_flatten false 256).
@@ -508,7 +511,7 @@ abstract theory BArrayBS.
 
     realize bvuextractP.
     proof.
-    move=> a base h0 h1; apply: take_drop_tobits; ~-1: smt(W256.size_w2bits).
+    move=> a base h0 h1; apply: take_drop_tobits; ~-1: smt(W256.size_w2bits').
     move=> j hj; rewrite W256.get_w2bits W32u8.get_bits8 1:/#.
     by rewrite BA.get256d_byte 1:/#.
     qed.
@@ -525,7 +528,7 @@ abstract theory BArrayBS.
     case: (k < base * 8 || base * 8 + 256 <= k) => hc.
     - rewrite (nth_change_dfl false) 1:size_tobits 1:// nth_tobits //.
       by rewrite ifF //; smt().
-    rewrite (nth_change_dfl false) 1:W256.size_w2bits 1:/# W256.get_w2bits.
+    rewrite (nth_change_dfl false) 1:W256.size_w2bits' 1:/# W256.get_w2bits.
     rewrite ifT 1:/# W32u8.bits8iE 1:/#; congr; smt(divz_eq).
     qed.
 
@@ -539,7 +542,7 @@ abstract theory BArrayBS.
     move=> k hk; have [hq hm] := divmod8 k 32 _ => //.
     have hF : size (flatten (map W256.w2bits l)) = 256 * size l.
     - rewrite (size_flatten_ctt 256) 2:size_map //.
-      by move=> bs /mapP [w] [_ ->]; rewrite W256.size_w2bits.
+      by move=> bs /mapP [w] [_ ->]; rewrite W256.size_w2bits'.
     rewrite nth_take 1,2:/# nth_cat hF BA.get8_of_list256.
     case: (k < 256 * size l) => hkl /=.
     - rewrite ifT; 1: smt(ltz_divLR).

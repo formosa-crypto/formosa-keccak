@@ -1,6 +1,6 @@
 require import AllCore IntDiv List.
 
-from Jasmin require import JModel.
+from Jasmin require import JModel_x86.
 
 (** This script performs a sanity check to verify if the modules
  used for correctness proofs are in sync. with the Jasmin source code *)
@@ -8,7 +8,7 @@ from Jasmin require import JModel.
 from JazzEC require import Keccak1600_Jazz_ASIZE.
 from JazzEC require import BArray999.
 
-require import Keccak1600_fixedsizes_ref.
+from Keccak require import Keccak1600_fixedsizes_ref.
 
 clone import KeccakArrayRef as A999ref
  with op _ASIZE <- 999,

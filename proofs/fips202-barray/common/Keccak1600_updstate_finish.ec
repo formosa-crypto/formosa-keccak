@@ -2,8 +2,8 @@
    Keccak1600_updstate_finish.ec:
 
    Contracts of the single-lane `_finish_updstate` and of the status export
-   `ststatus_updstate` (src/fips202/ref/keccak1600_updstate.jinc), used by
-   ref/Keccak1600_updstate_ref.ec.
+   `ststatus_updstate` (src/fips202/ref/common/keccak1600_updstate.jinc), used by
+   ref/common/Keccak1600_updstate_ref.ec.
    (Kept apart from Keccak1600_updstate.ec and from the ref file: the
    low-level finish script is sensitive to the lemmas in scope.)
 ******************************************************************************)
@@ -15,7 +15,7 @@ from JazzEC require import BArray3 BArray32 BArray40 BArray160 BArray192 BArray2
 require import Keccak1600_barrays.
 from JazzEC require import WArray200.
 from JazzEC require import Array25.
-from CryptoSpecs require import JWordList.
+require import JWordList.
 from CryptoSpecs require import FIPS202_Keccakf1600.
 from CryptoSpecs require import FIPS202_SHA3_Spec Keccakf1600_Spec Keccak1600_Spec.
 require import Keccak1600_statebytes Keccak1600_subreadwrite Keccak1600_updstate.
@@ -85,6 +85,28 @@ phoare finish_updstate_ph _r8 _tb _l:
  ==> squeezing_spec _r8 (ABSORB1600 _tb _r8 _l) 0 res
  ] = 1%r.
 proof. by conseq finish_updstate_ll (finish_updstate_h _r8 _tb _l). qed.
+
+lemma finish_state_ll: islossless M._finish_state by islossless.
+
+hoare finish_state_h _r8 _tb _l:
+ M._finish_state
+ : r8 = _r8 /\ at = size _l %% _r8 /\ trailb = _tb /\ pabsorb_spec _r8 _l (st25 st)
+ ==> st25 res = ABSORB1600 _tb _r8 _l.
+proof.
+proc; auto => &hr [#] -> -> -> Hp; have [Hr _] := Hp.
+rewrite -(finish_lanes_absorbing _r8 _tb _l (st25 st{hr}) Hp).
+move=> /=; apply st200_inj; rewrite st25K; apply BArray200.ext_eq => i Hi.
+rewrite xor_byte_at_st25E; first smt(modz_ge0 ltz_pmod).
+rewrite xor_byte_at_st25E 1:/# get8_st200 !stwordsK.
+by rewrite !WArray200.get_set_if !BArray200.get_set_if !stbytes_st25.
+qed.
+
+phoare finish_state_ph _r8 _tb _l:
+ [ M._finish_state
+ : r8 = _r8 /\ at = size _l %% _r8 /\ trailb = _tb /\ pabsorb_spec _r8 _l (st25 st)
+ ==> st25 res = ABSORB1600 _tb _r8 _l
+ ] = 1%r.
+proof. by conseq finish_state_ll (finish_state_h _r8 _tb _l). qed.
 
 (* ------------------------------------------------------------------------- *)
 (* the status export                                                         *)

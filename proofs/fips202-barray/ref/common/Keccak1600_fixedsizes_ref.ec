@@ -9,7 +9,7 @@
 
 require import List Real Distr Int IntDiv CoreMap.
 
-from Jasmin require import JModel.
+from Jasmin require import JModel_x86.
 from Jasmin require import JByte_array.
 
 from CryptoSpecs require export Keccakf1600_Spec.
@@ -21,13 +21,13 @@ require import Keccak1600_barrays.
 from JazzEC require import WArray200.
 from JazzEC require import Array25.
 
-from CryptoSpecs require import JWordList.
+require import JWordList.
 from CryptoSpecs require import FIPS202_Keccakf1600.
 from CryptoSpecs require import FIPS202_SHA3_Spec Keccakf1600_Spec.
 
 
-require import Keccak1600_ref Keccakf1600_ref.
-require import Keccakf1600.
+from Keccak require import Keccak1600_ref Keccakf1600_ref.
+from Keccak require import Keccakf1600.
 require import Keccak1600_statebytes.
 require import Keccak1600_subreadwrite.
 
@@ -51,7 +51,7 @@ swap 1 1.
 seq 1: true => />; 1:auto; 1:islossless; last by hoare; auto.
 seq 1: #pre => //; first inline*; auto.
 if => //.
- seq 3: true => />; 1,4:auto; 2: islossless.
+ seq 2: true => />; 1,4:auto; 2: islossless.
  while true (_LEN %/ 32 - i).
   by move=> z; auto; smt().
  by auto; smt().
@@ -104,10 +104,10 @@ seq 1: (Glob.mem=_mem /\ 0 <= _tb < 256 /\ 0 <= _at <= 200
        /\ 0 <= _len /\ _at + _len <= 200 - b2i (_tb<>0) /\ _buf + _len < W64.modulus
        /\ addstate_spec _st _at (memread _mem _buf _len) _tb (nbase+8*(_LEN%/8)) _buf buf (st25 st) (aT+8*(_LEN%/8)) (_LEN-8*(_LEN%/8)) _TRAILB /\ 0 <= _LEN).
  if => //.
- - seq 3: (Glob.mem=_mem /\ 0 <= _tb < 256 /\ 0 <= _at <= 200
+ - seq 2: (Glob.mem=_mem /\ 0 <= _tb < 256 /\ 0 <= _at <= 200
        /\ 0 <= _len /\ _at + _len <= 200 - b2i (_tb<>0) /\ _buf + _len < W64.modulus
        /\ addstate_spec _st _at (memread _mem _buf _len) _tb (nbase+32*(_LEN%/32)) _buf buf (st25 st) (aT+32*(_LEN%/32)) (_LEN-32*(_LEN%/32)) _TRAILB /\ 0 <= _LEN).
-   while (#[/1:8]pre /\ inc = _LEN%/32 /\
+   while (#[/1:8]pre /\
           0 <= i <= _LEN%/32 /\ 
           addstate_spec _st _at (memread _mem _buf _len) _tb (nbase+32*i) _buf buf (st25 st) (aT+32*i) (_LEN-32*i) _TRAILB).
     auto => |> &m ????????? IH Hb; split; first smt().
@@ -387,8 +387,8 @@ proof.
 proc => /=.
 seq 1: #pre => //; first by inline*; auto.
 if => //.
- seq 3: true => //.
-  wp; while true (inc - j).
+ seq 2: true => //.
+  wp; while true (_LEN %/ 32 - j).
    by move=> z; auto => /#.
   by auto => /#.
  by islossless.
@@ -414,9 +414,9 @@ seq 1: (msubwrite _mem Glob.mem (sub (stbytes _st) 0 (8*(_len%/8))) _buf _len bu
         /\ _LEN = _len /\ (st25 st) = _st /\ 0 <= _len <= 200).
  if => //.
   (* AVX2: 32-byte loop, then 16- and 8-byte tails *)
-  seq 3: (msubwrite _mem Glob.mem (sub (stbytes _st) 0 (32*(_len%/32))) _buf _len buf (_len - 32*(_len%/32))
+  seq 2: (msubwrite _mem Glob.mem (sub (stbytes _st) 0 (32*(_len%/32))) _buf _len buf (_len - 32*(_len%/32))
           /\ _LEN = _len /\ (st25 st) = _st /\ 0 <= _len <= 200).
-   while (0 <= j <= inc /\ inc = _len %/ 32 /\ _LEN = _len /\ (st25 st) = _st /\ 0 <= _len <= 200
+   while (0 <= j <= _len %/ 32 /\ _LEN = _len /\ (st25 st) = _st /\ 0 <= _len <= 200
           /\ msubwrite _mem Glob.mem (sub (stbytes _st) 0 (32*j)) _buf _len buf (_len - 32*j)).
     auto => |> &m Hj0 Hj1 Hl0 Hl1 Hsw Hj.
     split; first smt().
@@ -568,6 +568,7 @@ abstract theory KeccakArrayRef.
 op _ASIZE: int.
 
 axiom _ASIZE_ge0: 0 <= _ASIZE.
+hint simplify _ASIZE_ge0.
 axiom _ASIZE_u64: _ASIZE < W64.modulus.
 
 (*
@@ -579,8 +580,7 @@ module type MParam = {
 *)
 
 clone import ByteArray as A
- with op size <- _ASIZE
-      proof ge0_size by exact _ASIZE_ge0.
+ with op size <- _ASIZE.
 
 clone import ReadWriteArray as RW
  with op _ASIZE <- _ASIZE,
@@ -592,7 +592,6 @@ clone import ReadWriteArray as RW
 module MM = {
   proc __addstate (st:BArray200.t, aT:int, buf:A.t, offset:int,
                    _LEN:int, _TRAILB:int) : BArray200.t * int * int = {
-    var inc:int;
     var hAS_AVX2:bool;
     var dELTA:int;
     var aT8:int;
@@ -612,9 +611,8 @@ module MM = {
       
     }
     if (hAS_AVX2) {
-      inc <- (_LEN %/ 32);
       i <- 0;
-      while ((i < inc)) {
+      while ((i < (_LEN %/ 32))) {
         t256 <- (A.get256d buf (offset + dELTA));
         dELTA <- (dELTA + 32);
         t256 <- (t256 `^` (BArray200.get256d st (aT + (32 * i))));
@@ -668,13 +666,13 @@ module MM = {
     var iTERS:int;
     var offset:int;
     var i:int;
-    var  _0:int;
-    var  _1:int;
-    var  _2:int;
+    var  __:int;
+    var  ___0:int;
+    var  ___1:int;
     offset <- 0;
     _LEN <- _ASIZE;
     if ((_RATE8 <= (aT + _LEN))) {
-      (st,  _0, offset) <@ __addstate (st, aT, buf, offset, (_RATE8 - aT),
+      (st,  __, offset) <@ __addstate (st, aT, buf, offset, (_RATE8 - aT),
       0);
       _LEN <- (_LEN - (_RATE8 - aT));
       aT <- 0;
@@ -684,7 +682,7 @@ module MM = {
       iTERS <- (_LEN %/ _RATE8);
       i <- 0;
       while ((i < iTERS)) {
-        (st,  _1, offset) <@ __addstate (st, 0, buf, offset, _RATE8, 0);
+        (st,  ___0, offset) <@ __addstate (st, 0, buf, offset, _RATE8, 0);
         (* Erased call to spill *)
         st <@ M._keccakf1600 (st);
         (* Erased call to unspill *)
@@ -694,7 +692,7 @@ module MM = {
     } else {
       
     }
-    (st, aT,  _2) <@ __addstate (st, aT, buf, offset, _LEN, _TRAILB);
+    (st, aT,  ___1) <@ __addstate (st, aT, buf, offset, _LEN, _TRAILB);
     if ((_TRAILB <> 0)) {
       st <@ M.__addratebit (st, _RATE8);
     } else {
@@ -704,7 +702,6 @@ module MM = {
   }
   proc __dumpstate (buf:A.t, offset:int, _LEN:int, st:BArray200.t) : 
   A.t * int = {
-    var inc:int;
     var hAS_AVX2:bool;
     var dELTA:int;
     var t:W64.t;
@@ -712,13 +709,12 @@ module MM = {
     var t256:W256.t;
     var t128:W128.t;
     var i:int;
-    var  _0:int;
+    var  __:int;
     hAS_AVX2 <@ M.__HAS_FEATURE (4, ((1 + 2) + 4));
     dELTA <- 0;
     if (hAS_AVX2) {
-      inc <- (_LEN %/ 32);
       j <- 0;
-      while ((j < inc)) {
+      while ((j < (_LEN %/ 32))) {
         t256 <- (BArray200.get256d st (32 * j));
         buf <- (A.set256d buf (offset + dELTA) t256);
         dELTA <- (dELTA + 32);
@@ -749,7 +745,7 @@ module MM = {
     }
     if ((0 < (_LEN %% 8))) {
       t <- (BArray200.get64 st (_LEN %/ 8));
-      (buf, dELTA,  _0) <@ RW.MM.__a_ilen_write_upto8 (buf, offset, dELTA,
+      (buf, dELTA,  __) <@ RW.MM.__a_ilen_write_upto8 (buf, offset, dELTA,
       (_LEN %% 8), t);
     } else {
       
@@ -791,8 +787,8 @@ seq 4: true => //; last by islossless.
 seq 2: true => //; first by inline*; auto.
 seq 1: true => //; first by islossless.
 if => //.
- seq 3: true => //; last by islossless.
- wp; while true (inc - i).
+ seq 2: true => //; last by islossless.
+ wp; while true (_LEN %/ 32 - i).
   by move=> z; auto => /#.
  by auto => /#.
 while true ((aT %/ 8) + (_LEN %/ 8) - at).
@@ -839,10 +835,10 @@ seq 1: (buf = _buf /\ 0 <= _tb < 256 /\ 0 <= _at <= 200
        /\ 0 <= _len /\ _at + _len <= 200 - b2i (_tb<>0) /\ 0 <= _off /\ _off + _len <= _ASIZE
        /\ addstate_spec _st _at (sub _buf _off _len) _tb (nbase+8*(_LEN%/8)) _off (offset + dELTA) (st25 st) (aT+8*(_LEN%/8)) (_LEN-8*(_LEN%/8)) _TRAILB /\ 0 <= _LEN /\ 0 <= offset /\ 0 <= dELTA).
  if => //.
- - seq 3: (buf = _buf /\ 0 <= _tb < 256 /\ 0 <= _at <= 200
+ - seq 2: (buf = _buf /\ 0 <= _tb < 256 /\ 0 <= _at <= 200
        /\ 0 <= _len /\ _at + _len <= 200 - b2i (_tb<>0) /\ 0 <= _off /\ _off + _len <= _ASIZE
        /\ addstate_spec _st _at (sub _buf _off _len) _tb (nbase+32*(_LEN%/32)) _off (offset + dELTA) (st25 st) (aT+32*(_LEN%/32)) (_LEN-32*(_LEN%/32)) _TRAILB /\ 0 <= _LEN /\ 0 <= offset /\ 0 <= dELTA).
-   while (#[/1:9]pre /\ inc = _LEN%/32 /\
+   while (#[/1:9]pre /\
           0 <= i <= _LEN%/32 /\ 0 <= dELTA /\
           addstate_spec _st _at (sub _buf _off _len) _tb (nbase+32*i) _off (offset + dELTA) (st25 st) (aT+32*i) (_LEN-32*i) _TRAILB).
     auto => |> &m Htb0 Htb1 Hat0 Hat1 Hlen Hal Hoff Hosz ?? Hd IH Hb; split; first smt().
@@ -1092,7 +1088,7 @@ phoare absorb_ph _l _buf _tb _r8:
        /\ res.`2 = (size _l + _ASIZE) %% _r8
  ] = 1%r.
 proof.
-by conseq absorb_ll (absorb_h _l _buf _tb _r8); smt(ge0_size).
+by conseq absorb_ll (absorb_h _l _buf _tb _r8); smt(_ASIZE_ge0).
 qed.
 
 (*
@@ -1107,8 +1103,8 @@ proof.
 proc => /=.
 seq 2: true => //; first by inline*; auto.
 if => //.
- seq 3: true => //; last by islossless.
- wp; while true (inc - j).
+ seq 2: true => //; last by islossless.
+ wp; while true (_LEN %/ 32 - j).
   by move=> z; auto => /#.
  by auto => /#.
 seq 2: true => //; last by islossless.
@@ -1133,10 +1129,10 @@ seq 1: (asubwrite _buf buf _off (sub (stbytes _st) 0 (8*(_len%/8))) 0 _len (8*(_
         /\ _LEN = _len /\ (st25 st) = _st /\ 0 <= _len <= 200 /\ _off + _len <= _ASIZE).
  if => //.
   (* AVX2: 32-byte loop, then 16- and 8-byte tails (advance [dELTA]) *)
-  seq 3: (asubwrite _buf buf _off (sub (stbytes _st) 0 (32*(_len%/32))) 0 _len (32*(_len%/32)) (_len - 32*(_len%/32))
+  seq 2: (asubwrite _buf buf _off (sub (stbytes _st) 0 (32*(_len%/32))) 0 _len (32*(_len%/32)) (_len - 32*(_len%/32))
           /\ offset = _off /\ dELTA = 32*(_len%/32)
           /\ _LEN = _len /\ (st25 st) = _st /\ 0 <= _len <= 200 /\ _off + _len <= _ASIZE).
-   while (0 <= j <= inc /\ inc = _len %/ 32 /\ offset = _off /\ dELTA = 32*j
+   while (0 <= j <= _len %/ 32 /\ offset = _off /\ dELTA = 32*j
           /\ _LEN = _len /\ (st25 st) = _st /\ 0 <= _len <= 200 /\ _off + _len <= _ASIZE
           /\ asubwrite _buf buf _off (sub (stbytes _st) 0 (32*j)) 0 _len (32*j) (_len - 32*j)).
     auto => |> &m Hj0 Hj1 Hl0 Hl1 Hoff Hsw Hj.
@@ -1254,7 +1250,7 @@ seq 3: (0 < _r8 <= 200 /\ _RATE8 = _r8 /\ (st25 st) = st_i _st (_ASIZE %/ _r8) /
  auto => |> &hr Hr0 Hr1; split.
   split; first smt(divz_ge0 _ASIZE_ge0).
   split; first by rewrite /st_i iter0.
-  rewrite /squeezeblocks iota0 //= flatten_nil /asubwrite /=; split; last smt().
+  rewrite /squeezeblocks iota0 //= flatten_nil /asubwrite /=.
   by rewrite tP => i Hi; rewrite filliE // /#.
  move=> buf i st0 Hi0 Hi1 Hi2 Hst Hsw.
  by have <-: i = _ASIZE %/ _r8 by smt().

@@ -18,7 +18,7 @@ Contents
 
 ## 1. Context
 
-`jasmin2ec` has three array models. `proof/amd64` is checked against the
+`jasmin2ec` has three array models. `proofs/fips202` is checked against the
 `old` model (polymorphic `ArrayN` of words, with `WArrayN` byte views and
 `init64`/`get256_direct`-style casts in the extracted code). The `barray`
 model, now the default, extracts every array as a monomorphic byte array
@@ -34,13 +34,13 @@ The port happened in two phases:
   parametric `MM` modules, bridge lemmas, and the proofs of every file that
   does not use `circuit` (ref, updstate, avx2 absorb/squeeze, avx2x4
   dispatcher);
-- the permutation proofs (`ref/Keccakf1600_{basic,opt}.ec`,
-  `avx2/Keccakf1600_avx2.ec`, `avx2/Keccakf1600_avx2x4_{ref,nat,alt}.ec`),
+- the permutation proofs (`ref/common/Keccakf1600_{basic,opt}.ec`,
+  `avx2/common/Keccakf1600_avx2.ec`, `avx2/common/Keccakf1600_avx2x4_{ref,nat,alt}.ec`),
   which are `circuit`-based and needed `circuit` to understand BArray terms.
   This is what sections 3–5 are mostly about.
 
-All 28 files of `common/`, `ref/` and `avx2/` check with no admits
-(`config/tests.config`, scenarios `keccak_amd64barray_{common,ref,avx2}`).
+All files check with no admits (`proofs/tests.config`, scenarios
+`fips202-barray` and `fips202-barray-circuit`).
 
 ## 2. Strategy of the port
 
@@ -68,8 +68,8 @@ thin layer of views and bridge lemmas**. Concretely:
 - **Mechanical script edits, catalogued.** The README "Porting recipe" lists
   the recurring edits (`(st25 st)` in `ecall` instantiations, one more `?` or
   a named `&hr` in intro patterns, `? ->` after a call, invariant conjuncts
-  that become hypotheses). The permutation files followed the same recipe; the
-  diff against `proof/amd64` is 14–40 lines per file.
+  that become hypotheses). The permutation files followed the same recipe; each
+  file adds fewer than 90 lines to that of `proofs/fips202`.
 
 - **Abstraction over the buffer size where the old tree had it.** The
   `ASIZE` variants (`extracted/Keccak1600_Jazz_ASIZE.ec`,
@@ -211,11 +211,11 @@ literals. After typing and after `/>`, goals contain `get64d a (8 * i)`,
 - bridge lemmas are stated on the `d` forms (`st25_xor0`, `stavx2_xor256d`,
   `st4x_xor0`);
 - `kECCAK1600_RC_E i : BArray192.get64 kECCAK1600_RC i = rc_spec.[i]`
-  (`ref/Keccakf1600_ref.ec`) does not match once `/>` has normalised the
+  (`ref/common/Keccakf1600_ref.ec`) does not match once `/>` has normalised the
   offset. Either instantiate it *before* simplification
   (`have K0 := kECCAK1600_RC_E 0 _; first done. move: K0 => /= K0.`) or use the
   offset form `kECCAK1600_RC_Ed o : o %% 8 = 0 => get64d kECCAK1600_RC o =
-  rc_spec.[o %/ 8]` (`avx2/Keccakf1600_avx2x4_alt.ec`). Loop invariants
+  rc_spec.[o %/ 8]` (`avx2/common/Keccakf1600_avx2x4_alt.ec`). Loop invariants
   `rC = rc_spec` become `rC = kECCAK1600_RC`.
 
 ### 4.2 Out-of-range reads differ between the models
@@ -236,8 +236,8 @@ With contracts `st25 res = f ...` instead of `res = f ...`, the goal after an
 `ecall` keeps the result as a universally quantified BArray plus an equation;
 the old `-> /=` patterns become `r1 E1 r2 E2` followed by rewriting with the
 bridge lemma and the equations (see the `while` steps of
-`ref/Keccakf1600_basic.ec`, `avx2/Keccakf1600_avx2.ec`,
-`avx2/Keccakf1600_avx2x4_ref.ec`). The final `forall r, st25 r = ... =>`
+`ref/common/Keccakf1600_basic.ec`, `avx2/common/Keccakf1600_avx2.ec`,
+`avx2/common/Keccakf1600_avx2x4_ref.ec`). The final `forall r, st25 r = ... =>`
 after the last call needs `r ->` (or `? ->`). Invariants over the program
 state are written `st4x a = ...`, and `move: (st4x a{hr}) => sa` generalises
 the view before spec-side rewriting.
@@ -262,15 +262,14 @@ could silently pick an abbreviation after an eclib change. A type-directed
 lookup in `bind op` (using `EcEnv.Op.all` and the expected signature, as
 `bind circuit` already does) is the robust fix.
 
-### 4.6 Dead old-model machinery
+### 4.6 Old-model machinery that is not needed
 
-`avx2/Keccakf1600_avx2.ec` proved `stavx2_pack_h`/`stavx2_unpack_h` with five
-`proc change` steps each, rewriting old-model slicing into
-`sliceget25_64_256`/`sliceset25_64_256` (bound as `asliceget`/`asliceset`).
-In the BArray program those accesses are `get256d`/`set256d` and the two
-contracts are now `by proc; circuit`. The `sliceget25_64_256` /
-`sliceset25_64_256` operators, their bindings and the `WArray200` import are
-still in the file but unused and should be deleted.
+In `proofs/fips202`, `avx2/common/Keccakf1600_avx2.ec` proves
+`stavx2_pack_h`/`stavx2_unpack_h` with five `proc change` steps each, which
+rewrite old-model slicing into `sliceget25_64_256`/`sliceset25_64_256` (bound
+as `asliceget`/`asliceset`). In the BArray program those accesses are
+`get256d`/`set256d`: the two contracts are `by proc; circuit`, and the two
+operators and their bindings are not needed.
 
 ### 4.7 Name capture inside the abstract bindings
 
@@ -287,12 +286,12 @@ its own vs. the six old-model files run together):
 
 | file | barray | old |
 |---|---|---|
-| `ref/Keccakf1600_basic.ec` | 25 | 28 |
-| `ref/Keccakf1600_opt.ec` | 486 | 397 |
-| `avx2/Keccakf1600_avx2.ec` | 35 | 38 |
-| `avx2/Keccakf1600_avx2x4_ref.ec` | 72 | 37 |
-| `avx2/Keccakf1600_avx2x4_nat.ec` | 77 | 72 |
-| `avx2/Keccakf1600_avx2x4_alt.ec` | 328 | 162 |
+| `ref/common/Keccakf1600_basic.ec` | 25 | 28 |
+| `ref/common/Keccakf1600_opt.ec` | 486 | 397 |
+| `avx2/common/Keccakf1600_avx2.ec` | 35 | 38 |
+| `avx2/common/Keccakf1600_avx2x4_ref.ec` | 72 | 37 |
+| `avx2/common/Keccakf1600_avx2x4_nat.ec` | 77 | 72 |
+| `avx2/common/Keccakf1600_avx2x4_alt.ec` | 328 | 162 |
 
 The two 4-way files whose state is `BArray800` are about twice as slow. Not
 investigated; the circuits are semantically the same (a flat 6400-bit
@@ -305,9 +304,9 @@ slices each), or a different node ordering sent to the SMT solver.
 
 1. **Unmerged EasyCrypt dependency.** The six permutation files, and
    everything that `require`s `Keccak_barray_bindings`, need an EasyCrypt with
-   the `uextract`/`uinsert`/`oflist` kinds. `shell.nix` follows EasyCrypt
-   `main`, which does not have them, so the nix shell fails on these files
-   until the patch is upstreamed (or `shell.nix` pins a branch).
+   the `uextract`/`uinsert`/`oflist` kinds. The toolchain of `flake.nix`
+   follows EasyCrypt `main`, which does not have them, so these files (the
+   scenario `fips202-barray-circuit`) fail there until the patch is upstreamed.
 
 2. **Per-project boilerplate.** `keccak_barray_bindings.ec` is ~70 clone and
    `bind` lines that merely enumerate the (array size, word size) pairs of this
@@ -347,9 +346,9 @@ slices each), or a different node ordering sent to the SMT solver.
 
 ### 6.1 One proof tree for both array models
 
-Today `proof/amd64` and `proof/amd64-barray` are near-identical copies that
+Today `proofs/fips202` and `proofs/fips202-barray` are near-identical copies that
 diverge only in the representation of arrays, and every fix must be applied
-twice. The two trees already share the specifications (`crypto-specs`) and
+twice. The two trees already share the specifications (`proofs/fips202/spec`) and
 the spec-side lemmas; what differs is the extracted module `M`, the contracts'
 types, and the bridge layer. Options, from least to most invasive:
 
@@ -414,10 +413,10 @@ the one that scales to more array models and more targets.
   the `BV` sub-clones between bindings of the same type, would help every
   project with many sizes.
 
-- **Upstream the patch** (`uextract`, `uinsert`, `oflist`, docs, tests), and
-  then bump `shell.nix`. A possible refinement before upstreaming: a single
-  surface name with an optional unit (`extract` with a unit type) instead of
-  three names, since the internal kind is already unified.
+- **Upstream the patch** (`uextract`, `uinsert`, `oflist`, docs, tests).
+  A possible refinement before that: a single surface name with an optional
+  unit (`extract` with a unit type) instead of three names, since the
+  internal kind is already unified.
 
 - **Investigate the 4-way slowdown** (§4.8); if the `b2a`/`a2b` retag or the
   `painit` views are the cause, caching slices of the same register or

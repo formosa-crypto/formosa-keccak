@@ -1,7 +1,7 @@
 require import AllCore List IntDiv.
 from Jasmin require import JWord JUtils.
 
-require import Kck_bindings.
+require import Keccak_bindings.
 
 (* circuit-friendly state mappings *)
 

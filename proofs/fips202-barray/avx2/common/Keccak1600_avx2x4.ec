@@ -14,14 +14,13 @@ from CryptoSpecs require export FIPS202_SHA3 FIPS202_Keccakf1600.
 from CryptoSpecs require import Keccakf1600_Spec Keccak1600_Spec FIPS202_SHA3_Spec.
 
 require import Keccak_bindings.
-require import Avx2_extra.
+from Keccak require import Avx2_extra.
 
 from JazzEC require import Keccak1600_Jazz.
 from JazzEC require import BArray3 BArray32 BArray40 BArray160 BArray192 BArray200 BArray208 BArray224 BArray800 BArray808 SBArray208_200 SBArray808_800.
 require import Keccak1600_barrays.
 
-
-from JazzEC require import WArray200 WArray800.
+from JazzEC require import WArray800.
 from JazzEC require import Array100 Array25.
 
 import IntOrder.

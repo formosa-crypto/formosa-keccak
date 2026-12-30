@@ -5,21 +5,21 @@ from Jasmin require import JModel_x86.
 from CryptoSpecs require import FIPS202_SHA3 FIPS202_Keccakf1600.
 from CryptoSpecs require import Keccakf1600_Spec.
 
-require import Keccakf1600_ref.
-require import Keccak1600_ref.
-require import Keccak1600_avx2x4.
+from Keccak require import Keccakf1600_ref.
+from Keccak require import Keccak1600_ref.
+from Keccak require import Keccak1600_avx2x4.
 
 require import Keccak_bindings.
 
 from JazzEC require import Keccak1600_Jazz.
 from JazzEC require import BArray3 BArray32 BArray40 BArray160 BArray192 BArray200 BArray208 BArray224 BArray800 BArray808 SBArray208_200 SBArray808_800.
 require import Keccak1600_barrays.
-from JazzEC require import Array100 WArray200 WArray800.
+from JazzEC require import Array100.
 
-require import Avx2_extra.
-require import Keccakf1600_avx2x4_ref.
-require import Keccakf1600_avx2x4_alt.
-require import Keccakf1600_avx2x4_nat.
+from Keccak require import Avx2_extra.
+from Keccak require import Keccakf1600_avx2x4_ref.
+from Keccak require import Keccakf1600_avx2x4_alt.
+from Keccak require import Keccakf1600_avx2x4_nat.
 
 lemma keccakf1600_avx2x4_ll: islossless M._keccakf1600_avx2x4.
 proof.

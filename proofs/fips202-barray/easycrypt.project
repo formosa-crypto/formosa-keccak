@@ -9,11 +9,12 @@ pragmas = -Warn:unused_unfold
 
 spec = common/avx2.spec
 
-idirs = CryptoSpecs:../../submodules/crypto-specs/common
-rdirs = CryptoSpecs:../../submodules/crypto-specs/fips202
-idirs = JazzEC:../../submodules/crypto-specs/arrays
+idirs = JazzEC:../arrays
+rdirs = ../core
+
+rdirs = CryptoSpecs:../fips202/spec
+
 idirs = JazzEC:extracted
-rdirs = Jasmin:../../submodules/jasmin/eclib
 idirs = common
-idirs = ref
-idirs = avx2
+rdirs = Keccak:ref
+rdirs = Keccak:avx2

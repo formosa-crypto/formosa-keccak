@@ -12,9 +12,9 @@ require BitEncoding.
 import BitEncoding.BitChunking.
 
 
-from Jasmin require import JModel.
+from Jasmin require import JModel_x86.
 
-from CryptoSpecs require import JWordList.
+require import JWordList.
 from CryptoSpecs require import Keccakf1600_Spec FIPS202_SHA3_Spec.
 from CryptoSpecs require export Keccak1600_Spec.
 require export Keccak1600_statebytes.
@@ -22,11 +22,10 @@ require export Keccak1600_statebytes.
 from JazzEC require import Keccak1600_Jazz.
 from JazzEC require import BArray3 BArray32 BArray40 BArray160 BArray192 BArray200 BArray208 BArray224 BArray800 BArray808 SBArray208_200 SBArray808_800.
 require import Keccak1600_barrays.
-from JazzEC require import WArray200.
 from JazzEC require import Array25 Array7.
 
 require export Keccak_bindings.
-require import Avx2_extra.
+from Keccak require import Avx2_extra.
 
 op stavx2_from_st25 (st: W64.t Array25.t): W256.t Array7.t =
  Array7.of_list W256.zero

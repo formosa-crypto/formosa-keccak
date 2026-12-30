@@ -1,22 +1,23 @@
-# proof/amd64-barray — functional correctness and safety (`barray` model)
+# proofs/fips202-barray — functional correctness (`barray` model)
 
-This tree proves, for the Keccak implementations in `src/amd64` extracted
-with `jasmin2ec --array-model=barray` (Jasmin's default model: monomorphic
-byte arrays `BArrayN`, sub-arrays through `SBArrayB_S` theories):
+This tree proves functional correctness of the Keccak implementations in
+`src/fips202`, extracted with `jasmin2ec --array-model=barray` (Jasmin's
+default model: monomorphic byte arrays `BArrayN`, sub-arrays through
+`SBArrayB_S` theories), against the FIPS 202 specification of
+`proofs/fips202/spec`. The results are those of `proofs/fips202`, with the
+same file, theory and lemma names.
 
-- **functional correctness** against the FIPS 202 specification of
-  `submodules/crypto-specs/fips202`: the same results as `proof/amd64`, with
-  the same file, theory and lemma names (this tree started as its replica);
-- **safety**, in `safety/` (see `safety/README.md`): every array and memory
-  access in bounds, no read of an uninitialised array cell, no `ui64`
-  overflow, and every `#[safety]` contract of the sources met.
+The safety proofs, in `proofs/safety/fips202`, are on the same array model:
+every array and memory access in bounds, no read of an uninitialised array
+cell, no `ui64` overflow, and every `#[safety]` contract of the sources met.
 
 There are no admits. `Notes.md` records the design of the port and the
 issues met on the way.
 
 ## What is proved
 
-C: functional correctness (this directory). S: safety (`safety/`).
+C: functional correctness (this directory). S: safety
+(`proofs/safety/fips202`, written `safety/` below).
 
 | Implementation | Fixed-size, memory | Fixed-size, array | Streaming, memory | Streaming, array |
 | --- | --- | --- | --- | --- |
@@ -25,27 +26,30 @@ C: functional correctness (this directory). S: safety (`safety/`).
 | `avx2x4` (4-way, `u256[25]` state) | C S ² | C S ² | C S ² | C S ² |
 
 1. The 1-way streaming API has a single implementation,
-   `src/amd64/ref/keccak1600_updstate{,_ASIZE}.jinc`, whose whole-lane loops
+   `src/fips202/ref/common/keccak1600_updstate{,_ASIZE}.jinc`, whose whole-lane loops
    branch on `KECCAK_FEATURES` (AVX2 or scalar). Both branches are proved.
 2. Absorb with four buffers, and with one buffer broadcast to the four lanes
    (`bcast`).
 
 | Cell | Correctness: file (theory) | Safety: file (theory) |
 | --- | --- | --- |
-| ref fixed-size, memory | `ref/Keccak1600_fixedsizes_ref.ec` | `safety/ref/Keccak1600_safety.ec` |
+| ref fixed-size, memory | `ref/common/Keccak1600_fixedsizes_ref.ec` | `safety/ref/Keccak1600_safety.ec` |
 | ref fixed-size, array | same (`KeccakArrayRef`) | same (`KeccakArrayRefSafety`) |
-| ref streaming, memory | `ref/Keccak1600_updstate_ref.ec` | `safety/ref/Keccak1600_safety.ec` |
+| ref streaming, memory | `ref/common/Keccak1600_updstate_ref.ec` | `safety/ref/Keccak1600_safety.ec` |
 | ref streaming, array | same (`KeccakUpdstateRef`) | same (`KeccakUpdstateRefSafety`) |
-| avx2 fixed-size, memory | `avx2/Keccak1600_fixedsizes_avx2.ec` | `safety/avx2/Keccak1600_avx2_safety.ec` |
+| avx2 fixed-size, memory | `avx2/common/Keccak1600_fixedsizes_avx2.ec` | `safety/avx2/Keccak1600_avx2_safety.ec` |
 | avx2 fixed-size, array | same (`KeccakArrayAvx2`) | same (`KeccakArrayAvx2Safety`) |
-| avx2x4 fixed-size, memory | `avx2/Keccak1600_fixedsizes_avx2x4.ec` | `safety/avx2x4/Keccak1600x4_safety.ec` |
+| avx2x4 fixed-size, memory | `avx2/common/Keccak1600_fixedsizes_avx2x4.ec` | `safety/avx2x4/Keccak1600x4_safety.ec` |
 | avx2x4 fixed-size, array | same (`KeccakArrayAvx2x4`) | same (`KeccakArrayAvx2x4Safety`) |
-| avx2x4 streaming, memory | `avx2/Keccak1600_updstate_avx2x4.ec` | `safety/avx2x4/Keccak1600x4_safety.ec` |
+| avx2x4 streaming, memory | `avx2/common/Keccak1600_updstate_avx2x4.ec` | `safety/avx2x4/Keccak1600x4_safety.ec` |
 | avx2x4 streaming, array | same (`KeccakUpdstateAvx2x4`) | same (`KeccakUpdstateAvx2x4Safety`) |
 | sub-reads and sub-writes | `common/Keccak1600_subreadwrite.ec` (`ReadWriteArray`) | `safety/common/Keccak1600_common_safety.ec` (`ReadWriteArraySafety`) |
 
+The C-ABI entry points (`src/fips202/{ref,avx2}/JKCP.jazz`) are proved in
+`ref/JKCP.ec` and `avx2/JKCP_avx2x4.ec`.
+
 The main correctness lemmas of each cell are listed in
-`proof/amd64/README.md`; every procedure behind them has its own contract,
+[`proofs/fips202/README.md`](../fips202/README.md); every procedure behind them has its own contract,
 with a Hoare contract (`_h`), a losslessness lemma (`_ll`) and mostly a
 `phoare` (`_ph`). Here the contracts are stated through views of the byte
 arrays (`st25`, `stavx2`, `st4x`; see *Conventions*). On the safety side,
@@ -56,9 +60,9 @@ the specification `f_spec` that the extraction derives from its contract.
 
 | Permutation | Correctness | Safety |
 | --- | --- | --- |
-| ref, basic, opt, 1-way dispatcher `_keccakf1600` | `ref/Keccakf1600_{ref,basic,opt}.ec`, `ref/Keccakf1600.ec` | `safety/ref/Keccakf1600_safety.ec` |
-| avx2 | `avx2/Keccakf1600_avx2.ec` | `safety/ref/Keccakf1600_safety.ec` |
-| 4-way ref, nat, alt, 4-way dispatcher `_keccakf1600_avx2x4` | `avx2/Keccakf1600_avx2x4_{ref,nat,alt}.ec`, `avx2/Keccakf1600_avx2x4.ec` | `safety/avx2x4/Keccakf1600x4_safety.ec` |
+| ref, basic, opt, 1-way dispatcher `_keccakf1600` | `ref/common/Keccakf1600_{ref,basic,opt}.ec`, `ref/common/Keccakf1600.ec` | `safety/ref/Keccakf1600_safety.ec` |
+| avx2 | `avx2/common/Keccakf1600_avx2.ec` | `safety/ref/Keccakf1600_safety.ec` |
+| 4-way ref, nat, alt, 4-way dispatcher `_keccakf1600_avx2x4` | `avx2/common/Keccakf1600_avx2x4_{ref,nat,alt}.ec`, `avx2/common/Keccakf1600_avx2x4.ec` | `safety/avx2x4/Keccakf1600x4_safety.ec` |
 
 The correctness lemmas state that the procedure computes `keccak_f1600_op`
 (4-way: on each lane) and hold for every choice of `KECCAK_PERMUTATION`.
@@ -72,45 +76,37 @@ byte arrays described in *Circuit bindings*.
 | `extracted/` | The models `Keccak1600_Jazz.ec` (module `M`: memory variants and everything independent of the array size) and `Keccak1600_Jazz_ASIZE.ec` (array variants at the dummy size `_ASIZE = 999`; `toEC_keccak1600_ASIZE.jazz` reuses `toEC_keccak1600.jazz`); the `*_checkXtr.ec` sanity checks. |
 | `common/Keccak1600_barrays.ec` | The views between the byte arrays and the specification states, and the bridge lemmas (see below). |
 | `common/barray_abs_bindings.ec`, `keccak_barray_bindings.ec` | `circuit` bindings of the byte arrays (see below). |
-| `common/Keccak1600_statebytes.ec`, `Keccak1600_subreadwrite.ec`, `Keccak1600_updstate{,_finish}.ec`, `keccak_bindings.ec`, `avx2.spec` | As in `proof/amd64`: state bytes, sub-reads and sub-writes, streaming state, word bindings, AVX2 instruction semantics. |
-| `ref/`, `avx2/` | The same files as in `proof/amd64` (see its README). |
-| `safety/` | The safety proofs: models, generated proof files, generator. |
+| `common/Keccak1600_statebytes.ec`, `Keccak1600_subreadwrite.ec`, `Keccak1600_updstate{,_finish}.ec`, `keccak_bindings.ec`, `avx2.spec` | As in `proofs/fips202`: state bytes, sub-reads and sub-writes, streaming state, word bindings, AVX2 instruction semantics. |
+| `ref/`, `avx2/` | The same files as in `proofs/fips202` (see its README). |
 | `Notes.md` | Design rationale of the port, the EasyCrypt patch, issues, limitations. |
 
 ## Array variants
 
-As in `proof/amd64`, each array layer is an abstract theory parametrised by
+As in `proofs/fips202`, each array layer is an abstract theory parametrised by
 the size, whose module `MM` is the extracted code with `BArray999` replaced
 by the parameter, and whose sanity check in `extracted/` instantiates it at
 999 and proves `M.f ~ MM.f` by `sim`. Here the parameter is a single
 `clone ByteArray as A` (no word view), named `BA` in `KeccakUpdstateAvx2x4`
 (see *Conventions*). The safety theories follow the same pattern, with their
-own sanity checks in `safety/extracted/`.
+own sanity checks in `proofs/safety/fips202/extracted/`.
 
 ## Checking
 
 From the repository root:
 
 ```
-make -C proof/amd64-barray/extracted re_extract      # regenerate the models
-make -C proof/amd64-barray/extracted checkXtr        # the sanity checks
-easycrypt runtest config/tests.config keccak_amd64barray_<x>   # <x>: extracted, common, ref, avx2
+make -C proofs fips202-barray            # the files that check with EasyCrypt's main branch
+make -C proofs fips202-barray-circuit    # the others: they need the patch below
 ```
 
-and, for the safety proofs, the scenarios `keccak_amd64barray_safety_<x>`
-(see `safety/README.md`).
-
-The permutation proofs, and every file that requires
-`common/keccak_barray_bindings.ec` (five of the six sanity checks do,
-through their dependencies), need an EasyCrypt whose `bind op` has the
-operator kinds `uextract`, `uinsert` and `oflist` (see `Notes.md`, §3.3).
-These are not in EasyCrypt's `main` branch yet, which `shell.nix` follows,
-so with the pinned toolchain those files fail to load. CI therefore runs the
-extraction check of the models, the scenario `keccak_amd64barray_extracted`
-(which fails until the EasyCrypt patch is available), and the safety
-scenarios (which do not need it). The safety proofs need no `circuit`.
-The rest of the toolchain is described in the top-level `README.md`
-(*Toolchain*).
+The permutation proofs and every file that requires
+`common/keccak_barray_bindings.ec`, directly or not (among them five of the
+six sanity checks), need an EasyCrypt whose `bind op` has the operator kinds
+`uextract`, `uinsert` and `oflist` (see `Notes.md`, §3.3). EasyCrypt's `main`
+branch does not have them, so with the toolchain of `flake.nix` these files
+fail to load, and CI does not check them. The safety proofs need neither
+these bindings nor `circuit`. The toolchain is described in the top-level
+`README.md` (*Toolchain*).
 
 EasyCrypt loads `require`d files with proof checking off, so a sanity check
 only needs the statements of its dependencies to elaborate.
@@ -185,10 +181,10 @@ corollaries.
   (`move: (stavx2 _st) => S`), and keep the invariant as a goal premise
   (introduce it with `[#]`, not `/>`, which splits it).
 - Round constants: the program reads `BArray192.get64 kECCAK1600_RC i`;
-  `kECCAK1600_RC_E` (in `ref/Keccakf1600_ref.ec`) turns it into `rc_spec.[i]`
+  `kECCAK1600_RC_E` (in `ref/common/Keccakf1600_ref.ec`) turns it into `rc_spec.[i]`
   for `0 <= i < 24`. When `/>` has already normalised the offset (`8*0` to `0`),
   instantiate it first (`have K0 := kECCAK1600_RC_E 0 _`), or use the
-  offset form `kECCAK1600_RC_Ed` (in `avx2/Keccakf1600_avx2x4_alt.ec`).
+  offset form `kECCAK1600_RC_Ed` (in `avx2/common/Keccakf1600_avx2x4_alt.ec`).
   Invariants `rC = rc_spec` become `rC = kECCAK1600_RC`. Unlike `Array24`,
   the out-of-range read is not `witness`, so a contract that may read entry
   24 needs the bound (e.g. `0 <= to_uint c < 23` in `Keccakf1600_opt.ec`).
@@ -211,9 +207,9 @@ corollaries.
 ## Regenerating
 
 ```
-make -C proof/amd64-barray/extracted re_extract
+make -C proofs extract-barray
 python3 scripts/asize_transform.py --theory <preset> [--array-name BA] --mm-only \
-    proof/amd64-barray/extracted/Keccak1600_Jazz_ASIZE.ec -o MM.ec
+    proofs/fips202-barray/extracted/Keccak1600_Jazz_ASIZE.ec -o MM.ec
 ```
 Presets: `subreadwrite fixedsizes_ref updstate_ref fixedsizes_avx2
 fixedsizes_avx2x4 updstate_avx2x4` (the last one with `--array-name BA`).
@@ -240,7 +236,6 @@ The word bitstring bindings come from `common/keccak_bindings.ec`.
 
 ## Open issue
 
-Upstream the EasyCrypt operator kinds `uextract`, `uinsert` and `oflist`
-(or pin a branch that has them in `shell.nix`), so that CI can check the
-permutation proofs and the sanity checks of this tree, and add the scenarios
-`keccak_amd64barray_{common,ref,avx2}` to the workflow.
+Upstream the EasyCrypt operator kinds `uextract`, `uinsert` and `oflist`, so
+that CI can check the permutation proofs and the sanity checks of this tree;
+then merge the scenario `fips202-barray-circuit` into `fips202-barray`.

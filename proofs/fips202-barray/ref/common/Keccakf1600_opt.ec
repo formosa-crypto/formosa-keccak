@@ -5,7 +5,7 @@
 ******************************************************************************)
 require import List Real Int IntDiv CoreMap.
 
-from Jasmin require import JModel.
+from Jasmin require import JModel_x86.
 
 from CryptoSpecs require import FIPS202_Keccakf1600 Keccakf1600_Spec.
 
@@ -13,7 +13,7 @@ from JazzEC require import Keccak1600_Jazz.
 from JazzEC require import BArray3 BArray32 BArray40 BArray160 BArray192 BArray200 BArray208 BArray224 BArray800 BArray808 SBArray208_200 SBArray808_800.
 require import Keccak1600_barrays.
 require import Keccak_barray_bindings.
-require import Keccakf1600_ref.
+from Keccak require import Keccakf1600_ref.
 from JazzEC require import Array5 Array24 Array25.
 
 require import Keccak_bindings.

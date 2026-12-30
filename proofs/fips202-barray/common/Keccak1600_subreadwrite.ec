@@ -13,6 +13,7 @@ require import Keccak1600_barrays.
 
 require import Keccak_bindings.
 require import Keccak1600_statebytes.
+require import JModelExtra.
 
 import SLH64.
 import IntOrder.
@@ -493,7 +494,7 @@ rewrite size_drop 1:/#.
 case: (i = size lw1) => HHH.
  rewrite HHH /=.
  case: (srat (size lw1) cur at (size l) tb = cur + size lw1) => CC; last smt().
- rewrite CC /= ler_maxl 1:/# /=.
+ rewrite CC /=.
  case: (size l = srincr (size lw1) cur at (size l)) => CCC.
   by rewrite CCC /= ifT 1:/#; smt(nth_out nth_cat).
  by rewrite ifF 1:/# nth_drop; smt(nth_cat).
@@ -506,7 +507,7 @@ rewrite ifF.
  rewrite ler_minl 1:/# ifT 1:/# => ?.
  rewrite (ler_maxr _ (size l)); first smt(size_ge0).
  have ->: at + size l = cur + size lw1 - 1 by smt().
- by rewrite /= ler_maxr /#.
+ by rewrite /= /#.
 by rewrite nth_drop 1..2:/# /srfnsh /srincr; smt(nth_out nth_cat).
 qed.
 
@@ -1428,7 +1429,7 @@ lemma srspec_rlen_u8prefAt w (l: W8.t list) len:
  size l = len => srspec (u64bytes w) 0 0 l len 0 => u8prefAt (u64bytes w) 0 l.
 proof.
 move=> Hs H; have [_ /u8prefAbsorbP P] := H _; first by rewrite /srpre; smt(size_ge0).
-move=> i; rewrite P /= (: max 0 0 = 0) 1:// /=.
+move=> i; rewrite P /=.
 case: (i = size l) => C //.
 by rewrite C; smt(nth_out size_ge0).
 qed.
@@ -2061,22 +2062,22 @@ if => //=.
 (* 0 < lEN < 16: an optional low u64, then the rest via __m_ilen_write_upto8 *)
 seq 1: (0 < _len < 16
         /\ ((8 <= _len /\ msubwrite _m Glob.mem (take 8 (u128bytes _w)) _buf _len buf lEN
-             /\ w = VPUNPCKH_2u64 _w _w)
-         \/ (_len < 8 /\ Glob.mem = _m /\ buf = _buf /\ lEN = _len /\ w = _w))).
+             /\ t64 = truncateu64 (VPUNPCKH_2u64 _w _w))
+         \/ (_len < 8 /\ Glob.mem = _m /\ buf = _buf /\ lEN = _len /\ t64 = truncateu64 _w))).
  if => //.
   auto => /> H0 H16 H8; split; first smt().
-  have Hm: msubwrite _m (storeW64 _m _buf (MOVV_64 (truncateu64 _w))) (take 8 (u128bytes _w))
+  have Hm: msubwrite _m (storeW64 _m _buf (VPEXTR_64 _w (W8.of_int 0))) (take 8 (u128bytes _w))
              _buf _len (_buf + 8) (_len - 8).
-   by rewrite take8_u128bytes /MOVV_64; apply msubwrite_storeW64 => /#.
-  by left.
- by auto => /> /#.
+   by rewrite take8_u128bytes VPEXTR_64_0 -truncateu64_bits64; apply msubwrite_storeW64 => /#.
+  by left; rewrite VPEXTR_64_1 trunc_unpckh.
+ by auto => /> *; rewrite VPEXTR_64_0 -truncateu64_bits64 /#.
 ecall (m_ilen_write_upto8_h Glob.mem buf lEN t64).
 auto => |> &m H0 H16 Hc [b2 l2] m2 /= H2.
 case: Hc => [[H8 [H Hw]]|[H8 [Hm [Hb [Hl Hw]]]]].
- move: H2; rewrite Hw /MOVV_64 => H2.
+ move: H2; rewrite Hw => H2.
  have := msubwrite_cat _ _ _ _ _ _ _ _ _ _ _ H H2.
  by rewrite take8_u128bytes -u128bytes_split.
-move: H2; rewrite Hm Hb Hl Hw /MOVV_64 -take8_u128bytes => H2.
+move: H2; rewrite Hm Hb Hl Hw -take8_u128bytes => H2.
 by apply (msubwrite_untake _ _ _ 8 _ _ _ _ _ _ H2) => /#.
 qed.
 
@@ -2190,11 +2191,11 @@ abstract theory ReadWriteArray.
 op _ASIZE: int.
 
 axiom _ASIZE_ge0: 0 <= _ASIZE.
+hint simplify _ASIZE_ge0.
 axiom _ASIZE_u64: _ASIZE < W64.modulus.
 
 clone import ByteArray as A
- with op size <- _ASIZE
-      proof ge0_size by exact _ASIZE_ge0.
+ with op size <- _ASIZE.
 
 (* Some auxiliary lemmata for [sub] *)
 
@@ -2924,7 +2925,7 @@ lemma asubwrite_squeeze_last r8 st a0 a1 d1 l1 p:
 proof.
 move=> Hr C -> H; apply (asubwrite_to_list a0 _ _ (d1 + _ASIZE %% r8) (l1 - _ASIZE %% r8)).
  by rewrite size_SQUEEZE1600 //; exact _ASIZE_ge0.
-rewrite (SQUEEZE1600_split r8 _ASIZE st) // 1:_ASIZE_ge0 C /=.
+rewrite (SQUEEZE1600_split r8 _ASIZE st) // C /=.
 have Hsz: size (squeezeblocks r8 st (_ASIZE %/ r8)) = r8 * (_ASIZE %/ r8).
  by rewrite size_squeezeblocks //; smt(divz_ge0 _ASIZE_ge0).
 apply (asubwrite_app_dump _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ H) => //; last smt().
@@ -2936,7 +2937,7 @@ lemma asubwrite_squeeze_fin r8 st a0 a1 d1 l1:
  asubwrite a0 a1 0 (squeezeblocks r8 st (_ASIZE %/ r8)) 0 _ASIZE d1 l1 =>
  to_list a1 = SQUEEZE1600 r8 _ASIZE st.
 proof.
-move=> Hr C; rewrite (SQUEEZE1600_split r8 _ASIZE st) // 1:_ASIZE_ge0 ifF // cats0.
+move=> Hr C; rewrite (SQUEEZE1600_split r8 _ASIZE st) // ifF // cats0.
 apply asubwrite_to_list.
 by rewrite size_squeezeblocks //; smt(divz_ge0 _ASIZE_ge0).
 qed.
@@ -3212,14 +3213,13 @@ module MM = {
       } else {
         if ((8 <= lEN)) {
           buf <-
-          (A.set64d buf (offset + dELTA) (MOVV_64 (truncateu64 w)));
+          (A.set64d buf (offset + dELTA) (VPEXTR_64 w (W8.of_int 0)));
           dELTA <- (dELTA + 8);
           lEN <- (lEN - 8);
-          w <- (VPUNPCKH_2u64 w w);
+          t64 <- (VPEXTR_64 w (W8.of_int 1));
         } else {
-          
+          t64 <- (VPEXTR_64 w (W8.of_int 0));
         }
-        t64 <- (MOVV_64 (truncateu64 w));
         (buf, dELTA, lEN) <@ __a_ilen_write_upto8 (buf, offset, dELTA, 
         lEN, t64);
       }
@@ -3255,27 +3255,19 @@ module MM = {
     return (buf, dELTA, lEN);
   }
   proc __a_rlen_read_upto8 (a:A.t, off:int, len:int) : int * W64.t = {
+    var oF:bool;
+    var sF:bool;
+    var pF:bool;
+    var cF:bool;
     var w:W64.t;
     var zf:bool;
     var sh:W8.t;
     var x:W64.t;
-    var  _0:bool;
-    var  _1:bool;
-    var  _2:bool;
-    var  _3:bool;
-    var  _4:bool;
-    var  _5:bool;
-    var  _6:bool;
-    var  _7:bool;
-    var  _8:bool;
-    var  _9:bool;
-    var  _10:bool;
-    var  _11:bool;
     if ((8 <= len)) {
       w <- (A.get64d a off);
       off <- (off + 8);
     } else {
-      ( _0,  _1,  _2,  _3, zf) <- (TEST_64 (W64.of_int len) (W64.of_int 4));
+      (oF, cF, sF, pF, zf) <- (TEST_64 (W64.of_int len) (W64.of_int 4));
       if ((! zf)) {
         w <- (zeroextu64 (A.get32d a off));
         off <- (off + 4);
@@ -3284,7 +3276,7 @@ module MM = {
         w <- (W64.of_int 0);
         sh <- (W8.of_int 0);
       }
-      ( _4,  _5,  _6,  _7, zf) <- (TEST_64 (W64.of_int len) (W64.of_int 2));
+      (oF, cF, sF, pF, zf) <- (TEST_64 (W64.of_int len) (W64.of_int 2));
       if ((! zf)) {
         x <- (zeroextu64 (A.get16d a off));
         x <- (x `<<` (sh `&` (W8.of_int 63)));
@@ -3294,8 +3286,7 @@ module MM = {
       } else {
         
       }
-      ( _8,  _9,  _10,  _11, zf) <-
-      (TEST_64 (W64.of_int len) (W64.of_int 1));
+      (oF, cF, sF, pF, zf) <- (TEST_64 (W64.of_int len) (W64.of_int 1));
       if ((! zf)) {
         x <- (zeroextu64 (A.get8d a off));
         x <- (x `<<` (sh `&` (W8.of_int 63)));
@@ -3309,24 +3300,16 @@ module MM = {
   }
   proc __a_rlen_write_upto8 (buf:A.t, off:int, data:W64.t, len:int) : 
   A.t * int = {
+    var oF:bool;
+    var sF:bool;
+    var pF:bool;
+    var cF:bool;
     var zf:bool;
-    var  _0:bool;
-    var  _1:bool;
-    var  _2:bool;
-    var  _3:bool;
-    var  _4:bool;
-    var  _5:bool;
-    var  _6:bool;
-    var  _7:bool;
-    var  _8:bool;
-    var  _9:bool;
-    var  _10:bool;
-    var  _11:bool;
     if ((8 <= len)) {
       buf <- (A.set64d buf off data);
       off <- (off + 8);
     } else {
-      ( _0,  _1,  _2,  _3, zf) <- (TEST_64 (W64.of_int len) (W64.of_int 4));
+      (oF, cF, sF, pF, zf) <- (TEST_64 (W64.of_int len) (W64.of_int 4));
       if ((! zf)) {
         buf <- (A.set32d buf off (truncateu32 data));
         off <- (off + 4);
@@ -3334,7 +3317,7 @@ module MM = {
       } else {
         
       }
-      ( _4,  _5,  _6,  _7, zf) <- (TEST_64 (W64.of_int len) (W64.of_int 2));
+      (oF, cF, sF, pF, zf) <- (TEST_64 (W64.of_int len) (W64.of_int 2));
       if ((! zf)) {
         buf <- (A.set16d buf off (truncateu16 data));
         off <- (off + 2);
@@ -3342,8 +3325,7 @@ module MM = {
       } else {
         
       }
-      ( _8,  _9,  _10,  _11, zf) <-
-      (TEST_64 (W64.of_int len) (W64.of_int 1));
+      (oF, cF, sF, pF, zf) <- (TEST_64 (W64.of_int len) (W64.of_int 1));
       if ((! zf)) {
         buf <- (A.set8d buf off (truncateu8 data));
         off <- (off + 1);
@@ -3669,22 +3651,22 @@ if => //=.
 (* 0 < lEN < 16: an optional low u64, then the rest via __a_ilen_write_upto8 *)
 seq 1: (0 < _len < 16 /\ offset = _off
         /\ ((8 <= _len /\ asubwrite _buf buf _off (take 8 (u128bytes _w)) _dlt _len dELTA lEN
-             /\ w = VPUNPCKH_2u64 _w _w)
-         \/ (_len < 8 /\ buf = _buf /\ dELTA = _dlt /\ lEN = _len /\ w = _w))).
+             /\ t64 = truncateu64 (VPUNPCKH_2u64 _w _w))
+         \/ (_len < 8 /\ buf = _buf /\ dELTA = _dlt /\ lEN = _len /\ t64 = truncateu64 _w))).
  if => //.
   auto => /> H0 H16 H8; split; first smt().
-  have Hm: asubwrite _buf (A.set64d _buf (_off + _dlt) (MOVV_64 (truncateu64 _w)))
+  have Hm: asubwrite _buf (A.set64d _buf (_off + _dlt) (VPEXTR_64 _w (W8.of_int 0)))
              _off (take 8 (u128bytes _w)) _dlt _len (_dlt + 8) (_len - 8).
-   by rewrite take8_u128bytes /MOVV_64; apply asubwrite_set64 => /#.
-  by left.
- by auto => /> /#.
+   by rewrite take8_u128bytes VPEXTR_64_0 -truncateu64_bits64; apply asubwrite_set64 => /#.
+  by left; rewrite VPEXTR_64_1 trunc_unpckh.
+ by auto => /> *; rewrite VPEXTR_64_0 -truncateu64_bits64 /#.
 ecall (a_ilen_write_upto8_h buf offset dELTA lEN t64).
 auto => |> &m H0 H16 Hc [b2 d2 l2] /= H2.
 case: Hc => [[H8 [H Hw]]|[H8 [Hb [Hd [Hl Hw]]]]].
- move: H2; rewrite Hw /MOVV_64 => H2.
+ move: H2; rewrite Hw => H2.
  have := asubwrite_cat _ _ _ _ _ _ _ _ _ _ _ _ H H2.
  by rewrite take8_u128bytes -u128bytes_split.
-move: H2; rewrite Hb Hd Hl Hw /MOVV_64 -take8_u128bytes => H2.
+move: H2; rewrite Hb Hd Hl Hw -take8_u128bytes => H2.
 by apply (asubwrite_untake _ _ _ _ 8 _ _ _ _ _ _ H2) => /#.
 qed.
 

@@ -20,13 +20,13 @@ require import Keccak1600_barrays.
 from JazzEC require import WArray200.
 from JazzEC require import Array25.
 
-from CryptoSpecs require import JWordList.
+require import JWordList.
 from CryptoSpecs require import FIPS202_Keccakf1600 Keccakf1600_Spec.
 from CryptoSpecs require import FIPS202_SHA3_Spec Keccak1600_Spec.
 
 
-require export Keccak1600_avx2x4 Keccakf1600_avx2x4.
-require import Avx2_extra.
+from Keccak require export Keccak1600_avx2x4 Keccakf1600_avx2x4.
+from Keccak require import Avx2_extra.
 require import Keccak1600_subreadwrite.
 require import Keccak1600_statebytes.
 
@@ -1237,11 +1237,11 @@ abstract theory KeccakArrayAvx2x4.
 op _ASIZE: int.
 
 axiom _ASIZE_ge0: 0 <= _ASIZE.
+hint simplify _ASIZE_ge0.
 axiom _ASIZE_u64: _ASIZE < W64.modulus.
 
 clone import ByteArray as A
- with op size <- _ASIZE
-      proof ge0_size by exact _ASIZE_ge0.
+ with op size <- _ASIZE.
 
 clone import ReadWriteArray as RW
  with op _ASIZE <- _ASIZE,
@@ -1511,7 +1511,7 @@ qed.
 lemma asubwrite_squeeze0 r8 (st: state) a:
  asubwrite a a 0 (squeezeblocks r8 st 0) 0 _ASIZE 0 (_ASIZE - 0).
 proof.
-rewrite /squeezeblocks iota0 //= flatten_nil /asubwrite /=; split; last smt(_ASIZE_ge0).
+rewrite /squeezeblocks iota0 //= flatten_nil /asubwrite /=.
 by rewrite tP => i Hi; rewrite filliE // /#.
 qed.
 
@@ -1640,13 +1640,13 @@ module MM = {
     var iTERS:int;
     var offset:int;
     var i:int;
-    var  _0:int;
-    var  _1:int;
-    var  _2:int;
+    var  __:int;
+    var  ___0:int;
+    var  ___1:int;
     offset <- 0;
     _LEN <- _ASIZE;
     if ((_RATE8 <= (aT + _LEN))) {
-      (st,  _0, offset) <@ __addstate_bcast_avx2x4 (st, aT, buf, offset,
+      (st,  __, offset) <@ __addstate_bcast_avx2x4 (st, aT, buf, offset,
       (_RATE8 - aT), 0);
       _LEN <- (_LEN - (_RATE8 - aT));
       aT <- 0;
@@ -1654,7 +1654,7 @@ module MM = {
       iTERS <- (_LEN %/ _RATE8);
       i <- 0;
       while ((i < iTERS)) {
-        (st,  _1, offset) <@ __addstate_bcast_avx2x4 (st, 0, buf, offset,
+        (st,  ___0, offset) <@ __addstate_bcast_avx2x4 (st, 0, buf, offset,
         _RATE8, 0);
         st <@ M._keccakf1600_avx2x4 (st);
         i <- (i + 1);
@@ -1663,8 +1663,8 @@ module MM = {
     } else {
       
     }
-    (st, aT,  _2) <@ __addstate_bcast_avx2x4 (st, aT, buf, offset, _LEN,
-    _TRAILB);
+    (st, aT,  ___1) <@ __addstate_bcast_avx2x4 (st, aT, buf, offset, 
+    _LEN, _TRAILB);
     if ((_TRAILB <> 0)) {
       st <@ M.__addratebit_avx2x4 (st, _RATE8);
     } else {
@@ -1683,46 +1683,46 @@ module MM = {
     var t2:W64.t;
     var t3:W64.t;
     var at:int;
-    var  _0:int;
-    var  _1:int;
-    var  _2:int;
-    var  _3:int;
-    var  _4:int;
-    var  _5:int;
-    var  _6:int;
-    var  _7:int;
-    var  _8:int;
-    var  _9:int;
-    var  _10:int;
-    var  _11:int;
-    var  _12:int;
-    var  _13:int;
-    var  _14:int;
-    var  _15:int;
-    var  _16:int;
-    var  _17:int;
-    var  _18:int;
-    var  _19:int;
-    var  _20:int;
-    var  _21:int;
-    var  _22:int;
-    var  _23:int;
+    var  __:int;
+    var  ___0:int;
+    var  ___1:int;
+    var  ___2:int;
+    var  ___3:int;
+    var  ___4:int;
+    var  ___5:int;
+    var  ___6:int;
+    var  ___7:int;
+    var  ___8:int;
+    var  ___9:int;
+    var  ___10:int;
+    var  ___11:int;
+    var  ___12:int;
+    var  ___13:int;
+    var  ___14:int;
+    var  ___15:int;
+    var  ___16:int;
+    var  ___17:int;
+    var  ___18:int;
+    var  ___19:int;
+    var  ___20:int;
+    var  ___21:int;
+    var  ___22:int;
     dELTA <- 0;
     aT8 <- aT;
     aT <- (8 * (aT %/ 8));
     if (((aT8 %% 8) <> 0)) {
-      ( _0,  _1,  _2,  _3, t0) <@ RW.MM.__a_ilen_read_upto8_at (buf0, offset,
-      dELTA, _LEN, _TRAILB, aT, aT8);
+      ( __,  ___0,  ___1,  ___2, t0) <@ RW.MM.__a_ilen_read_upto8_at (buf0, 
+      offset, dELTA, _LEN, _TRAILB, aT, aT8);
       st <-
       (BArray800.set64 st ((4 * (aT %/ 8)) + 0)
       ((BArray800.get64 st ((4 * (aT %/ 8)) + 0)) `^` t0));
-      ( _4,  _5,  _6,  _7, t1) <@ RW.MM.__a_ilen_read_upto8_at (buf1, offset,
-      dELTA, _LEN, _TRAILB, aT, aT8);
+      ( ___3,  ___4,  ___5,  ___6, t1) <@ RW.MM.__a_ilen_read_upto8_at (buf1,
+      offset, dELTA, _LEN, _TRAILB, aT, aT8);
       st <-
       (BArray800.set64 st ((4 * (aT %/ 8)) + 1)
       ((BArray800.get64 st ((4 * (aT %/ 8)) + 1)) `^` t1));
-      ( _8,  _9,  _10,  _11, t2) <@ RW.MM.__a_ilen_read_upto8_at (buf2, offset,
-      dELTA, _LEN, _TRAILB, aT, aT8);
+      ( ___7,  ___8,  ___9,  ___10, t2) <@ RW.MM.__a_ilen_read_upto8_at (buf2,
+      offset, dELTA, _LEN, _TRAILB, aT, aT8);
       st <-
       (BArray800.set64 st ((4 * (aT %/ 8)) + 2)
       ((BArray800.get64 st ((4 * (aT %/ 8)) + 2)) `^` t2));
@@ -1756,16 +1756,16 @@ module MM = {
     aT <- (aT + (8 * (_LEN %/ 8)));
     _LEN <- (_LEN %% 8);
     if (((0 < _LEN) \/ ((_TRAILB %% 256) <> 0))) {
-      ( _12,  _13,  _14,  _15, t0) <@ RW.MM.__a_ilen_read_upto8_at (buf0, offset,
-      0, _LEN, _TRAILB, aT, aT);
+      ( ___11,  ___12,  ___13,  ___14, t0) <@ RW.MM.__a_ilen_read_upto8_at (
+      buf0, offset, 0, _LEN, _TRAILB, aT, aT);
       st <-
       (BArray800.set64 st (at + 0) ((BArray800.get64 st (at + 0)) `^` t0));
-      ( _16,  _17,  _18,  _19, t1) <@ RW.MM.__a_ilen_read_upto8_at (buf1, offset,
-      0, _LEN, _TRAILB, aT, aT);
+      ( ___15,  ___16,  ___17,  ___18, t1) <@ RW.MM.__a_ilen_read_upto8_at (
+      buf1, offset, 0, _LEN, _TRAILB, aT, aT);
       st <-
       (BArray800.set64 st (at + 1) ((BArray800.get64 st (at + 1)) `^` t1));
-      ( _20,  _21,  _22,  _23, t2) <@ RW.MM.__a_ilen_read_upto8_at (buf2, offset,
-      0, _LEN, _TRAILB, aT, aT);
+      ( ___19,  ___20,  ___21,  ___22, t2) <@ RW.MM.__a_ilen_read_upto8_at (
+      buf2, offset, 0, _LEN, _TRAILB, aT, aT);
       st <-
       (BArray800.set64 st (at + 2) ((BArray800.get64 st (at + 2)) `^` t2));
       (dELTA, _LEN, _TRAILB, aT, t3) <@ RW.MM.__a_ilen_read_upto8_at (buf3, 
@@ -1785,13 +1785,13 @@ module MM = {
     var iTERS:int;
     var offset:int;
     var i:int;
-    var  _0:int;
-    var  _1:int;
-    var  _2:int;
+    var  __:int;
+    var  ___0:int;
+    var  ___1:int;
     offset <- 0;
     _LEN <- _ASIZE;
     if ((_RATE8 <= (aT + _LEN))) {
-      (st,  _0, offset) <@ __addstate_avx2x4 (st, aT, buf0, buf1, buf2, 
+      (st,  __, offset) <@ __addstate_avx2x4 (st, aT, buf0, buf1, buf2, 
       buf3, offset, (_RATE8 - aT), 0);
       _LEN <- (_LEN - (_RATE8 - aT));
       aT <- 0;
@@ -1799,8 +1799,8 @@ module MM = {
       iTERS <- (_LEN %/ _RATE8);
       i <- 0;
       while ((i < iTERS)) {
-        (st,  _1, offset) <@ __addstate_avx2x4 (st, 0, buf0, buf1, buf2,
-        buf3, offset, _RATE8, 0);
+        (st,  ___0, offset) <@ __addstate_avx2x4 (st, 0, buf0, buf1, 
+        buf2, buf3, offset, _RATE8, 0);
         st <@ M._keccakf1600_avx2x4 (st);
         i <- (i + 1);
       }
@@ -1808,7 +1808,7 @@ module MM = {
     } else {
       
     }
-    (st, aT,  _2) <@ __addstate_avx2x4 (st, aT, buf0, buf1, buf2, buf3,
+    (st, aT,  ___1) <@ __addstate_avx2x4 (st, aT, buf0, buf1, buf2, buf3,
     offset, _LEN, _TRAILB);
     if ((_TRAILB <> 0)) {
       st <@ M.__addratebit_avx2x4 (st, _RATE8);
@@ -1832,14 +1832,14 @@ module MM = {
     var t2:W64.t;
     var t3:W64.t;
     var i:int;
-    var  _0:int;
-    var  _1:int;
-    var  _2:int;
-    var  _3:int;
-    var  _4:int;
-    var  _5:int;
-    var  _6:int;
-    var  _7:int;
+    var  __:int;
+    var  ___0:int;
+    var  ___1:int;
+    var  ___2:int;
+    var  ___3:int;
+    var  ___4:int;
+    var  ___5:int;
+    var  ___6:int;
     i <- 0;
     while ((i < (32 * (_LEN %/ 32)))) {
       x0 <- (BArray800.get256d st ((4 * i) + (0 * 32)));
@@ -1868,17 +1868,17 @@ module MM = {
     }
     if ((0 < (_LEN %% 8))) {
       t0 <- (BArray800.get64d st ((4 * i) + (0 * 8)));
-      (buf0,  _0,  _1) <@ RW.MM.__a_ilen_write_upto8 (buf0, offset, 0, (_LEN %% 8),
-      t0);
+      (buf0,  __,  ___0) <@ RW.MM.__a_ilen_write_upto8 (buf0, offset, 0,
+      (_LEN %% 8), t0);
       t1 <- (BArray800.get64d st ((4 * i) + (1 * 8)));
-      (buf1,  _2,  _3) <@ RW.MM.__a_ilen_write_upto8 (buf1, offset, 0, (_LEN %% 8),
-      t1);
+      (buf1,  ___1,  ___2) <@ RW.MM.__a_ilen_write_upto8 (buf1, offset, 0,
+      (_LEN %% 8), t1);
       t2 <- (BArray800.get64d st ((4 * i) + (2 * 8)));
-      (buf2,  _4,  _5) <@ RW.MM.__a_ilen_write_upto8 (buf2, offset, 0, (_LEN %% 8),
-      t2);
+      (buf2,  ___3,  ___4) <@ RW.MM.__a_ilen_write_upto8 (buf2, offset, 0,
+      (_LEN %% 8), t2);
       t3 <- (BArray800.get64d st ((4 * i) + (3 * 8)));
-      (buf3,  _6,  _7) <@ RW.MM.__a_ilen_write_upto8 (buf3, offset, 0, (_LEN %% 8),
-      t3);
+      (buf3,  ___5,  ___6) <@ RW.MM.__a_ilen_write_upto8 (buf3, offset, 0,
+      (_LEN %% 8), t3);
       offset <- (offset + (_LEN %% 8));
     } else {
       
