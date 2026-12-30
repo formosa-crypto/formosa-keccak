@@ -5,50 +5,65 @@ Implementation of Keccak and related functions (SHA3, SHAKE, etc.)
 ## Caution! Work in progres...
 
 
+## Layout
+
+| Path | Content |
+| --- | --- |
+| `src/fips202` | the Jasmin sources for x86-64: single lane (`ref`), AVX2 (`avx2`) and AVX2 4-way (`avx2`), with their C-ABI entry points (`JKCP.jazz`) ¹ |
+| `src/armv7m` | the Jasmin sources for ARMv7-M |
+| `proofs/fips202` | FIPS 202 in EasyCrypt (`spec`), and functional correctness of `src/fips202`, on the models with one array type per element type (`--array-model=old`) ¹ |
+| `proofs/fips202-barray` | functional correctness on the models with byte arrays (`--array-model=barray`) |
+| `proofs/safety/fips202` | safety of `src/fips202` (`-m safety`, byte arrays) ¹ |
+| `proofs/core`, `proofs/arrays` | the EasyCrypt lemmas and array theories that these proofs need ¹ |
+| `test`, `bench` | tests, and benchmarks against [XKCP](https://github.com/XKCP/XKCP) |
+
+¹ From [formosa-libjade](https://github.com/formosa-crypto/formosa-libjade),
+unchanged, at the commit named in `flake.nix`: changes go to formosa-libjade
+first. To move to the current commit of a clone of it:
+
+```
+scripts/sync-libjade.py <clone>
+nix flake lock
+make -C proofs extract
+```
+
+and then check the proofs of `proofs/fips202-barray` again.
+
+
 ## Toolchain
 
-`shell.nix` pins the toolchain, and CI runs everything inside it
-(`nix-shell`):
+`flake.nix` gives the toolchain of that commit of formosa-libjade, in three
+shells (`nix develop --impure .#<shell>`). CI runs everything in them.
 
-| Tool | Version |
+| Shell | Tools |
 | --- | --- |
-| Jasmin: `jasminc`, `jasmin-ct`, `jasmin2ec`, and its EasyCrypt library (eclib) | the `safety-assert2` branch, not a release: commit `c1cae60e` of the `jasmin-compiler` repository (GitLab), generated from `1e7479a2` of `jasmin` (GitHub); both were the branch head on 2026-10-23 |
-| EasyCrypt | `main`, at its head when the shell is built (not pinned) |
-| SMT solvers | Z3 4.13.4, CVC5 1.3.2 (the `easycrypt.project` files ask for `Z3@4.13`, `CVC5@1.3`) |
-| bitwuzla-cxx, for EasyCrypt's `circuit` tactic | 0.9.0 (with 0.8.2 the permutation proofs are over 10× slower) |
-| FIPS 202 specification | submodule `submodules/crypto-specs` |
+| `default`, for the proofs | EasyCrypt, its `main` branch (not pinned, hence `--impure`); Z3 4.13 and CVC5 1.3; the EasyCrypt library of Jasmin (eclib), from Jasmin `main` |
+| `extraction` | `jasmin2ec-main` (Jasmin `main`) for the correctness models, `jasmin2ec-safety` (branch `safety-assert2`) for the safety models |
+| `bench`, for tests, benchmarks and constant time | `jasminc` and `jasmin-ct` 2026.09.0, clang, xsltproc |
 
-What each proof tree needs:
+Part of `proofs/fips202-barray` (scenario `fips202-barray-circuit`) also needs
+a patch of EasyCrypt that is not in its `main` branch: see
+[its README](proofs/fips202-barray/README.md#checking). CI does not check
+these files.
 
-| Tree | `jasmin2ec` | Jasmin eclib | EasyCrypt |
-| --- | --- | --- | --- |
-| `proof/amd64`: correctness, old array model | release 2026.03.1 or the snapshot | the snapshot or 2026.03.1 ¹ | `main` |
-| `proof/amd64-barray`: correctness, `barray` model | release 2026.03.1 or the snapshot | the snapshot or 2026.03.1 ¹ | `main`, plus an unmerged patch for the permutation proofs and five of the sanity checks ² |
-| `proof/amd64-barray/safety`: safety | the snapshot only (`-m safety`) | the snapshot only (`JSafety.ec`) | `main` |
-
-- The committed correctness models were extracted with release 2026.03.1.
-  CI re-extracts them with the snapshot and requires the same files up to
-  whitespace (`git diff -w`).
-- ¹ CI checks the proofs against the snapshot's eclib only. For the
-  correctness proofs the two eclibs differ only in the shift count of
-  `VPSLL`/`VPSRL`/`VPSRA` (the snapshot takes the whole 128-bit count,
-  2026.03.1 its low 64 bits); the rest of the difference is additions for
-  the safety proofs. The files that depend on these shifts
-  (`common/Keccak1600_subreadwrite.ec`, `common/keccak_bindings.ec` and
-  `avx2/kck_bindings.ec`, in both trees) also check against the 2026.03.1
-  eclib (2026-10-23). The full trees have not been run against it.
-- ² The `bind op` kinds `uextract`, `uinsert` and `oflist`; see
-  `proof/amd64-barray/README.md` and `proof/amd64-barray/Notes.md`, §3.3.
-  CI cannot check these files until the patch is in EasyCrypt.
-
-Without nix: install a Jasmin built from the `safety-assert2` branch,
-EasyCrypt and the provers, run `easycrypt why3config`, initialise
-`submodules/crypto-specs`, and point EasyCrypt to that Jasmin's eclib, e.g.
-for an opam switch:
+Without nix: install these versions of the tools, run `easycrypt why3config`,
+and point EasyCrypt to the eclib of Jasmin `main`:
 
 ```
-export EC_RDIRS="Jasmin:$(opam var lib)/easycrypt/jasmin"
+export EC_RDIRS="Jasmin:<jasmin>/eclib"
 ```
 
-`submodules/jasmin`, which the `easycrypt.project` files name, is not the
-pinned Jasmin, and CI does not use it.
+
+## Checking
+
+| Command | Shell | What it checks |
+| --- | --- | --- |
+| `make -C proofs <scenario>` | `default` | the proofs: `core`, `fips202`, `fips202-safety`, `fips202-barray`, `fips202-barray-circuit` (`proofs/tests.config`) |
+| `make extraction` | `extraction` | the committed models are the extraction of `src/fips202` |
+| `make sync LIBJADE=<clone>` | any | the files from formosa-libjade are unchanged |
+| `make ct` | `bench` | constant time, with and without speculation (`jasmin-ct`) |
+| `make test` | `bench` | the tests |
+| `make bench` | `bench` | the benchmarks (needs the submodule `submodules/XKCP`) |
+
+For example `nix develop --impure -c make -C proofs fips202 JOBS=8`. The
+options of the proof runs are described in `proofs/Makefile`.

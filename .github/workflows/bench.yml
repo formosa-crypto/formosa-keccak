@@ -6,26 +6,23 @@ on:
   workflow_dispatch:
 
 env:
-  NIXPKGS_ALLOW_UNFREE: 1
+  NIX_CONFIG: 'experimental-features = nix-command flakes'
+  DEV: nix develop --impure .#bench --command
 
 jobs:
     benchmark:
         name: Benchmarks
         runs-on: ubuntu-latest
-        strategy:
-          fail-fast: false
-        env:
-          JASMINPATH: Keccak=${{github.workspace}}/src/amd64
         steps:
         - uses: actions/checkout@v5
           with:
             submodules: recursive
         - uses: cachix/install-nix-action@v31
+        - uses: nix-community/cache-nix-action@v7.0.2
           with:
-            nix_path: nixpkgs=channel:nixos-unstable
-        - run: nix-shell --arg full false --run "echo Dependencies OK…"
-        - run: nix-shell --arg full false --run "make -C submodules/XKCP/ x86-64/libXKCP.so"
-        - run: nix-shell --arg full false --run "make -C bench run"
+            primary-key: bench-shell-${{ runner.os }}-${{ hashFiles('flake.nix', 'flake.lock') }}
+        - run: $DEV echo "Dependencies OK…"
+        - run: $DEV make bench
         - run: |
             echo "## Benchmark Results" >> $GITHUB_STEP_SUMMARY
             for f in bench/bin/*.out; do
@@ -34,4 +31,4 @@ jobs:
               echo '| Sha3 Cycles | Shake Cyles | Shake4x Cycles|' >> $GITHUB_STEP_SUMMARY
               echo '| ----- | ----- | ----- |' >> $GITHUB_STEP_SUMMARY
               cat "$f" >> $GITHUB_STEP_SUMMARY
-            done  
+            done

@@ -1,4 +1,4 @@
-from Keccak require "avx2/keccak1600_fixedsizes.jinc"
+from Keccak require "avx2/common/keccak1600_fixedsizes.jinc"
 
 param int RATE8 = R168;
 param int TRAIL = SHAKE;
@@ -35,7 +35,7 @@ namespace TEST_AT {
 
   param int _ASIZE = SIZE;
 
-  from Keccak require "avx2/keccak1600_fixedsizes_ASIZE.jinc"
+  from Keccak require "avx2/common/keccak1600_fixedsizes_ASIZE.jinc"
 
     export fn absorb_avx2
     ( reg mut ptr u64[25] state
@@ -68,7 +68,7 @@ namespace TEST_ONESHOT {
 
   param int _ASIZE = BIGSIZE;
 
-  from Keccak require "avx2/keccak1600_fixedsizes_ASIZE.jinc"
+  from Keccak require "avx2/common/keccak1600_fixedsizes_ASIZE.jinc"
 
   export fn absorb_avx2
   ( reg mut ptr u64[25] state

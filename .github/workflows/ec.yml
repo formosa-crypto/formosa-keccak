@@ -6,64 +6,90 @@ on:
   workflow_dispatch:
 
 env:
-  NIXPKGS_ALLOW_UNFREE: 1
-  # GitHub-hosted runners have 4 vCPUs / 16 GB; 8 jobs peaked at 14 GB
-  ECRJOBS: 4
-
+  NIX_CONFIG: 'experimental-features = nix-command flakes'
+  ECDEV: nix develop --impure --command
+  # GitHub-hosted runners have 4 vCPUs / 16 GB. CPUFACTOR: factor on the prover
+  # timeouts of the project files, which are set for a faster machine.
+  JOBS: 2
+  CPUFACTOR: 2
 
 jobs:
+    sync:
+        name: In sync with formosa-libjade
+        runs-on: ubuntu-latest
+        steps:
+        - uses: actions/checkout@v5
+          with:
+            submodules: false
+        - run: git clone --quiet https://github.com/formosa-crypto/formosa-libjade.git "$RUNNER_TEMP/libjade"
+        - run: make sync LIBJADE="$RUNNER_TEMP/libjade"
     test_extraction:
         name: Extract Keccak to EC
         runs-on: ubuntu-latest
-        strategy:
-          fail-fast: false
-          matrix:
-            arch: [ 'amd64' ]
-            # amd64-barray/safety: jasmin2ec -m safety models (memory, and array at the dummy size)
-            tree: [ 'amd64', 'amd64-barray', 'amd64-barray/safety' ]
-            subarch: [ 'mem', 'array' ]
-        env:
-          JASMINPATH: Keccak=${{github.workspace}}/src/${{matrix.arch}}
         steps:
         - uses: actions/checkout@v5
           with:
             submodules: false
         - uses: cachix/install-nix-action@v31
+        - uses: nix-community/cache-nix-action@v7.0.2
           with:
-            nix_path: nixpkgs=channel:nixos-unstable
-        - run: nix-shell --arg full false --run "echo Dependencies OK…"
-        - run: nix-shell --arg full false --run "make -B -C proof/${{matrix.tree}}/extracted re_extract_${{matrix.subarch}}"
-        # The committed model must be what the pinned jasmin2ec extracts.
-        # Whitespace is ignored: the committed files come from jasmin2ec
-        # 2026.03.1 (byte-identical with jasmin-nist's), which spaces
-        # `abbrev` differently from the pinned safety-assert2 snapshot.
-        - run: git diff -w --exit-code -- proof/${{matrix.tree}}/extracted
+            primary-key: extraction-shell-${{ runner.os }}-${{ hashFiles('flake.nix', 'flake.lock') }}
+        # The committed models must be what jasmin2ec extracts.
+        - run: nix develop --impure .#extraction --command make extraction
+    # The toolchain of the proofs, passed to the jobs below as a cache of the
+    # Nix store; its EasyCrypt is the head of the main branch.
+    toolchain:
+        name: Proof toolchain
+        runs-on: ubuntu-latest
+        timeout-minutes: 120
+        outputs:
+          key: ${{ steps.key.outputs.key }}
+        steps:
+        - uses: actions/checkout@v5
+          with:
+            submodules: false
+        - id: key
+          env:
+            GH_TOKEN: ${{ github.token }}
+            FILES: ${{ hashFiles('flake.nix', 'flake.lock') }}
+          run: |
+            rev=$(gh api repos/EasyCrypt/easycrypt/commits/main --jq .sha)
+            echo "key=proofs-shell-$RUNNER_OS-$FILES-$rev" >> "$GITHUB_OUTPUT"
+        # The build of the OCaml packages needs more than the free disk space.
+        - run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+        - uses: cachix/install-nix-action@v31
+        # Saves the closure of the shell only (the profile below is a root).
+        - uses: nix-community/cache-nix-action@v7.0.2
+          with:
+            primary-key: ${{ steps.key.outputs.key }}
+            gc-max-store-size-linux: 0
+        - run: nix develop --impure --profile "$RUNNER_TEMP/proofs-shell" --command true
     test_proofs:
         name: Check Proofs
+        needs: toolchain
         runs-on: ubuntu-latest
+        timeout-minutes: 120
         strategy:
           fail-fast: false
           matrix:
+            # fips202-barray-circuit needs a patch of EasyCrypt that is not in
+            # its main branch (proofs/fips202-barray/README.md).
             scenario:
-            - keccak_amd64_extracted
-            - keccak_amd64barray_extracted
-            - keccak_amd64_common
-            - keccak_amd64_ref
-            - keccak_amd64_avx2
-            - keccak_amd64barray_safety_extracted
-            - keccak_amd64barray_safety_common
-            - keccak_amd64barray_safety_ref
-            - keccak_amd64barray_safety_avx2
-            - keccak_amd64barray_safety_avx2x4
+            - core
+            - fips202
+            - fips202-safety
+            - fips202-barray
         steps:
         - uses: actions/checkout@v5
           with:
             submodules: false
         - uses: cachix/install-nix-action@v31
+        - uses: nix-community/cache-nix-action@v7.0.2
           with:
-            nix_path: nixpkgs=channel:nixos-unstable
-        - run: nix-shell --run "echo Dependencies OK…"
-        - run: nix-shell --run 'easycrypt why3config'
+            primary-key: ${{ needs.toolchain.outputs.key }}
+            fail-on: primary-key.miss
+            save: false
+        - run: $ECDEV easycrypt why3config
         # Toolchain actually in use: EasyCrypt version, load path, provers
-        - run: nix-shell --run 'easycrypt config'
-        - run: nix-shell --run "make CHECKS=${{matrix.scenario}} checkec"
+        - run: $ECDEV easycrypt config
+        - run: $ECDEV make -C proofs ${{ matrix.scenario }} JOBS="$JOBS" CPUFACTOR="$CPUFACTOR"

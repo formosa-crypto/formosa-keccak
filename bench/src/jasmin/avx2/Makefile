@@ -1,6 +1,6 @@
 include ../../../../Makefile.conf
 
-JFLAGS += -nowarning -lea
+JFLAGS += -nowarning
 
 all: jasmin_avx2.a
 

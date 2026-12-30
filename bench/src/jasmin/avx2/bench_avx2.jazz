@@ -1,4 +1,4 @@
-require "../../../../src/amd64/avx2/keccak1600_avx2_test.jazz"
+from Keccak require "avx2/common/keccak1600_avx2_test.jazz"
 
 export fn jasmin_avx2_sha3_256
 ( reg mut ptr u8[32] out

@@ -1,32 +1,53 @@
 # -*- Makefile -*-
+# The checks that CI runs (README.md, Checking), each in the development
+# shell of flake.nix named on its right.
 include Makefile.conf
 
-# --------------------------------------------------------------------
-ECCONF := config/tests.config 
-CHECKS ?= keccak
+# a clone of formosa-libjade that has the commit named in flake.nix
+LIBJADE ?= ../formosa-libjade
 
 # --------------------------------------------------------------------
-.PHONY: default check checkec checkxtr jasmin jasmin-old jasmin-barray jasmin-safety clean_eco
+.PHONY: default proofs extraction sync ct test bench clean
 
-default: check
+default: proofs
 
-check: jasmin checkec
+proofs:                                         # default
+	$(MAKE) -C proofs check
 
-jasmin: jasmin-old jasmin-barray jasmin-safety
+extraction:                                     # extraction
+	$(MAKE) -C proofs check-extraction
 
-jasmin-old:
-	make -C proof/amd64/extracted re_extract
+# src/fips202, proofs/fips202 and proofs/safety are those of formosa-libjade
+sync:                                           # any
+	scripts/sync-libjade.py --check $(LIBJADE)
 
-jasmin-barray:
-	make -C proof/amd64-barray/extracted re_extract
+# --------------------------------------------------------------------
+# Constant time: the C-ABI entry points in both modes of jasmin-ct (--sct:
+# speculative constant time), then every variant of every procedure (the
+# programs that the models are extracted from) without --sct.
+JKCP    := $(wildcard src/fips202/*/JKCP.jazz)
+HARNESS := proofs/fips202/extracted/toEC_keccak1600.jazz proofs/fips202/extracted/toEC_keccak1600_ASIZE.jazz
 
-# safety model (jasmin2ec -m safety): needs the safety-assert2 branch of Jasmin
-jasmin-safety:
-	make -C proof/amd64-barray/safety/extracted re_extract
+ct:                                             # bench
+	@set -e; for f in $(JKCP); do for m in "" --sct; do \
+	  echo "jasmin-ct $$m $$f"; \
+	  $(JASMINCT) $(JCTFLAGS) $$m --doit $(JPATH) $$f; \
+	done; done
+	@set -e; for f in $(HARNESS); do \
+	  echo "jasmin-ct --infer $$f"; \
+	  $(JASMINCT) $(JCTFLAGS) --infer --doit $(JPATH) $$f; \
+	done
 
-checkec:
-	easycrypt runtest $(ECCONF) $(CHECKS)
+test:                                           # bench
+	$(MAKE) -C test/amd64/ref run
+	$(MAKE) -C test/amd64/avx2 run
 
-clean_eco:
-	find proof -name '*.eco' -exec rm '{}' ';'
+bench:                                          # bench
+	$(MAKE) -C submodules/XKCP x86-64/libXKCP.so
+	$(MAKE) -C bench run
 
+# --------------------------------------------------------------------
+clean:
+	$(MAKE) -C proofs clean
+	$(MAKE) -C test/amd64/ref realclean
+	$(MAKE) -C test/amd64/avx2 realclean

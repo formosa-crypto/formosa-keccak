@@ -1,4 +1,4 @@
-require "../../../../src/amd64/ref/keccak1600_ref_test.jazz"
+from Keccak require "ref/common/keccak1600_ref_test.jazz"
 
 export fn jasmin_ref_sha3_256
 (  reg mut ptr u8[32] out
