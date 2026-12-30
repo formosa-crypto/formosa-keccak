@@ -19,7 +19,8 @@ Implementation of Keccak and related functions (SHA3, SHAKE, etc.)
 
 ¹ From [formosa-libjade](https://github.com/formosa-crypto/formosa-libjade),
 unchanged, at the commit named in `flake.nix`: changes go to formosa-libjade
-first. To move to the current commit of a clone of it:
+first. The only exception is the line in `CHANGED` of `scripts/sync-libjade.py`.
+To move to the current commit of a clone of it:
 
 ```
 scripts/sync-libjade.py <clone>
@@ -60,7 +61,7 @@ export EC_RDIRS="Jasmin:<jasmin>/eclib"
 | --- | --- | --- |
 | `make -C proofs <scenario>` | `default` | the proofs: `core`, `fips202`, `fips202-safety`, `fips202-barray`, `fips202-barray-circuit` (`proofs/tests.config`) |
 | `make extraction` | `extraction` | the committed models are the extraction of `src/fips202` |
-| `make sync LIBJADE=<clone>` | any | the files from formosa-libjade are unchanged |
+| `make sync LIBJADE=<clone>` | any | the files from formosa-libjade are unchanged, except the line in `CHANGED` |
 | `make ct` | `bench` | constant time, with and without speculation (`jasmin-ct`) |
 | `make test` | `bench` | the tests |
 | `make bench` | `bench` | the benchmarks (needs the submodule `submodules/XKCP`) |

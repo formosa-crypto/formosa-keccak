@@ -184,7 +184,7 @@ abstract theory BSBW.
   realize bvmulP by exact BW.to_uintM.
 
   bind op BW.t BW.(\udiv) "udiv".
-  realize bvudivP by exact WE.to_uintUD.
+  realize bvudivP by move=> *; exact WE.to_uintUD.
 
   bind op BW.t BW.(\umod) "urem".
   realize bvuremP by exact WE.to_uintUM.

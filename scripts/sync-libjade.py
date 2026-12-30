@@ -4,10 +4,11 @@
   scripts/sync-libjade.py LIBJADE           copy from the HEAD of the clone LIBJADE
   scripts/sync-libjade.py --check LIBJADE   compare with the commit in flake.nix
 
-Verbatim: the directories DIRS.  From proofs/core and proofs/arrays, which
-libjade shares with ML-KEM and ML-DSA: only the theories that the proofs of
-this repository require, directly or not.  Everything else
-(proofs/fips202-barray, tests, benchmarks) is this repository's own.
+Verbatim, but for the lines in CHANGED: the directories DIRS.  From
+proofs/core and proofs/arrays, which libjade shares with ML-KEM and ML-DSA:
+only the theories that the proofs of this repository require, directly or not.
+Everything else (proofs/fips202-barray, tests, benchmarks) is this
+repository's own.
 
 The commit is the one of the flake input `libjade`, which also gives the
 toolchain.  Copying updates it in flake.nix; run `nix flake lock` afterwards.
@@ -20,6 +21,13 @@ import sys
 DIRS = ["src/fips202", "proofs/fips202", "proofs/safety"]
 SHARED = ["proofs/core", "proofs/arrays"]
 OWN = ["proofs/fips202-barray"]
+# path -> (libjade's line, ours)
+CHANGED = {
+    # in EasyCrypt before 33baa91, the axiom bvudivP assumes a nonzero divisor
+    "proofs/core/eclib/CircuitBindings.ec":
+        (b"realize bvudivP by exact WE.to_uintUD.",
+         b"realize bvudivP by move=> *; exact WE.to_uintUD."),
+}
 FLAKE = "flake.nix"
 PIN = re.compile(r"(formosa-crypto/formosa-libjade/)([0-9a-f]{40})")
 
@@ -73,6 +81,10 @@ def expected(libjade, rev, top):
                 todo.append(files[p].decode())
     core = "proofs/core/easycrypt.project"
     files[core] = read(core)
+    for p, (theirs, ours) in CHANGED.items():
+        if files.get(p, b"").count(theirs) != 1:
+            sys.exit(f"{p}: libjade's line has changed, update CHANGED")
+        files[p] = files[p].replace(theirs, ours)
     return files
 
 
