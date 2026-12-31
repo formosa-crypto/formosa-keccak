@@ -37,31 +37,22 @@ jobs:
         # The committed models must be what jasmin2ec extracts.
         - run: nix develop --impure .#extraction --command make extraction
     # The toolchain of the proofs, passed to the jobs below as a cache of the
-    # Nix store; its EasyCrypt is the head of the main branch.
+    # Nix store.
     toolchain:
         name: Proof toolchain
         runs-on: ubuntu-latest
         timeout-minutes: 120
-        outputs:
-          key: ${{ steps.key.outputs.key }}
         steps:
         - uses: actions/checkout@v5
           with:
             submodules: false
-        - id: key
-          env:
-            GH_TOKEN: ${{ github.token }}
-            FILES: ${{ hashFiles('flake.nix', 'flake.lock') }}
-          run: |
-            rev=$(gh api repos/EasyCrypt/easycrypt/commits/main --jq .sha)
-            echo "key=proofs-shell-$RUNNER_OS-$FILES-$rev" >> "$GITHUB_OUTPUT"
         # The build of the OCaml packages needs more than the free disk space.
         - run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
         - uses: cachix/install-nix-action@v31
         # Saves the closure of the shell only (the profile below is a root).
         - uses: nix-community/cache-nix-action@v7.0.2
           with:
-            primary-key: ${{ steps.key.outputs.key }}
+            primary-key: proofs-shell-${{ runner.os }}-${{ hashFiles('flake.nix', 'flake.lock') }}
             gc-max-store-size-linux: 0
         - run: nix develop --impure --profile "$RUNNER_TEMP/proofs-shell" --command true
     test_proofs:
@@ -72,8 +63,6 @@ jobs:
         strategy:
           fail-fast: false
           matrix:
-            # fips202-barray-circuit needs a patch of EasyCrypt that is not in
-            # its main branch (proofs/fips202-barray/README.md).
             scenario:
             - core
             - fips202
@@ -86,7 +75,7 @@ jobs:
         - uses: cachix/install-nix-action@v31
         - uses: nix-community/cache-nix-action@v7.0.2
           with:
-            primary-key: ${{ needs.toolchain.outputs.key }}
+            primary-key: proofs-shell-${{ runner.os }}-${{ hashFiles('flake.nix', 'flake.lock') }}
             fail-on: primary-key.miss
             save: false
         - run: $ECDEV easycrypt why3config

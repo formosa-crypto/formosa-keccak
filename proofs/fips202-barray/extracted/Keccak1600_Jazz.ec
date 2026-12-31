@@ -192,9 +192,9 @@ module M = {
     return c;
   }
   proc __theta_rol_ref (c:BArray40.t) : BArray40.t = {
+    var aux:W64.t;
     var d:BArray40.t;
     var x:int;
-    var aux:W64.t;
     d <- witness;
     x <- 0;
     while ((x < 5)) {
@@ -209,12 +209,12 @@ module M = {
     return d;
   }
   proc __rol_sum_ref (a:BArray200.t, d:BArray40.t, y:int) : BArray40.t = {
+    var aux:W64.t;
     var b:BArray40.t;
     var x:int;
     var x_:int;
     var y_:int;
     var r:int;
-    var aux:W64.t;
     b <- witness;
     x <- 0;
     while ((x < 5)) {
@@ -2720,6 +2720,7 @@ module M = {
   }
   proc __addstate_m (st:BArray200.t, aT:int, buf:int, _LEN:int, _TRAILB:int) : 
   BArray200.t * int * int = {
+    var inc:int;
     var hAS_AVX2:bool;
     var aT8:int;
     var w:W64.t;
@@ -2737,8 +2738,9 @@ module M = {
       
     }
     if (hAS_AVX2) {
+      inc <- (_LEN %/ 32);
       i <- 0;
-      while ((i < (_LEN %/ 32))) {
+      while ((i < inc)) {
         t256 <- (loadW256 Glob.mem buf);
         buf <- (buf + 32);
         t256 <- (t256 `^` (BArray200.get256d st (aT + (32 * i))));
@@ -2818,6 +2820,7 @@ module M = {
     return (st, aT, buf);
   }
   proc __dumpstate_m (buf:int, _LEN:int, st:BArray200.t) : int = {
+    var inc:int;
     var hAS_AVX2:bool;
     var t:W64.t;
     var j:int;
@@ -2827,8 +2830,9 @@ module M = {
     var  __:int;
     hAS_AVX2 <@ __HAS_FEATURE (4, ((1 + 2) + 4));
     if (hAS_AVX2) {
+      inc <- (_LEN %/ 32);
       j <- 0;
-      while ((j < (_LEN %/ 32))) {
+      while ((j < inc)) {
         t256 <- (BArray200.get256d st (32 * j));
         Glob.mem <- (storeW256 Glob.mem buf t256);
         buf <- (buf + 32);
@@ -2935,7 +2939,7 @@ module M = {
     var at:int;
     var  __:W64.t;
     ststatus <- (BArray208.get64 st 25);
-    (* declassify ststatus *)
+    (* Erased call to declassify *)
      __ <- (init_msf);
     (trailb, r8, at) <@ _ststatus_data (ststatus);
     st <- (BArray208.set8d st at ((BArray208.get8d st at) `^` trailb));
@@ -3051,7 +3055,7 @@ module M = {
     kECCAK_F <@ __KECCAK_F ((2 + 512));
     sPILL <- (kECCAK_F <> 3);
     ststatus <- (BArray208.get64 st 25);
-    (* declassify ststatus *)
+    (* Erased call to declassify *)
      __ <- (init_msf);
     ( ___0, r8, at) <@ _ststatus_data (ststatus);
     stk <- (SBArray208_200.get_sub64 st 0);
@@ -3177,7 +3181,7 @@ module M = {
     kECCAK_F <@ __KECCAK_F ((2 + 512));
     sPILL <- (kECCAK_F <> 3);
     ststatus <- (BArray208.get64 st 25);
-    (* declassify ststatus *)
+    (* Erased call to declassify *)
      __ <- (init_msf);
     ( ___0, r8, at) <@ _ststatus_data (ststatus);
     stk <- (SBArray208_200.get_sub64 st 0);
@@ -6463,7 +6467,7 @@ module M = {
     var at:int;
     var  __:W64.t;
     ststatus <- (BArray808.get64 st (4 * 25));
-    (* declassify ststatus *)
+    (* Erased call to declassify *)
      __ <- (init_msf);
     (trailb, r8, at) <@ _ststatus_data_avx2x4 (ststatus);
     t8 <- (truncateu8 (W64.of_int at));
@@ -6564,7 +6568,7 @@ module M = {
     var  ___1:int;
     stk <- witness;
     ststatus <- (BArray808.get64 st (4 * 25));
-    (* declassify ststatus *)
+    (* Erased call to declassify *)
      __ <- (init_msf);
     ( ___0, r8, at) <@ _ststatus_data_avx2x4 (ststatus);
     stk <- (SBArray808_800.get_sub256 st 0);
@@ -6710,7 +6714,7 @@ module M = {
     var  ___4:int;
     stk <- witness;
     ststatus <- (BArray808.get64 st (4 * 25));
-    (* declassify ststatus *)
+    (* Erased call to declassify *)
      __ <- (init_msf);
     ( ___0, r8, at) <@ _ststatus_data_avx2x4 (ststatus);
     stk <- (SBArray808_800.get_sub256 st 0);
@@ -6833,7 +6837,7 @@ module M = {
     var  ___4:int;
     stk <- witness;
     ststatus <- (BArray808.get64 st (4 * 25));
-    (* declassify ststatus *)
+    (* Erased call to declassify *)
      __ <- (init_msf);
     ( ___0, r8, at) <@ _ststatus_data_avx2x4 (ststatus);
     stk <- (SBArray808_800.get_sub256 st 0);
@@ -6866,7 +6870,7 @@ module M = {
     var  ___0:W64.t;
      __ <- (init_msf);
     ststatus <- (BArray808.get64 st (4 * 25));
-    (* declassify ststatus *)
+    (* Erased call to declassify *)
     ( ___0, r8, at) <@ _ststatus_data_avx2x4 (ststatus);
     status <- (BArray3.set8 status 0 (truncateu8 (W64.of_int r8)));
     status <- (BArray3.set8 status 1 (truncateu8 (W64.of_int at)));
@@ -7064,7 +7068,7 @@ module M = {
     if (nonempty) {
       ms <- (update_msf nonempty ms);
       ststatus <- (BArray208.get64 st 25);
-      (* declassify ststatus *)
+      (* Erased call to declassify *)
       ststatus <- (protect_64 ststatus ms);
       ststatus <- (ststatus `>>` (W8.of_int 16));
       trailb <- (truncateu8 ststatus);
@@ -7169,7 +7173,7 @@ module M = {
     if (nonempty) {
       ms <- (update_msf nonempty ms);
       ststatus <- (BArray808.get64 st (4 * 25));
-      (* declassify ststatus *)
+      (* Erased call to declassify *)
       ststatus <- (protect_64 ststatus ms);
       ststatus <- (ststatus `>>` (W8.of_int 16));
       trailb <- (truncateu8 ststatus);

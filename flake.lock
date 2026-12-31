@@ -1,5 +1,22 @@
 {
   "nodes": {
+    "easycrypt": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1798721757,
+        "narHash": "sha256-/CXIJ3SB8NY4MlDNU1olBBdZUCLIcNMDAWmI85VlS5o=",
+        "owner": "EasyCrypt",
+        "repo": "easycrypt",
+        "rev": "2d0a39058ef49a2daec129736d31c6b7cb276484",
+        "type": "github"
+      },
+      "original": {
+        "owner": "EasyCrypt",
+        "repo": "easycrypt",
+        "rev": "2d0a39058ef49a2daec129736d31c6b7cb276484",
+        "type": "github"
+      }
+    },
     "flake-compat": {
       "flake": false,
       "locked": {
@@ -49,6 +66,19 @@
         "repo": "jasmin-compiler",
         "rev": "0d41f6c8eb8eeec01df7a59f89a764c60f1b9cfe",
         "type": "gitlab"
+      }
+    },
+    "jasmin-release": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1797399779,
+        "narHash": "sha256-zcKwIvnxlNnosFHW+cWkpMeyyHVAzvKBL0/O11Rbar8=",
+        "type": "tarball",
+        "url": "https://github.com/jasmin-lang/jasmin/releases/download/v2026.09.1/jasmin-compiler-v2026.09.1.tar.bz2"
+      },
+      "original": {
+        "type": "tarball",
+        "url": "https://github.com/jasmin-lang/jasmin/releases/download/v2026.09.1/jasmin-compiler-v2026.09.1.tar.bz2"
       }
     },
     "jasmin-safety": {
@@ -280,6 +310,8 @@
     },
     "root": {
       "inputs": {
+        "easycrypt": "easycrypt",
+        "jasmin-release": "jasmin-release",
         "libjade": "libjade"
       }
     },

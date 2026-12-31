@@ -39,8 +39,8 @@ The port happened in two phases:
   which are `circuit`-based and needed `circuit` to understand BArray terms.
   This is what sections 3–5 are mostly about.
 
-All files check with no admits (`proofs/tests.config`, scenarios
-`fips202-barray` and `fips202-barray-circuit`).
+All files check with no admits (`proofs/tests.config`, scenario
+`fips202-barray`).
 
 ## 2. Strategy of the port
 
@@ -304,9 +304,8 @@ slices each), or a different node ordering sent to the SMT solver.
 
 1. **Unmerged EasyCrypt dependency.** The six permutation files, and
    everything that `require`s `Keccak_barray_bindings`, need an EasyCrypt with
-   the `uextract`/`uinsert`/`oflist` kinds. The toolchain of `flake.nix`
-   follows EasyCrypt `main`, which does not have them, so these files (the
-   scenario `fips202-barray-circuit`) fail there until the patch is upstreamed.
+   the `uextract`/`uinsert`/`oflist` kinds. `flake.nix` pins one, but
+   EasyCrypt's `main` does not have them until the patch is upstreamed.
 
 2. **Per-project boilerplate.** `keccak_barray_bindings.ec` is ~70 clone and
    `bind` lines that merely enumerate the (array size, word size) pairs of this

@@ -41,13 +41,15 @@ scenarios:
 # place; `make check-extraction` fails if a file under proofs/ then differs
 # from the committed one.
 #
-# The correctness models (old and barray array models) come from the
-# jasmin2ec of Jasmin main (JASMIN2EC), the safety models (`-m safety`) from
-# that of the Jasmin branch safety-assert2 (JASMIN2EC_SAFETY). The *_ASIZE
-# models are the array variants at the dummy size _ASIZE = 999, which the
-# proofs abstract over the size (checked by the *_checkXtr.ec files).
+# The correctness models come from the jasmin2ec of Jasmin main (JASMIN2EC),
+# those of fips202-barray from that of a Jasmin release (JASMIN2EC_BARRAY),
+# and the safety models (`-m safety`) from that of the Jasmin branch
+# safety-assert2 (JASMIN2EC_SAFETY). The *_ASIZE models are the array variants
+# at the dummy size _ASIZE = 999, which the proofs abstract over the size
+# (checked by the *_checkXtr.ec files).
 
 JASMIN2EC        ?= jasmin2ec-main
+JASMIN2EC_BARRAY ?= jasmin2ec-release
 JASMIN2EC_SAFETY ?= jasmin2ec-safety
 
 KECCAK := -I Keccak=../src/fips202
@@ -57,7 +59,7 @@ KECCAK := -I Keccak=../src/fips202
 # jasmin2ec writes go to SCRATCH.
 SCRATCH := .extraction-arrays
 OLD     := $(JASMIN2EC) --array-model=old --output-array=arrays
-BARRAY  := $(JASMIN2EC) --array-model=barray --output-array=$(SCRATCH)
+BARRAY  := $(JASMIN2EC_BARRAY) --array-model=barray --output-array=$(SCRATCH)
 SAFETY  := $(JASMIN2EC_SAFETY) -m safety --array-model=barray --output-array=$(SCRATCH)
 
 .PHONY: extract extract-correctness extract-barray extract-safety \

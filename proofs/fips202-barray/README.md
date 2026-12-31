@@ -95,17 +95,15 @@ own sanity checks in `proofs/safety/fips202/extracted/`.
 From the repository root:
 
 ```
-make -C proofs fips202-barray            # the files that check with EasyCrypt's main branch
-make -C proofs fips202-barray-circuit    # the others: they need the patch below
+make -C proofs fips202-barray
 ```
 
 The permutation proofs and every file that requires
 `common/keccak_barray_bindings.ec`, directly or not (among them five of the
 six sanity checks), need an EasyCrypt whose `bind op` has the operator kinds
-`uextract`, `uinsert` and `oflist` (see `Notes.md`, §3.3). EasyCrypt's `main`
-branch does not have them, so with the toolchain of `flake.nix` these files
-fail to load, and CI does not check them. The safety proofs need neither
-these bindings nor `circuit`. The toolchain is described in the top-level
+`uextract`, `uinsert` and `oflist` (see `Notes.md`, §3.3). The EasyCrypt of
+`flake.nix` has them, but EasyCrypt's `main` does not: these files fail to
+load there. The safety proofs need neither these bindings nor `circuit`. The toolchain is described in the top-level
 `README.md` (*Toolchain*).
 
 EasyCrypt loads `require`d files with proof checking off, so a sanity check
@@ -237,5 +235,4 @@ The word bitstring bindings come from `common/keccak_bindings.ec`.
 ## Open issue
 
 Upstream the EasyCrypt operator kinds `uextract`, `uinsert` and `oflist`, so
-that CI can check the permutation proofs and the sanity checks of this tree;
-then merge the scenario `fips202-barray-circuit` into `fips202-barray`.
+that `flake.nix` can take EasyCrypt from its `main`.
