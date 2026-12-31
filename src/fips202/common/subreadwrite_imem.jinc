@@ -1,0 +1,454 @@
+require "keccak1600_generic.jinc"
+
+/*
+ *  REMARK: this file is expected to be kept in sync. with the array version's
+ *  counterpart ("subreadwrite_ASIZE.jinc")
+ *
+ */
+
+
+
+/**
+    READ A FIXED NUMBER OF BYTES FROM MEMORY INTO A WORD
+**/
+#[safety =
+   { requires = is_mem_init((64u) buf,LEN) && 0<=LEN
+     && 0 <= TRAIL && TRAIL < 256
+   , res = { final_buf, final_LEN, final_TRAIL, final_AT, final_w }
+   , ensures = final_buf - buf ==
+       ((CUR <= AT && AT < CUR + 8) ? ((AT - CUR + LEN >= 8) ? CUR + 8 - AT : LEN) : 0)
+   , ensures = (CUR <= AT && AT < CUR + 8) ?
+       ( (AT - CUR + LEN >= 8) ?
+           ( final_LEN == LEN - (CUR + 8 - AT) && final_TRAIL == TRAIL && final_AT == CUR + 8 )
+         : ( final_LEN == 0 && final_TRAIL == 0 && final_AT == AT + LEN + (TRAIL != 0 ? 1 : 0) ) )
+     : (final_LEN == LEN && final_TRAIL == TRAIL && final_AT == AT)
+   }
+ ]
+inline fn __m_ilen_read_upto8_at
+( reg ui64 buf
+, inline int LEN
+, inline int TRAIL
+, inline int CUR
+, inline int AT
+) -> reg ui64   /* buf */
+   , inline int /* LEN */
+   , inline int /* TRAIL */
+   , inline int /* AT */
+   , reg u64    /* w */
+{
+  reg u64 w, t16, t8;
+  if ( LEN < 0 || AT < CUR || CUR+8 <= AT || LEN==0 && TRAIL==0 ) {
+    // nothing to be done...
+    w = 0;
+  } else {
+    if (8 <= LEN) {
+      w = [:u64 (64u) buf];
+      w = __SHLQ(w, AT-CUR);
+      buf += CUR+8-AT;
+      LEN -= CUR+8-AT;
+      AT = CUR+8; 
+    } else {
+      if (4 <= LEN) {
+        w = (64u) [:u32 (64u) buf];
+        w = __SHLQ(w, AT-CUR);
+        buf += CUR+8 <= AT+4 ? CUR+8-AT : 4;
+        LEN -= CUR+8 <= AT+4 ? CUR+8-AT : 4;
+        AT = CUR+8 <= AT+4 ? CUR+8 : AT+4;
+      } else {
+        w = 0;
+      }
+      if (AT < CUR+8 && 2 <= LEN) {
+        t16 = (64u) [:u16 (64u) buf];
+        buf += CUR+8 <= AT+2 ? CUR+8-AT : 2;
+        LEN -= CUR+8 <= AT+2 ? CUR+8-AT : 2;
+        t16 = __SHLQ(t16, AT-CUR);
+        w |= t16;
+        AT = CUR+8 <= AT+2 ? CUR+8 : AT+2;
+      }
+      if (AT < CUR+8 && 1 <= LEN) {
+        t8 = (64u) [:u8 (64u) buf];
+        buf += 1;
+        LEN -= 1;
+        t8 = __SHLQ(t8, AT-CUR);
+        w |= t8;
+        AT += 1;
+      }
+      if (AT < CUR+8 && TRAIL!=0) {
+        t8 = TRAIL%256;
+        t8 <<= 8*(AT-CUR);
+        w |= t8;
+        AT += 1;
+        TRAIL = 0;
+      }
+    }
+  }
+  return buf, LEN, TRAIL, AT, w;
+}
+
+#[safety =
+   { requires = is_mem_init((64u) buf,LEN) && 0<=LEN
+     && 0 <= TRAIL && TRAIL < 256
+    , res = { final_buf, final_LEN, final_TRAIL, final_AT, final_w }
+    , ensures = final_buf - buf ==
+       ((CUR <= AT && AT < CUR + 16) ? ((AT - CUR + LEN >= 16) ? CUR + 16 - AT : LEN) : 0)
+   , ensures = (CUR <= AT && AT < CUR + 16) ?
+       ( (AT - CUR + LEN >= 16) ?
+           ( final_LEN == LEN - (CUR + 16 - AT) && final_TRAIL == TRAIL && final_AT == CUR + 16 )
+         : ( final_LEN == 0 && final_TRAIL == 0 && final_AT == AT + LEN + (TRAIL != 0 ? 1 : 0) ) )
+     : (final_LEN == LEN && final_TRAIL == TRAIL && final_AT == AT)
+   }
+ ]
+inline fn __m_ilen_read_upto16_at
+( reg ui64 buf
+, inline int LEN
+, inline int TRAIL
+, inline int CUR
+, inline int AT
+) -> reg ui64   /* buf */
+   , inline int /* LEN */
+   , inline int /* TRAIL */
+   , inline int /* AT */
+   , reg u128    /* w */
+{
+  reg u64 t64_0, t64_1;
+  reg u128 w;
+
+  if ( LEN < 0 || AT < CUR || CUR+16 <= AT || LEN==0 && TRAIL==0 ) {
+    // nothing to be done...
+    w = #set0_128();
+  } else {
+    if ( 16 <= LEN ) {
+      w = [:u128 (64u) buf];
+      w = __SHLDQ(w, AT-CUR);
+      buf += 16-(AT-CUR);
+      LEN -= 16-(AT-CUR);
+      AT = CUR+16;
+    } else if ( CUR+8 <= AT ) {
+      w = #set0_128();
+      buf, LEN, TRAIL, AT, t64_1 = __m_ilen_read_upto8_at(buf, LEN, TRAIL, CUR+8, AT);
+      w = #VPINSR_2u64(w, t64_1, 1); 
+    } else {
+      buf, LEN, TRAIL, AT, t64_0 = __m_ilen_read_upto8_at(buf, LEN, TRAIL, CUR, AT);
+      w = #VMOV_64(t64_0);
+      buf, LEN, TRAIL, AT, t64_1 = __m_ilen_read_upto8_at(buf, LEN, TRAIL, CUR+8, AT);
+      w = #VPINSR_2u64(w, t64_1, 1); 
+    }
+  }
+  return buf, LEN, TRAIL, AT, w; 
+}
+
+#[safety =
+   { requires = is_mem_init((64u) buf,LEN) && 0<=LEN
+     && 0 <= TRAIL && TRAIL < 256
+   , res = { final_buf, final_LEN, final_TRAIL, final_AT, final_w }
+   , ensures = final_buf - buf ==
+       ((CUR <= AT && AT < CUR + 32) ? ((AT - CUR + LEN >= 32) ? CUR + 32 - AT : LEN) : 0)
+   , ensures = (CUR <= AT && AT < CUR + 32) ?
+       ( (AT - CUR + LEN >= 32) ?
+           ( final_LEN == LEN - (CUR + 32 - AT) && final_TRAIL == TRAIL && final_AT == CUR + 32 )
+         : ( final_LEN == 0 && final_TRAIL == 0 && final_AT == AT + LEN + (TRAIL != 0 ? 1 : 0) ) )
+     : (final_LEN == LEN && final_TRAIL == TRAIL && final_AT == AT)
+   }
+ ]
+inline fn __m_ilen_read_upto32_at
+( reg ui64 buf
+, inline int LEN
+, inline int TRAIL
+, inline int CUR
+, inline int AT
+) -> reg ui64   /* buf */
+   , inline int /* LEN */
+   , inline int /* TRAIL */
+   , inline int /* AT */
+   , reg u256    /* w */
+{
+  reg u128 t128_0, t128_1;
+  reg u256 w;
+
+  if ( LEN < 0 || AT < CUR || CUR+32 <= AT || LEN==0 && TRAIL==0) { // nothing to be done...
+    w = #set0_256();
+  } else {
+    if ( AT==CUR && 32 <= LEN ) {
+      w = [:u256 (64u) buf];
+      buf += 32;
+      LEN -= 32;
+      AT += 32;
+    } else if ( CUR+16 <= AT ) {
+      w = #set0_256();
+      buf, LEN, TRAIL, AT, t128_1 = __m_ilen_read_upto16_at(buf, LEN, TRAIL, CUR+16, AT);
+      w = #VINSERTI128(w, t128_1, 1); 
+    } else {
+      buf, LEN, TRAIL, AT, t128_0 = __m_ilen_read_upto16_at(buf, LEN, TRAIL, CUR, AT);
+      w = (256u) t128_0;
+      buf, LEN, TRAIL, AT, t128_1 = __m_ilen_read_upto16_at(buf, LEN, TRAIL, CUR+16, AT);
+      w = #VINSERTI128(w, t128_1, 1); 
+    }
+  }
+  return buf, LEN, TRAIL, AT, w; 
+}
+
+#[safety =
+   { requires = is_mem_init((64u) buf,LEN) && 0<=LEN
+     && 0 <= TRAIL && TRAIL < 256
+   , res = { final_buf, final_LEN, final_TRAIL, final_AT, final_w }
+   , ensures = final_buf - buf ==
+       ((CUR <= AT && AT < CUR + 8) ? ((AT - CUR + LEN >= 8) ? CUR + 8 - AT : LEN) : 0)
+   , ensures = (CUR <= AT && AT < CUR + 8) ?
+       ( (AT - CUR + LEN >= 8) ?
+           ( final_LEN == LEN - (CUR + 8 - AT) && final_TRAIL == TRAIL && final_AT == CUR + 8 )
+         : ( final_LEN == 0 && final_TRAIL == 0 && final_AT == AT + LEN + (TRAIL != 0 ? 1 : 0) ) )
+     : (final_LEN == LEN && final_TRAIL == TRAIL && final_AT == AT)
+   }
+ ]
+inline fn __m_ilen_read_bcast_upto8_at
+( reg ui64 buf
+, inline int LEN
+, inline int TRAIL
+, inline int CUR
+, inline int AT
+) -> reg ui64   /* buf */
+   , inline int /* LEN */
+   , inline int /* TRAIL */
+   , inline int /* AT */
+   , reg u256   /* w */
+{
+  reg u64 w;
+  reg u128 t128;
+  reg u256 w256;
+
+  if ( LEN < 0 || AT < CUR || CUR+8 <= AT || LEN==0 && TRAIL==0 ) { // nothing to be done...
+    w256 = #set0_256();
+  } else {
+    if (8 <= LEN) {
+      w256 = #VPBROADCAST_4u64([:u64 (64u) buf]);
+      w256 = __SHLQ_256(w256, AT-CUR);
+      buf += CUR+8-AT;
+      LEN -= CUR+8-AT;
+      AT = CUR + 8;
+    } else {
+      buf, LEN, TRAIL, AT, w = __m_ilen_read_upto8_at(buf, LEN, TRAIL, CUR, AT);
+      t128 = #VMOV_64(w);
+      w256 = #VPBROADCAST_4u64(t128);
+    }
+  }
+  return buf, LEN, TRAIL, AT, w256; 
+}
+
+/**
+    WRITE A FIXED NUMBER OF BYTES FROM MEMORY INTO A WORD
+**/
+
+// __awrite_subu64
+#[safety =
+   { requires = is_mem_init((64u) buf,min(LEN,8))
+   , res = { final_buf, final_LEN}
+   , ensures = final_buf == buf + max(0,min(LEN,8))
+     && final_LEN == LEN - max(0,min(LEN,8))
+   }
+ ]
+inline fn __m_ilen_write_upto8
+( reg ui64 buf
+, inline int LEN
+, reg u64 w
+) -> reg ui64 /* buf */
+   , inline int /* LEN */
+{
+  if (0 < LEN) {
+    if (8 <=s LEN) {
+      [:u64 (64u) buf] = w;
+      buf += 8;
+      LEN -= 8;
+    } else {
+      if (4 <=s LEN) {
+        [:u32 (64u) buf] = (32u) w;
+	w >>= 32;
+        buf += 4;
+        LEN -= 4;
+      }
+      if (2 <=s LEN) {
+        [:u16 (64u) buf] = (16u) w;
+	w >>= 16;
+        buf += 2;
+        LEN -= 2;
+      }
+      if (1 <=s LEN) {
+        [:u8 (64u) buf] = (8u) w;
+        buf += 1;
+        LEN -= 1;
+      }
+    }
+  }
+  return buf, LEN; 
+}
+
+// __awrite_subu128
+#[safety =
+   { requires = is_mem_init((64u) buf,min(LEN,16))
+   , res = { final_buf, final_LEN}
+   , ensures = final_buf == buf + max(0,min(LEN,16))
+     && final_LEN == LEN - max(0,min(LEN,16))
+   }
+ ]
+inline fn __m_ilen_write_upto16
+( reg ui64 buf
+, inline int LEN
+, reg u128 w
+) -> reg ui64     /* buf */
+   , inline int   /* LEN */
+{
+  reg u64 t64;
+  if (0 < LEN) {
+    if (16 <=s LEN) {
+      [:u128 (64u) buf] = w;
+      buf += 16;
+      LEN -= 16;
+    } else {
+      if (8 <=s LEN) {
+        [:u64 (64u) buf] = #VPEXTR_64(w, 0);
+        buf += 8;
+        LEN -= 8;
+        t64 = #VPEXTR_64(w, 1);
+      } else {
+        t64 = #VPEXTR_64(w, 0);
+      }
+      buf, LEN = __m_ilen_write_upto8(buf, LEN, t64);
+    }
+  }
+  return buf, LEN;
+}
+
+// __awrite_subu256
+#[safety =
+   { requires = is_mem_init((64u) buf,min(LEN,32))
+   , res = { final_buf, final_LEN}
+   , ensures = final_buf == buf + max(0,min(LEN,32))
+     && final_LEN == LEN - max(0,min(LEN,32))
+   }
+ ]
+inline fn __m_ilen_write_upto32
+( reg ui64 buf
+, inline int LEN
+, reg u256 w
+) -> reg ui64   /* buf */
+   , inline int /* LEN */
+{
+  reg u128 t128;
+  if (0 < LEN) {
+    if (32 <= LEN) {
+      [:u256 (64u) buf] = w;
+      buf += 32;
+      LEN -= 32;
+    } else {
+      t128 = (128u) w;
+      if (16 <= LEN) {
+        [:u128 (64u) buf] = t128;
+        buf += 16;
+        LEN -= 16;
+        t128 = #VEXTRACTI128(w, 1);
+      }
+      buf, LEN = __m_ilen_write_upto16(buf, LEN, t128);
+    }
+  }
+  return buf, LEN;
+}
+
+
+/**
+    READ A VARIABLE NUMBER OF BYTES FROM MEMORY INTO A WORD
+**/
+#[safety =
+   { requires = is_mem_init((64u) buf,min(len,8))
+   , res = { final_buf, final_data}
+   , ensures = final_buf == buf + min(len,8)
+   }
+ ]
+inline fn __m_rlen_read_upto8
+( reg ui64 buf
+, reg ui64 len // off + len <= ASIZE
+) -> reg ui64 /* buf */
+   , reg u64  /* data */
+{
+  reg u64 w, x;
+  reg u8 sh;
+  reg bool zf;
+
+  if (len >= 8) {
+    w = [:u64 (64u) buf];
+    buf += 8;
+  } else {
+    _, _, _, _, zf = #TEST((64u)len, 4);
+    if (!zf) {
+      w = (64u) [:u32 (64u) buf];
+      buf += 4;
+      sh = 32;
+    } else {
+      w = 0;
+      sh = 0;
+    }
+    _, _, _, _, zf = #TEST((64u)len, 2);
+    if (!zf) {
+      x = (64u) [:u16 (64u) buf];
+      x <<= (sh & 63);
+      w += x;
+      buf += 2;
+      sh += 16;
+    }
+    _, _, _, _, zf = #TEST((64u)len, 1);
+    if (!zf) {
+      x = (64u) [:u8 (64u) buf];
+      x <<= (sh & 63);
+      w += x;
+      buf += 1;
+    }
+  }
+  return buf, w;
+}
+
+
+/**
+    WRITE A VARIABLE NUMBER OF BYTES FROM AN ARRAY INTO A WORD
+**/
+#[safety =
+   { requires = is_mem_init((64u) buf,min(len,8))
+   , res = { final_buf}
+   , ensures = final_buf == buf + max(0,min(len,8))
+   }
+ ]
+inline fn __m_rlen_write_upto8
+( reg ui64 buf
+, reg u64 data
+, reg ui64 len // off + len <= ASIZE
+) -> reg ui64   /* buf */
+{
+  reg bool zf;
+
+  if (len >= 8) {
+    [:u64 (64u) buf] = data;
+    buf += 8;
+  } else {
+    _, _, _, _, zf = #TEST((64u)len, 4);
+    if (!zf) {
+      [:u32 (64u) buf] = (32u) data;
+      buf += 4;
+      data >>= 32;
+    }
+    _, _, _, _, zf = #TEST((64u)len, 2);
+    if (!zf) {
+      [:u16 (64u) buf] = (16u) data;
+      buf += 2;
+      data >>= 16;
+    }
+    _, _, _, _, zf = #TEST((64u)len, 1);
+    if (!zf) {
+      [:u8 (64u) buf] = (8u) data;
+      buf += 1;
+    }
+  }
+  return buf;
+}
+
+
+
+
+
+

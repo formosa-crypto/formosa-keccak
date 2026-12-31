@@ -1,0 +1,20 @@
+# Visual Studio Code
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+!.vscode/*.code-snippets
+!*.code-workspace
+
+# C extensions
+*.so
+
+
+# EasyCrypt
+*.eco
+.ecbridge.json
+
+# extraction of the models (proofs/Makefile)
+*.skel
+proofs/.extraction-arrays/

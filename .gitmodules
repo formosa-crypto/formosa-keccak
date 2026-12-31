@@ -1,7 +1,3 @@
-[submodule "submodules/crypto-specs"]
-	path = submodules/crypto-specs
-	url = https://github.com/formosa-crypto/crypto-specs.git
-	branch = main
 [submodule "submodules/XKCP"]
 	path = submodules/XKCP
 	url = https://github.com/XKCP/XKCP

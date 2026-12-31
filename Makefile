@@ -1,21 +1,53 @@
 # -*- Makefile -*-
+# The checks that CI runs (README.md, Checking), each in the development
+# shell of flake.nix named on its right.
+include Makefile.conf
+
+# a clone of formosa-libjade that has the commit named in flake.nix
+LIBJADE ?= ../formosa-libjade
 
 # --------------------------------------------------------------------
-ECCONF := config/tests.config 
-CHECKS ?= keccak
+.PHONY: default proofs extraction sync ct test bench clean
+
+default: proofs
+
+proofs:                                         # default
+	$(MAKE) -C proofs check
+
+extraction:                                     # extraction
+	$(MAKE) -C proofs check-extraction
+
+# src/fips202, proofs/fips202 and proofs/safety are those of formosa-libjade
+sync:                                           # any
+	scripts/sync-libjade.py --check $(LIBJADE)
 
 # --------------------------------------------------------------------
-.PHONY: default check checkec jasmin assembly clean_eco
+# Constant time: the C-ABI entry points in both modes of jasmin-ct (--sct:
+# speculative constant time), then every variant of every procedure (the
+# programs that the models are extracted from) without --sct.
+JKCP    := $(wildcard src/fips202/*/JKCP.jazz)
+HARNESS := proofs/fips202/extracted/toEC_keccak1600.jazz proofs/fips202/extracted/toEC_keccak1600_ASIZE.jazz
 
-default: check
+ct:                                             # bench
+	@set -e; for f in $(JKCP); do for m in "" --sct; do \
+	  echo "jasmin-ct $$m $$f"; \
+	  $(JASMINCT) $(JCTFLAGS) $$m --doit $(JPATH) $$f; \
+	done; done
+	@set -e; for f in $(HARNESS); do \
+	  echo "jasmin-ct --infer $$f"; \
+	  $(JASMINCT) $(JCTFLAGS) --infer --doit $(JPATH) $$f; \
+	done
 
-check: jasmin checkec
+test:                                           # bench
+	$(MAKE) -C test/amd64/ref run
+	$(MAKE) -C test/amd64/avx2 run
 
-jasmin:
-	make -C proof/amd64/extracted
+bench:                                          # bench
+	$(MAKE) -C submodules/XKCP x86-64/libXKCP.so
+	$(MAKE) -C bench run
 
-checkec:
-	easycrypt runtest $(ECCONF) $(CHECKS)
-
-clean_eco:
-	find proof -name '*.eco' -exec rm '{}' ';'
+# --------------------------------------------------------------------
+clean:
+	$(MAKE) -C proofs clean
+	$(MAKE) -C test/amd64/ref realclean
+	$(MAKE) -C test/amd64/avx2 realclean
